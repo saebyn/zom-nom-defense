@@ -29,21 +29,7 @@ func test_placed_building_keeps_preview_position_and_rotation() -> void:
   world.position = Vector3(12.0, 0.0, -8.0)
   world.rotation.y = PI / 4.0
   add_child_autofree(world)
-
-  var navigation_region := NavigationRegion3D.new()
-  world.add_child(navigation_region)
-
-  var placement := TestBuildingPlacement.new()
-  var ground_raycast := RayCast3D.new()
-  ground_raycast.name = "GroundDetectionRayCast3D"
-  placement.add_child(ground_raycast)
-  var building_raycast := RayCast3D.new()
-  building_raycast.name = "BuildingDetectionRayCast3D2"
-  placement.add_child(building_raycast)
-  world.add_child(placement)
-  placement.navigation_region = navigation_region
-  placement.audio_player = AudioStreamPlayer.new()
-  placement.add_child(placement.audio_player)
+  var placement := _make_placement(world)
 
   var building_type: Resource_BuildingType = WALL_TYPE.duplicate()
   building_type.cost = 1
@@ -55,12 +41,7 @@ func test_placed_building_keeps_preview_position_and_rotation() -> void:
 
   placement._place_building()
 
-  var placed_building: Entity_PlaceableBuilding
-  for child in world.get_children():
-    if child is Entity_PlaceableBuilding:
-      placed_building = child
-      break
-
+  var placed_building := _get_placed_building(world)
   assert_not_null(placed_building, "Placement should add the permanent building to the world")
   if placed_building:
     assert_true(
@@ -71,6 +52,47 @@ func test_placed_building_keeps_preview_position_and_rotation() -> void:
       placed_building.global_transform.basis.is_equal_approx(expected_transform.basis),
       "Placed building should keep the preview's global rotation"
     )
+
+
+func test_turret_preview_and_placed_building_use_configured_base_range() -> void:
+  var world := Node3D.new()
+  add_child_autofree(world)
+  var placement := _make_placement(world)
+  var building_type: Resource_BuildingType = TURRET_TYPE.duplicate()
+  building_type.base_effect_range = 23.0
+  CurrencyManager.current_scrap = building_type.cost
+
+  placement._on_building_spawn_requested(building_type)
+  var indicator := placement.get_node_or_null("PlacementRangeIndicator") as MeshInstance3D
+  assert_not_null(indicator, "A ranged Building should have a placement range indicator")
+  if indicator:
+    assert_almost_eq(indicator.get_aabb().size.x * indicator.scale.x * 0.5, 23.0, 0.01)
+
+  placement._place_building()
+
+  var turret := _get_placed_building(world) as Entity_RangedBuilding
+  assert_not_null(turret)
+  if turret:
+    assert_eq(turret.effect_range, 23.0)
+    var placed_indicator := turret.effect_range_indicator
+    assert_almost_eq(placed_indicator.get_aabb().size.x * placed_indicator.scale.x * 0.5, 23.0, 0.01)
+  await wait_process_frames(1)
+  assert_false(is_instance_valid(indicator), "Confirming placement should free the preview indicator")
+
+
+func test_switching_to_a_wall_clears_the_range_indicator() -> void:
+  var world := Node3D.new()
+  add_child_autofree(world)
+  var placement := _make_placement(world)
+  placement._on_building_spawn_requested(TURRET_TYPE)
+  var indicator := placement.get_node_or_null("PlacementRangeIndicator")
+  assert_not_null(indicator)
+
+  placement._on_building_spawn_requested(WALL_TYPE)
+  await wait_process_frames(1)
+
+  assert_false(is_instance_valid(indicator), "Switching Buildings should free the old range indicator")
+  assert_null(placement.get_node_or_null("PlacementRangeIndicator"), "A Wall should not have a range indicator")
 
 
 func test_destroyed_building_does_not_leave_a_navigation_obstacle(
@@ -89,3 +111,28 @@ func test_destroyed_building_does_not_leave_a_navigation_obstacle(
 
   assert_false(is_instance_valid(building), "Lethal damage should destroy the Building")
   assert_false(is_instance_valid(obstacle), "The Building's navigation obstacle should be freed too")
+
+
+func _make_placement(world: Node3D) -> TestBuildingPlacement:
+  var navigation_region := NavigationRegion3D.new()
+  world.add_child(navigation_region)
+
+  var placement := TestBuildingPlacement.new()
+  var ground_raycast := RayCast3D.new()
+  ground_raycast.name = "GroundDetectionRayCast3D"
+  placement.add_child(ground_raycast)
+  var building_raycast := RayCast3D.new()
+  building_raycast.name = "BuildingDetectionRayCast3D2"
+  placement.add_child(building_raycast)
+  world.add_child(placement)
+  placement.navigation_region = navigation_region
+  placement.audio_player = AudioStreamPlayer.new()
+  placement.add_child(placement.audio_player)
+  return placement
+
+
+func _get_placed_building(world: Node3D) -> Entity_PlaceableBuilding:
+  for child in world.get_children():
+    if child is Entity_PlaceableBuilding:
+      return child
+  return null

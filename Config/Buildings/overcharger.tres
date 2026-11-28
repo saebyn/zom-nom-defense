@@ -13,6 +13,7 @@ description = "Increases attack damage of nearby turrets and other things"
 icon = ExtResource("1_62sk5")
 color = Color(0, 0.3764706, 0.78431374, 1)
 cost = 10
+base_effect_range = 15.0
 scene = ExtResource("1_t0qul")
 preview = ExtResource("2_1m4if")
 required_tech_ids = Array[String](["sup_overcharger"])

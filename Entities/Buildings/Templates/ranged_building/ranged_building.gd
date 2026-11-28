@@ -3,13 +3,14 @@ class_name Entity_RangedBuilding
 
 const RANGED_BUILDINGS_GROUP: String = "ranged_buildings"
 
+## Live range, with a fallback for Buildings instanced without a type.
 @export var effect_range: float = 15.0:
   get:
     return effect_range
   set(value):
     effect_range = value
     if effect_range_indicator:
-      effect_range_indicator.scale = _calculate_scale(effect_range)
+      effect_range_indicator.scale = Vector3(value, 1.0, value)
 
 ## Whether this building is currently being hovered over by the mouse
 var _is_hovered: bool = false
@@ -23,21 +24,10 @@ func _ready():
   # Add to buildings group for range preview coordination
   add_to_group(RANGED_BUILDINGS_GROUP)
 
-  # Scale the range indicator properly (do this once at ready)
-  # CylinderMesh has a default radius of 0.5 and height of 2.0. To get a cylinder with radius = effect_range,
-  # we need to scale X and Z by effect_range / 0.5 = effect_range * 2.
-  # For height, we use a small value (0.1) to create a thin disc showing ground coverage.
-  if effect_range_indicator:
-    effect_range_indicator.scale = _calculate_scale(effect_range)
+  # Reapply the initial range now that the unit-radius mesh is available.
+  effect_range = building_type.base_effect_range if building_type else effect_range
 
   MyLogger.info("RangedBuilding", "Ranged building initialized with effect range: %f" % effect_range)
-
-
-func _calculate_scale(new_range: float) -> Vector3:
-  # CylinderMesh has a default radius of 0.5 and height of 2.0. To get a cylinder with radius = effect_range,
-  # we need to scale X and Z by effect_range / 0.5 = effect_range * 2.
-  # For height, we use a small value to create a thin disc showing ground coverage.
-  return Vector3(new_range * 2, 0.001, new_range * 2)
 
 
 ## Shows the effect range indicator for this ranged building.

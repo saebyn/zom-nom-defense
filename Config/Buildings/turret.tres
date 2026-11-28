@@ -14,6 +14,7 @@ icon = ExtResource("1_nu4x8")
 color = Color(1, 0, 1, 1)
 is_offensive = true
 cost = 20
+base_effect_range = 15.0
 scene = ExtResource("2_sp3ta")
 preview = ExtResource("2_trt1v")
 required_tech_ids = Array[String](["tur_scrap_shooter"])

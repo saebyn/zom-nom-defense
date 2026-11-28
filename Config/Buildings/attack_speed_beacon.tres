@@ -13,6 +13,7 @@ description = "Deploys a beacon that increases the attack speed of nearby towers
 icon = ExtResource("1_t4pkb")
 color = Color(0, 0.3764706, 0.78431374, 1)
 cost = 10
+base_effect_range = 15.0
 scene = ExtResource("1_hitac")
 preview = ExtResource("2_bhgw8")
 required_tech_ids = Array[String](["sup_cooldown_beacon"])
