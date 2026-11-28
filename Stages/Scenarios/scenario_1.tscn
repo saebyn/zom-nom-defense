@@ -10,8 +10,8 @@
 [ext_resource type="Material" uid="uid://b80m8n51hna4r" path="res://Assets/Textures/survivorFemaleA.material" id="7_vi6mr"]
 [ext_resource type="PackedScene" uid="uid://ea13ckmsfnt3" path="res://Assets/Models/Muscle.fbx" id="9_5hngp"]
 [ext_resource type="PackedScene" uid="uid://cxtvhj0yxxp2n" path="res://Common/Components/health/health.tscn" id="10_ffud3"]
-[ext_resource type="Texture2D" uid="uid://c4mugepdahndc" path="res://Assets/Textures/road.png" id="11_pnunk"]
 [ext_resource type="PackedScene" uid="uid://dmaheitw7drsh" path="res://Entities/Scrap/pile_of_boxes.tscn" id="12_ebqns"]
+[ext_resource type="Material" uid="uid://c5c5m4jh77v7l" path="res://Assets/Materials/Road.tres" id="13_0hmfh"]
 [ext_resource type="PackedScene" path="res://Common/Effects/destruction_effect/destruction_effect.tscn" id="13_destruction"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_3f6pf"]
@@ -104,7 +104,7 @@ shape = SubResource("ConcavePolygonShape3D_ebqns")
 transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.8162794, -9.937922, 3.2032154, -9.683429)
 skin_material = ExtResource("7_vi6mr")
 
-[node name="Component_PanicBehavior" parent="Survivor1" index="6" unique_id=749990093]
+[node name="Component_PanicBehavior" parent="Survivor1" index="4" unique_id=749990093]
 panic_move_radius = 0.0
 
 [node name="Marker3D" type="Marker3D" parent="Survivor1" unique_id=1285030783]
@@ -113,7 +113,10 @@ transform = Transform3D(0.8162775, 0, 0.5776578, 0, 1, 0, -0.5776578, 0, 0.81627
 [node name="MuscleCar" parent="." unique_id=1065602798 groups=["buildings"] instance=ExtResource("9_5hngp")]
 transform = Transform3D(1.4573488, 0, -0.84759146, 0, 1.7350003, 0, 0.9414668, 0, 1.3120339, -9.960177, 0, -9.729578)
 
-[node name="StaticBody3D" parent="MuscleCar/Muscle" parent_id_path=PackedInt32Array(1065602798, 1254183138) index="0" unique_id=415324209]
+[node name="Muscle" parent="MuscleCar" index="0" unique_id=1254183138]
+transform = Transform3D(100, 0, 0, 0, -4.3711384e-06, 99.99999, 0, -99.99999, -4.3711384e-06, 0, 0.6, 0)
+
+[node name="StaticBody3D" parent="MuscleCar/Muscle" index="0" unique_id=415324209]
 collision_layer = 17
 collision_mask = 0
 
@@ -132,109 +135,16 @@ audio_player = NodePath("../../CarAudio")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.960177, 0, -9.729578)
 bus = &"Sound Effects"
 
-[node name="Road" type="Node3D" parent="." unique_id=1732223280]
-transform = Transform3D(0.59237885, 0, 0.80565953, 0, 1, 0, -0.80565953, 0, 0.59237885, -123.36184, 0, 161.99586)
-
-[node name="Road1" type="Decal" parent="Road" unique_id=1792439658]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road2" type="Decal" parent="Road" unique_id=566601232]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road3" type="Decal" parent="Road" unique_id=915769558]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road4" type="Decal" parent="Road" unique_id=397665169]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road5" type="Decal" parent="Road" unique_id=256204668]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road6" type="Decal" parent="Road" unique_id=2000781681]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road7" type="Decal" parent="Road" unique_id=1894989863]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road8" type="Decal" parent="Road" unique_id=410582555]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road9" type="Decal" parent="Road" unique_id=1744377850]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 180, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road10" type="Decal" parent="Road" unique_id=1350963741]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road11" type="Decal" parent="Road" unique_id=604553405]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road12" type="Decal" parent="Road" unique_id=1436595919]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road13" type="Decal" parent="Road" unique_id=1272785639]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 260, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road14" type="Decal" parent="Road" unique_id=1083497176]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 280, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road15" type="Decal" parent="Road" unique_id=1505435872]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 300, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road16" type="Decal" parent="Road" unique_id=2022049037]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 320, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road17" type="Decal" parent="Road" unique_id=1234635747]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 340, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road18" type="Decal" parent="Road" unique_id=240362147]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 360, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
-[node name="Road19" type="Decal" parent="Road" unique_id=38266428]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 380, 0, 0)
-size = Vector3(20.1, 2, 30)
-texture_albedo = ExtResource("11_pnunk")
-
 [node name="Scrap" parent="." unique_id=1448749931 instance=ExtResource("12_ebqns")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2382793, 0.008174896, -14.148994)
 
 [node name="Scrap2" parent="." unique_id=687780763 instance=ExtResource("12_ebqns")]
 transform = Transform3D(0.79272604, 0, 0.609578, 0, 1, 0, -0.609578, 0, 0.79272604, -7.5853558, 0.008174896, -15.2588)
+
+[node name="road" type="CSGBox3D" parent="." unique_id=1273153144]
+transform = Transform3D(0.8159401, 0, -0.5781365, 0, 1, 0, 0.5781365, 0, 0.8159401, 11.518364, 0.0047175884, -17.830647)
+size = Vector3(19.107, 0.223, 444.029)
+material = ExtResource("13_0hmfh")
 
 [connection signal="died" from="MuscleCar/Health" to="." method="car_destroyed"]
 [connection signal="died" from="MuscleCar/Health" to="MuscleCar/DestructionEffect" method="destroyed"]
