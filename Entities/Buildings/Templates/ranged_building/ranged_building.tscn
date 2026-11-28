@@ -2,16 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://b27ylmcumxx2r" path="res://Entities/Buildings/Templates/placeable_building/building.tscn" id="1_shooting"]
 [ext_resource type="Script" uid="uid://cjf3cwgo3gtsa" path="res://Entities/Buildings/Templates/ranged_building/ranged_building.gd" id="2_shooting"]
-[ext_resource type="Shader" uid="uid://03qkf3qo6xsh" path="res://Assets/Shaders/dithered_transparency.gdshader" id="4_shader"]
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_wmkuw"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_range"]
-render_priority = 10
-shader = ExtResource("4_shader")
-shader_parameter/albedo_color = Color(0.697, 0.521, 0, 1)
-shader_parameter/transparency = 0.1670000079325
-shader_parameter/dither_scale = 1.00000004424012
+[ext_resource type="PackedScene" path="res://Common/Effects/range_indicator/range_indicator.tscn" id="3_range"]
 
 [node name="RangedBuilding" unique_id=1622361502 instance=ExtResource("1_shooting")]
 script = ExtResource("2_shooting")
@@ -19,6 +10,4 @@ script = ExtResource("2_shooting")
 [node name="DetectionTimer" type="Timer" parent="." index="1" unique_id=1329069739]
 wait_time = 0.5
 
-[node name="RangePreview" type="MeshInstance3D" parent="." index="2" unique_id=332648695]
-mesh = SubResource("CylinderMesh_wmkuw")
-surface_material_override/0 = SubResource("ShaderMaterial_range")
+[node name="RangePreview" parent="." index="2" unique_id=332648695 instance=ExtResource("3_range")]

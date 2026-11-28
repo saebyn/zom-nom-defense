@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" uid="uid://03qkf3qo6xsh" path="res://Assets/Shaders/dithered_transparency.gdshader" id="1_shader"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_range"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.002
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_range"]
+render_priority = 10
+shader = ExtResource("1_shader")
+shader_parameter/albedo_color = Color(0.697, 0.521, 0, 1)
+shader_parameter/transparency = 0.1670000079325
+shader_parameter/dither_scale = 1.00000004424012
+
+[node name="RangeIndicator" type="MeshInstance3D"]
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_range")
+surface_material_override/0 = SubResource("ShaderMaterial_range")

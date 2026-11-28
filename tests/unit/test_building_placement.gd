@@ -54,7 +54,7 @@ func test_placed_building_keeps_preview_position_and_rotation() -> void:
     )
 
 
-func test_placed_turret_uses_configured_base_range() -> void:
+func test_turret_preview_and_placed_building_use_configured_base_range() -> void:
   var world := Node3D.new()
   add_child_autofree(world)
   var placement := _make_placement(world)
@@ -63,12 +63,36 @@ func test_placed_turret_uses_configured_base_range() -> void:
   CurrencyManager.current_scrap = building_type.cost
 
   placement._on_building_spawn_requested(building_type)
+  var indicator := placement.get_node_or_null("PlacementRangeIndicator") as MeshInstance3D
+  assert_not_null(indicator, "A ranged Building should have a placement range indicator")
+  if indicator:
+    assert_almost_eq(indicator.get_aabb().size.x * indicator.scale.x * 0.5, 23.0, 0.01)
+
   placement._place_building()
 
   var turret := _get_placed_building(world) as Entity_RangedBuilding
   assert_not_null(turret)
   if turret:
     assert_eq(turret.effect_range, 23.0)
+    var placed_indicator := turret.effect_range_indicator
+    assert_almost_eq(placed_indicator.get_aabb().size.x * placed_indicator.scale.x * 0.5, 23.0, 0.01)
+  await wait_process_frames(1)
+  assert_false(is_instance_valid(indicator), "Confirming placement should free the preview indicator")
+
+
+func test_switching_to_a_wall_clears_the_range_indicator() -> void:
+  var world := Node3D.new()
+  add_child_autofree(world)
+  var placement := _make_placement(world)
+  placement._on_building_spawn_requested(TURRET_TYPE)
+  var indicator := placement.get_node_or_null("PlacementRangeIndicator")
+  assert_not_null(indicator)
+
+  placement._on_building_spawn_requested(WALL_TYPE)
+  await wait_process_frames(1)
+
+  assert_false(is_instance_valid(indicator), "Switching Buildings should free the old range indicator")
+  assert_null(placement.get_node_or_null("PlacementRangeIndicator"), "A Wall should not have a range indicator")
 
 
 func test_destroyed_building_does_not_leave_a_navigation_obstacle(

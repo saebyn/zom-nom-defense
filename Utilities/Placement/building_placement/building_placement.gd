@@ -1,6 +1,10 @@
 extends Node3D
 class_name Utility_BuildingPlacement
 
+const RANGE_INDICATOR := preload("res://Common/Effects/range_indicator/range_indicator.tscn")
+const RANGE_INDICATOR_LIFT := Vector3(0.0, 0.05, 0.0)
+const PREVIEW_RANGE_COLOR := Color(0.22, 0.78, 1.0)
+
 enum BuildingPlacementStatus {
   NONE,
   NO_PLACEABLE_BUILDING,
@@ -47,6 +51,7 @@ var busy: bool:
 
 var _place_building_type: Resource_BuildingType = null
 var _preview: Node3D = null
+var _range_indicator: MeshInstance3D = null
 var _internal_placement_status: BuildingPlacementStatus = BuildingPlacementStatus.NONE
 var _last_placement_status: BuildingPlacementStatus:
   set(value):
@@ -74,12 +79,17 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-  if _preview and raycast.is_colliding():
+  var has_ground_hit := _preview != null and raycast.is_colliding()
+  if _range_indicator:
+    _range_indicator.visible = has_ground_hit
+  if has_ground_hit:
     var collision_point = raycast.get_collision_point()
     
     # Position preview at collision point
     # This assumes that all buildings' models are centered such that their base is at y=0
     _preview.global_position = collision_point
+    if _range_indicator:
+      _range_indicator.global_position = collision_point + RANGE_INDICATOR_LIFT
     
     # Update visual feedback based on placement validity
     _update_visual_feedback(collision_point)
@@ -184,7 +194,22 @@ func _on_building_spawn_requested(building_type: Resource_BuildingType) -> void:
   _preview = building_type.preview.instantiate()
   MyLogger.info("Placement", "Created preview for building: %s" % building_type.name)
   raycast.enabled = true
+  if camera:
+    _project_placed_building(get_viewport().get_mouse_position())
   add_child(_preview)
+  var radius := building_type.base_effect_range
+  if radius > 0.0:
+    # Keep the indicator outside the model subtree so placement tint only affects the model.
+    _range_indicator = RANGE_INDICATOR.instantiate()
+    _range_indicator.name = "PlacementRangeIndicator"
+    _range_indicator.scale = Vector3(radius, 1.0, radius)
+    # Distinguish this coverage from the amber indicators on existing Buildings.
+    var material := _range_indicator.get_surface_override_material(0).duplicate() as ShaderMaterial
+    material.set_shader_parameter("albedo_color", PREVIEW_RANGE_COLOR)
+    material.render_priority += 1
+    _range_indicator.set_surface_override_material(0, material)
+    _range_indicator.hide()
+    add_child(_range_indicator)
   placement_mode_entered.emit()
 
 func _place_building() -> void:
@@ -237,6 +262,10 @@ func _clear_building_placement() -> void:
   if _preview:
     _preview.queue_free()
     _preview = null
+  if _range_indicator:
+    remove_child(_range_indicator)
+    _range_indicator.queue_free()
+    _range_indicator = null
   _place_building_type = null
   raycast.enabled = false
   placement_mode_exited.emit()
