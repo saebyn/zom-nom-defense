@@ -3,6 +3,7 @@ class_name Entity_RangedBuilding
 
 const RANGED_BUILDINGS_GROUP: String = "ranged_buildings"
 
+## Live range, with a fallback for Buildings instanced without a type.
 @export var effect_range: float = 15.0:
   get:
     return effect_range
@@ -27,7 +28,9 @@ func _ready():
   # CylinderMesh has a default radius of 0.5 and height of 2.0. To get a cylinder with radius = effect_range,
   # we need to scale X and Z by effect_range / 0.5 = effect_range * 2.
   # For height, we use a small value (0.1) to create a thin disc showing ground coverage.
-  if effect_range_indicator:
+  if building_type:
+    effect_range = building_type.base_effect_range
+  elif effect_range_indicator:
     effect_range_indicator.scale = _calculate_scale(effect_range)
 
   MyLogger.info("RangedBuilding", "Ranged building initialized with effect range: %f" % effect_range)

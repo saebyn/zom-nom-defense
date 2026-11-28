@@ -204,10 +204,10 @@ func _place_building() -> void:
   var building := _place_building_type.scene.instantiate()
   assert(building is Entity_PlaceableBuilding, "Instantiated building is not an Entity_PlaceableBuilding")
   assert(get_parent() != null, "BuildingPlacement node has no parent to add the building to")
+  building.building_type = _place_building_type
   get_parent().add_child(building)
   building.global_position = _preview.global_position
   building.global_rotation = _preview.global_rotation
-  building.building_type = _place_building_type
   building.place(navigation_region)
   building.tree_exited.connect(_on_placed_building_exited, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 

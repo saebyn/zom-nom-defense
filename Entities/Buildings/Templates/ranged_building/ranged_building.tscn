@@ -15,7 +15,6 @@ shader_parameter/dither_scale = 1.00000004424012
 
 [node name="RangedBuilding" unique_id=1622361502 instance=ExtResource("1_shooting")]
 script = ExtResource("2_shooting")
-effect_range = 15.0
 
 [node name="DetectionTimer" type="Timer" parent="." index="1" unique_id=1329069739]
 wait_time = 0.5

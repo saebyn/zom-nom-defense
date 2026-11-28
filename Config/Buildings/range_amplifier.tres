@@ -13,6 +13,7 @@ description = "Increases attack range of nearby turrets and other things"
 icon = ExtResource("1_u0xfx")
 color = Color(0, 0.3764706, 0.78431374, 1)
 cost = 10
+base_effect_range = 15.0
 scene = ExtResource("1_ejrsb")
 preview = ExtResource("2_vuh35")
 required_tech_ids = Array[String](["sup_range_amp"])

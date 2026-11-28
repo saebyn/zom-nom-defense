@@ -16,6 +16,7 @@ enum BuildingCategory {
 @export_category("Gameplay Properties")
 @export var is_offensive: bool = false ## Whether the building type is offensive
 @export var cost: int = 0 ## Cost associated with the building type
+@export var base_effect_range: float = 0.0 ## Unbuffed radius in world units; zero for non-ranged Buildings.
 @export var scene: PackedScene ## Scene representing the building type. Should be a PlaceableBuilding.
 @export var preview: PackedScene ## Scene used for previewing the building in the world.
 
