@@ -214,12 +214,6 @@ func get_tooltip_info() -> Dictionary:
     "active_buffs": []
   }
   
-  # Add health if present
-  if health:
-    var base_health = health.max_hitpoints
-    info.base_stats["health"] = base_health
-    info.current_stats["health"] = health.hitpoints
-  
   return info
 
 ## Get list of active buff sources with details
