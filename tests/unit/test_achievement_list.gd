@@ -28,7 +28,7 @@ func test_close_button_emits_signal():
   var signal_watcher = watch_signals(achievement_list)
   
   # Act
-  achievement_list._on_close_pressed()
+  achievement_list.close()
   
   # Assert
   assert_signal_emitted(achievement_list, "closed", "Should emit closed signal")

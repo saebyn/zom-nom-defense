@@ -9,6 +9,7 @@ signal updated_bounding_box(new_bounds: AABB)
 @onready var stats_display: Control = $StatsDisplay
 @onready var fps_overlay: Control = $FpsOverlay
 @onready var sound_effect_display: Control = $SoundEffectDisplay
+@onready var pause_menu: UI_PauseMenu = $PauseMenuLayer/PauseMenu
 @onready var cursor_tooltip: Control = $CursorTooltip
 @onready var cursor_tooltip_label: Label = $CursorTooltip/TooltipLabel
 
@@ -16,7 +17,8 @@ signal updated_bounding_box(new_bounds: AABB)
 func _unhandled_input(event: InputEvent) -> void:
   if event.is_action_pressed("toggle_in_game_menu"):
     get_viewport().set_input_as_handled()
-    GameManager.toggle_in_game_menu()
+    if not pause_menu.close_submenu():
+      GameManager.toggle_in_game_menu()
 
 
 func _process(_delta: float) -> void:

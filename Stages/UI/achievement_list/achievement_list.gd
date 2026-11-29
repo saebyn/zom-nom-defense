@@ -18,7 +18,7 @@ var achievement_cards: Array[UI_AchievementCard] = []
 
 func _ready() -> void:
   # Connect signals
-  close_button.pressed.connect(_on_close_pressed)
+  close_button.pressed.connect(close)
   
   # Refresh the achievement list
   refresh_achievements()
@@ -87,7 +87,8 @@ func _update_stats(all_achievements: Array[Resource_Achievement]) -> void:
   
   stats_label.text = "Achievements Unlocked: %d / %d (%d%%)" % [unlocked_count, total_count, percentage]
 
-func _on_close_pressed() -> void:
+func close() -> void:
   MyLogger.info("AchievementList", "Closing achievement list")
+  hide()
   closed.emit()
   queue_free()

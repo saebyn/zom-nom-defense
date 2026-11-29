@@ -66,7 +66,7 @@ func _ready() -> void:
 
   # Connect bottom buttons
   apply_button.pressed.connect(_on_apply_pressed)
-  cancel_button.pressed.connect(_on_cancel_pressed)
+  cancel_button.pressed.connect(cancel)
 
   # Connect Twitch auth button
   twitch_auth_button.pressed.connect(_on_twitch_auth_pressed)
@@ -214,7 +214,7 @@ func _on_apply_pressed() -> void:
     closed.emit()
 
 
-func _on_cancel_pressed() -> void:
+func cancel() -> void:
   MyLogger.debug("SettingsMenu", "Settings cancelled")
   _restore_original_keybinds()
   # Revert all bindings that support cancel-revert
