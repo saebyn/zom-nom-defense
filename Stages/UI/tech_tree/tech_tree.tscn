@@ -3,108 +3,255 @@
 [ext_resource type="Script" uid="uid://bq7n5gj2m4h8x" path="res://Stages/UI/tech_tree/tech_tree.gd" id="1_techtree"]
 [ext_resource type="Theme" uid="uid://b8k2vgj8hxk5r" path="res://Config/ztd_ui_theme.tres" id="2_theme"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.1, 0.17, 0.19, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.66, 0.49, 0.32, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 12
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.88, 0.67, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inset"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.08, 0.13, 0.15, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.27, 0.39, 0.4, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bypass_warning"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.25, 0.19, 0.12, 1)
+border_width_left = 3
+border_color = Color(0.96, 0.73, 0.42, 1)
+
 [node name="TechTree" type="Control" unique_id=1838648534]
+process_mode = 3
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+focus_behavior_recursive = 2
+mouse_force_pass_scroll_events = false
 theme = ExtResource("2_theme")
 script = ExtResource("1_techtree")
 
-[node name="Panel" type="Panel" parent="." unique_id=998900440]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=443429927]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+color = Color(0.01, 0.02, 0.03, 0.35)
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel" unique_id=1489206860]
+[node name="Center" type="CenterContainer" parent="." unique_id=1158026465]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 20
+mouse_filter = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer" unique_id=349902140]
+[node name="Modal" type="PanelContainer" parent="Center" unique_id=897028225]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Panel/MarginContainer/VBoxContainer" unique_id=1581925779]
+[node name="Layout" type="VBoxContainer" parent="Center/Modal" unique_id=627909714]
 layout_mode = 2
+theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/HBoxContainer" unique_id=548784912]
+[node name="Header" type="HBoxContainer" parent="Center/Modal/Layout" unique_id=1343096001]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Center/Modal/Layout/Header" unique_id=611441110]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 26
 text = "Tech Tree"
 
-[node name="CloseButton" type="Button" parent="Panel/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1136619604]
+[node name="PlayerLevel" type="Label" parent="Center/Modal/Layout/Header" unique_id=2046307978]
+unique_name_in_owner = true
 layout_mode = 2
+text = "Player Level 1"
+
+[node name="ScrapBalance" type="Label" parent="Center/Modal/Layout/Header" unique_id=305199646]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.73, 0.42, 1)
+text = "0 Scrap"
+
+[node name="CloseButton" type="Button" parent="Center/Modal/Layout/Header" unique_id=586727756]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/focus = SubResource("StyleBoxFlat_button_focus")
 text = "Close"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Panel/MarginContainer/VBoxContainer" unique_id=733118303]
+[node name="BypassWarning" type="PanelContainer" parent="Center/Modal/Layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bypass_warning")
+
+[node name="Message" type="Label" parent="Center/Modal/Layout/BypassWarning"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.56, 1)
+text = "Debug: Tech requirements and Scrap costs are bypassed."
+autowrap_mode = 3
+
+[node name="Body" type="HBoxContainer" parent="Center/Modal/Layout" unique_id=82330291]
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 2
-vertical_scroll_mode = 2
+theme_override_constants/separation = 12
 
-[node name="TechGrid" type="GridContainer" parent="Panel/MarginContainer/VBoxContainer/ScrollContainer" unique_id=1419086305]
+[node name="MapFrame" type="PanelContainer" parent="Center/Modal/Layout/Body" unique_id=1400725344]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_inset")
+
+[node name="MapScroll" type="ScrollContainer" parent="Center/Modal/Layout/Body/MapFrame" unique_id=1878729918]
+unique_name_in_owner = true
+layout_mode = 2
+follow_focus = true
+
+[node name="MapContent" type="MarginContainer" parent="Center/Modal/Layout/Body/MapFrame/MapScroll" unique_id=1040191314]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-columns = 3
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_right = 0
 
-[node name="DetailPanel" type="Panel" parent="Panel/MarginContainer/VBoxContainer" unique_id=705633827]
-custom_minimum_size = Vector2(0, 250)
+[node name="TechGrid" type="GridContainer" parent="Center/Modal/Layout/Body/MapFrame/MapScroll/MapContent" unique_id=1868726096]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/h_separation = 1
+theme_override_constants/v_separation = 1
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel/MarginContainer/VBoxContainer/DetailPanel" unique_id=725363027]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 15
-theme_override_constants/margin_top = 15
-theme_override_constants/margin_right = 15
-theme_override_constants/margin_bottom = 15
-
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer/VBoxContainer/DetailPanel/MarginContainer" unique_id=2001103250]
+[node name="Arrows" type="Control" parent="Center/Modal/Layout/Body/MapFrame/MapScroll/MapContent" unique_id=1103567882]
+unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 2
 
-[node name="NameLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/DetailPanel/MarginContainer/VBoxContainer" unique_id=1112439828]
+[node name="Details" type="PanelContainer" parent="Center/Modal/Layout/Body" unique_id=1706184316]
+custom_minimum_size = Vector2(242, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "Tech Name"
+theme_override_styles/panel = SubResource("StyleBoxFlat_inset")
 
-[node name="DescriptionLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/DetailPanel/MarginContainer/VBoxContainer" unique_id=509854613]
+[node name="DetailMargin" type="MarginContainer" parent="Center/Modal/Layout/Body/Details" unique_id=490493309]
 layout_mode = 2
-text = "Tech description goes here"
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="DetailHint" type="Label" parent="Center/Modal/Layout/Body/Details/DetailMargin" unique_id=168965642]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Select a tech to see its requirements and unlocks."
 autowrap_mode = 3
 
-[node name="RequirementsLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/DetailPanel/MarginContainer/VBoxContainer" unique_id=1243822239]
+[node name="DetailPanel" type="VBoxContainer" parent="Center/Modal/Layout/Body/Details/DetailMargin" unique_id=829018094]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
-text = "Requirements:"
+theme_override_constants/separation = 8
+
+[node name="DetailScroll" type="ScrollContainer" parent="Center/Modal/Layout/Body/Details/DetailMargin/DetailPanel" unique_id=1013608379]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DetailContent" type="VBoxContainer" parent="Center/Modal/Layout/Body/Details/DetailMargin/DetailPanel/DetailScroll" unique_id=1958923962]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="DetailName" type="Label" parent="Center/Modal/Layout/Body/Details/DetailMargin/DetailPanel/DetailScroll/DetailContent" unique_id=61635448]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
 
-[node name="UnlocksLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/DetailPanel/MarginContainer/VBoxContainer" unique_id=868662108]
+[node name="DetailBranch" type="Label" parent="Center/Modal/Layout/Body/Details/DetailMargin/DetailPanel/DetailScroll/DetailContent" unique_id=1515496104]
+unique_name_in_owner = true
 layout_mode = 2
-text = "Unlocks:"
+theme_override_colors/font_color = Color(0.65, 0.78, 0.76, 1)
 autowrap_mode = 3
 
-[node name="UnlockButton" type="Button" parent="Panel/MarginContainer/VBoxContainer/DetailPanel/MarginContainer/VBoxContainer" unique_id=2059033494]
+[node name="DetailDescription" type="Label" parent="Center/Modal/Layout/Body/Details/DetailMargin/DetailPanel/DetailScroll/DetailContent" unique_id=772181706]
+unique_name_in_owner = true
 layout_mode = 2
+autowrap_mode = 3
+
+[node name="DetailRequirements" type="Label" parent="Center/Modal/Layout/Body/Details/DetailMargin/DetailPanel/DetailScroll/DetailContent" unique_id=1733633736]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="DetailCost" type="Label" parent="Center/Modal/Layout/Body/Details/DetailMargin/DetailPanel/DetailScroll/DetailContent" unique_id=1331315249]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="DetailUnlocks" type="Label" parent="Center/Modal/Layout/Body/Details/DetailMargin/DetailPanel/DetailScroll/DetailContent" unique_id=1647015580]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="DetailExclusivity" type="Label" parent="Center/Modal/Layout/Body/Details/DetailMargin/DetailPanel" unique_id=1951861998]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.73, 0.43, 1)
+autowrap_mode = 3
+
+[node name="UnlockButton" type="Button" parent="Center/Modal/Layout/Body/Details/DetailMargin/DetailPanel" unique_id=1866496983]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/focus = SubResource("StyleBoxFlat_button_focus")
 text = "Unlock"
 
 [node name="ConfirmationDialog" type="ConfirmationDialog" parent="." unique_id=1058676931]
 title = "Confirm Exclusive Choice"
 initial_position = 2
 size = Vector2i(400, 200)
+dialog_close_on_escape = false
+dialog_autowrap = true

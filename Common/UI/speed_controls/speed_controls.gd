@@ -20,6 +20,8 @@ func _ready() -> void:
   _update_button_states()
 
 func _process(_delta: float) -> void:
+  if GameManager.current_state == GameManager.GameState.IN_TECH_TREE:
+    return
   if Input.is_action_just_pressed("game_speed_increase"):
     var current_speed = GameManager.get_game_speed()
     if GameManager.is_paused():

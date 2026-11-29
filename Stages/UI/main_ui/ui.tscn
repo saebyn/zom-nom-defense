@@ -154,10 +154,6 @@ text = "Unlock All Tech"
 layout_mode = 2
 text = "Kill All Enemies"
 
-[node name="TechTree" parent="." unique_id=2005854423 instance=ExtResource("3_r1fny")]
-visible = false
-layout_mode = 1
-
 [node name="CursorTooltip" type="PanelContainer" parent="." unique_id=2033737215]
 visible = false
 layout_mode = 0
@@ -172,6 +168,10 @@ layout_mode = 2
 text = "Placeholder"
 label_settings = SubResource("LabelSettings_r1fny")
 autowrap_mode = 2
+
+[node name="TechTree" parent="." unique_id=2005854423 instance=ExtResource("3_r1fny")]
+visible = false
+layout_mode = 1
 
 [connection signal="updated_bounding_box" from="." to="Minimap" method="update_world_bounds"]
 [connection signal="building_selected" from="Hotbar" to="." method="request_building_spawn"]
