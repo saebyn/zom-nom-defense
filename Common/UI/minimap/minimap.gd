@@ -142,9 +142,3 @@ func _world_to_minimap(world_pos: Vector3) -> Vector2:
   var viewport_pos := overhead_camera.unproject_position(world_pos)
   var minimap_pos := viewport_pos * size / Vector2(world_viewport.size)
   return minimap_pos.clamp(Vector2.ZERO, size)
-
-
-func _minimap_to_world(minimap_pos: Vector2) -> Vector3:
-  var viewport_pos := minimap_pos * Vector2(world_viewport.size) / size
-  var world_pos := overhead_camera.project_ray_origin(viewport_pos)
-  return Vector3(world_pos.x, 0.0, world_pos.z)
