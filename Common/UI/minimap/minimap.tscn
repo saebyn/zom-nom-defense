@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bus6kwieqijxy" path="res://Common/UI/minimap/minimap.gd" id="1_minimap"]
 
 [node name="Minimap" type="Control" unique_id=1701889332]
+process_priority = 1
 layout_mode = 3
 anchors_preset = 0
 offset_left = 20.0
@@ -13,6 +14,16 @@ script = ExtResource("1_minimap")
 enemy_color = Color(0.8, 0.2, 0.2, 1)
 building_color = Color(0.5, 0.5, 0.5, 1)
 survivor_color = Color(0.2, 0.8, 0.2, 1)
+
+[node name="WorldViewport" type="SubViewport" parent="."]
+transparent_bg = true
+size = Vector2i(150, 150)
+render_target_update_mode = 2
+
+[node name="OverheadCamera" type="Camera3D" parent="WorldViewport"]
+cull_mask = 1048573
+current = true
+projection = 1
 
 [node name="Timer" type="Timer" parent="." unique_id=965625144]
 autostart = true

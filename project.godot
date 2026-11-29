@@ -305,6 +305,7 @@ advance_background_music_track={
 
 [layer_names]
 
+3d_render/layer_2="Unit Frames"
 3d_physics/layer_3="attackable"
 3d_physics/layer_5="Ground"
 3d_physics/layer_6="Buildings"
