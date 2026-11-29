@@ -1,10 +1,10 @@
 ## Minimap
 ##
 ## A minimap UI component that shows an overhead view of the game area.
-## Displays enemy positions, buildings, and survivor positions.
+## Displays enemy, Building, and Survivor markers over a live view of the Scenario.
 ##
-## Uses CanvasItem _draw() / queue_redraw() for efficient rendering —
-## no child nodes are created per-frame.
+## The SubViewport inherits the game's World3D. The marker snapshot is drawn
+## separately, so its refresh rate is independent of the overhead render.
 ##
 ## Usage:
 ## - Add as child to main UI scene
@@ -13,7 +13,10 @@
 extends Control
 class_name UI_Minimap
 
-@export var background_color: Color = Color(0.1, 0.1, 0.1, 0.8) ## Background color
+const DEFAULT_WORLD_BOUNDS := AABB(Vector3(-200, 0, -200), Vector3(400, 10, 400))
+const CAMERA_CLEARANCE := 50.0
+
+@export var background_color: Color = Color(0.1, 0.1, 0.1) ## Fill where the overhead view has no geometry
 @export var enemy_color: Color = Color.RED ## Color for enemy dots
 @export var building_color: Color = Color.GRAY ## Color for building markers
 @export var survivor_color: Color = Color.GREEN ## Color for survivor markers
@@ -23,11 +26,11 @@ class_name UI_Minimap
 @export var survivor_half_size: Vector2 = Vector2(3, 3) ## Half-size of survivor markers
 
 @onready var update_timer := $Timer
+@onready var world_viewport: SubViewport = $WorldViewport
+@onready var overhead_camera: Camera3D = $WorldViewport/OverheadCamera
 
-# Game world bounds
-# AABB uses (position, size), so this fallback spans X/Z from -200 to 200
-# until Scenario bounds are provided via update_world_bounds().
-var world_bounds: AABB = AABB(Vector3(-200, 0, -200), Vector3(400, 10, 400))
+var world_bounds: AABB = DEFAULT_WORLD_BOUNDS
+var _camera_right := Vector3.RIGHT
 
 # Cached references (lazily refreshed when null/invalid)
 var _enemy_spawner: System_EnemySpawner = null
@@ -40,13 +43,49 @@ var _survivor_positions: Array[Vector2] = []
 
 func _ready() -> void:
   update_timer.wait_time = update_interval
+  _camera_right = _get_gameplay_camera_right()
+  _frame_camera()
+  resized.connect(_on_timer_timeout)
+
+
+func _process(_delta: float) -> void:
+  # Process after the gameplay camera rig applies this frame's turn.
+  var camera_right := _get_gameplay_camera_right()
+  if not camera_right.is_equal_approx(_camera_right):
+    _camera_right = camera_right
+    _frame_camera()
+    # Reproject markers immediately instead of waiting for the next Timer tick.
+    _on_timer_timeout()
 
 
 ## Called by the Scenario/Stage to set the visible world area.
 func update_world_bounds(new_bounds: AABB) -> void:
   MyLogger.info("Minimap", "Updating world bounds: position=%s, size=%s" % [new_bounds.position, new_bounds.size])
-  world_bounds = new_bounds
-  queue_redraw()
+  world_bounds = new_bounds if new_bounds.size.x > 0.0 and new_bounds.size.z > 0.0 else DEFAULT_WORLD_BOUNDS
+  _camera_right = _get_gameplay_camera_right()
+  _frame_camera()
+  _on_timer_timeout()
+
+
+func _get_gameplay_camera_right() -> Vector3:
+  # This Control belongs to the gameplay viewport, not the overhead SubViewport.
+  var gameplay_camera := get_viewport().get_camera_3d()
+  if gameplay_camera:
+    var right := gameplay_camera.global_basis.x
+    right.y = 0.0
+    if not right.is_zero_approx():
+      return right.normalized()
+  return Vector3.RIGHT
+
+
+func _frame_camera() -> void:
+  var center := world_bounds.get_center()
+  var camera_position := Vector3(center.x, world_bounds.end.y + CAMERA_CLEARANCE, center.z)
+  var map_up := Vector3.UP.cross(_camera_right)
+  overhead_camera.look_at_from_position(camera_position, center, map_up)
+  # Fit both projected spans so turning cannot cut off the Scenario corners.
+  var ground_size := Vector3(world_bounds.size.x, 0.0, world_bounds.size.z)
+  overhead_camera.size = maxf(ground_size.dot(_camera_right.abs()), ground_size.dot(map_up.abs()))
 
 
 ## Timer callback: refresh data snapshot then request a redraw.
@@ -80,12 +119,11 @@ func _refresh_snapshot() -> void:
       _survivor_positions.append(_world_to_minimap(survivor.global_position))
 
 
-## CanvasItem draw callback — all rendering happens here, zero extra nodes.
+## Draw the live overhead view with the marker snapshot on top.
 func _draw() -> void:
   var rect := Rect2(Vector2.ZERO, size)
-
-  # Background
   draw_rect(rect, background_color)
+  draw_texture_rect(world_viewport.get_texture(), rect, false)
 
   # Buildings (filled rectangles)
   for pos in _building_positions:
@@ -101,21 +139,12 @@ func _draw() -> void:
 
 
 func _world_to_minimap(world_pos: Vector3) -> Vector2:
-  # Map X/Z world coordinates to the Control's local 2D space.
-  var normalized_x := (world_pos.x - world_bounds.position.x) / world_bounds.size.x
-  var normalized_z := (world_pos.z - world_bounds.position.z) / world_bounds.size.z
-  return Vector2(
-    clampf(normalized_x * size.x, 0.0, size.x),
-    clampf(normalized_z * size.y, 0.0, size.y)
-  )
+  var viewport_pos := overhead_camera.unproject_position(world_pos)
+  var minimap_pos := viewport_pos * size / Vector2(world_viewport.size)
+  return minimap_pos.clamp(Vector2.ZERO, size)
 
 
 func _minimap_to_world(minimap_pos: Vector2) -> Vector3:
-  # Inverse of _world_to_minimap; Y is kept at ground level.
-  var normalized_x := minimap_pos.x / size.x
-  var normalized_z := minimap_pos.y / size.y
-  return Vector3(
-    world_bounds.position.x + normalized_x * world_bounds.size.x,
-    0.0,
-    world_bounds.position.z + normalized_z * world_bounds.size.z
-  )
+  var viewport_pos := minimap_pos * Vector2(world_viewport.size) / size
+  var world_pos := overhead_camera.project_ray_origin(viewport_pos)
+  return Vector3(world_pos.x, 0.0, world_pos.z)

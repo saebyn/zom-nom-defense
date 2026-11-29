@@ -497,13 +497,13 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 127.
 size = Vector3(47.98681, 1.8688946, 0.5118294)
 
 [node name="road1" type="CSGBox3D" parent="." unique_id=594521974]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106.976, 0.01, 0)
-size = Vector3(20.307, 0.1, 1000)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106.976, 0.01, 1.1918945)
+size = Vector3(20.307, 0.1, 505.55957)
 material = ExtResource("14_6mlwk")
 
 [node name="road2" type="CSGBox3D" parent="." unique_id=530051023]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.27697, 0.01, 0)
-size = Vector3(19.106762, 0.1, 1000)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.27697, 0.01, 0.13690186)
+size = Vector3(19.106762, 0.1, 504.98962)
 material = ExtResource("14_6mlwk")
 
 [node name="fence13" type="CSGBox3D" parent="." unique_id=77081508]
