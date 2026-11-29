@@ -944,6 +944,13 @@ tracks/21/path = NodePath("Skeleton3D:RightToes")
 tracks/21/interp = 1
 tracks/21/loop_wrap = true
 tracks/21/keys = PackedFloat32Array(0, 1, 0.008659593, 0.9721874, 0.23286712, 0.023444114)
+tracks/22/type = "position_3d"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("Skeleton3D")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = PackedFloat32Array(0, 1, 0, 0, 0)
 
 [sub_resource type="Animation" id="Animation_sm4ql"]
 resource_name = "Root|Run"
@@ -1118,12 +1125,24 @@ tracks/23/interp = 1
 tracks/23/loop_wrap = true
 tracks/23/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.3334, 1, 0, 0, 0, 1)
 
+[sub_resource type="Animation" id="Animation_lhd54"]
+resource_name = "shake"
+length = 0.3
+tracks/0/type = "position_3d"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton3D")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = PackedFloat32Array(0.009509542, 1, 0.059, 0, 0, 0.023482477, 1, -0.071, 0, 0, 0.038938794, 1, 0, 0, 0.05, 0.10209797, 1, -0.058, 0, 0, 0.115484364, 1, 0.122, 0, -0.135, 0.12712438, 1, -0.042, 0, 0, 0.20651563, 1, 0.143, 0, -0.171, 0.21755396, 1, -0.12, 0, 0.18, 0.22919397, 1, -0.085, 0, 0.062)
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_e25lm"]
 _data = {
 &"Idle": SubResource("Animation_0wbji"),
 &"Pose": SubResource("Animation_xanvj"),
 &"RESET": SubResource("Animation_cj66c"),
-&"Run": SubResource("Animation_sm4ql")
+&"Run": SubResource("Animation_sm4ql"),
+&"damage": SubResource("Animation_lhd54")
 }
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hover"]
@@ -1558,7 +1577,6 @@ surface_material_override/0 = ExtResource("4_cn6ui")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=931396292]
 libraries/ = SubResource("AnimationLibrary_e25lm")
-autoplay = &"Idle"
 
 [node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=1093904899]
 transform = Transform3D(0.9999998, 0, 0, 0, 1, 0, 0, 0, 0.9999998, -0.0522452, 2.7797458, 0.698045)

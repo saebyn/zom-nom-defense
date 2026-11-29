@@ -9,6 +9,7 @@ var survivor_name: String = "" ## Name of this survivor (from their persistent p
 var profile_id: String = "" ## Persistent profile id assigned by SurvivorNameManager
 
 @onready var mesh: MeshInstance3D = $Skeleton3D/characterMedium
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var audio_player: AudioStreamPlayer3D = $AudioStreamPlayer3D
 
 func _ready():
@@ -59,3 +60,4 @@ func _on_died(damage_source: String = "unknown") -> void:
 
 func _on_health_damaged(amount: int, hitpoints: int, damage_source: String = "unknown") -> void:
   MyLogger.debug("Survivor.Combat", "Survivor '%s' took %d damage from %s. Remaining HP: %d" % [survivor_name, amount, damage_source, hitpoints])
+  animation_player.play("damage")
