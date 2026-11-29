@@ -46,6 +46,15 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.27, 0.39, 0.4, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bypass_warning"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.25, 0.19, 0.12, 1)
+border_width_left = 3
+border_color = Color(0.96, 0.73, 0.42, 1)
+
 [node name="TechTree" type="Control" unique_id=1838648534]
 process_mode = 3
 layout_mode = 3
@@ -114,6 +123,18 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 theme_override_styles/focus = SubResource("StyleBoxFlat_button_focus")
 text = "Close"
+
+[node name="BypassWarning" type="PanelContainer" parent="Center/Modal/Layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bypass_warning")
+
+[node name="Message" type="Label" parent="Center/Modal/Layout/BypassWarning"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.56, 1)
+text = "Debug: Tech requirements and Scrap costs are bypassed."
+autowrap_mode = 3
 
 [node name="Body" type="HBoxContainer" parent="Center/Modal/Layout" unique_id=82330291]
 layout_mode = 2

@@ -53,6 +53,10 @@ func _load_tech_tree() -> void:
   if tech_nodes.size() == 0:
     MyLogger.warn("TechTreeManager", "No tech nodes found in %s" % TECH_TREE_PATH)
 
+## Whether the debug setting skips tech progression requirements and Scrap costs.
+func are_requirements_bypassed() -> bool:
+  return ProjectSettings.get_setting("zom_nom_defense/debug/bypass_tech_requirements", false)
+
 ## Check if a tech can be unlocked
 func can_unlock_tech(tech_id: String) -> bool:
   # Check if tech exists
@@ -71,7 +75,7 @@ func can_unlock_tech(tech_id: String) -> bool:
     return false
   
   # In debug mode, skip all progression requirements
-  if ProjectSettings.get_setting("zom_nom_defense/debug/bypass_tech_requirements", false):
+  if are_requirements_bypassed():
     MyLogger.debug("TechTreeManager", "Bypassing tech requirements via setting zom_nom_defense/debug/bypass_tech_requirements for %s" % tech_id)
     return true
   
@@ -111,7 +115,7 @@ func unlock_tech(tech_id: String, silent: bool = false) -> bool:
   var tech = tech_nodes[tech_id]
   
   # Deduct scrap cost if any (skipped in debug mode)
-  if tech.scrap_cost > 0 and not ProjectSettings.get_setting("zom_nom_defense/debug/bypass_tech_requirements", false):
+  if tech.scrap_cost > 0 and not are_requirements_bypassed():
     if not CurrencyManager.spend_scrap(tech.scrap_cost):
       MyLogger.error("TechTreeManager", "Failed to spend scrap for tech: %s" % tech_id)
       return false

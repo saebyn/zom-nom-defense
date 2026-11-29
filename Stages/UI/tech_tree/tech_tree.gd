@@ -9,6 +9,7 @@ const MODAL_MAX_SIZE := Vector2(1350, 850)
 @onready var modal: PanelContainer = %Modal
 @onready var level_label: Label = %PlayerLevel
 @onready var scrap_label: Label = %ScrapBalance
+@onready var bypass_warning: PanelContainer = %BypassWarning
 @onready var scroll_container: ScrollContainer = %MapScroll
 @onready var tech_grid: GridContainer = %TechGrid
 @onready var arrows: Control = %Arrows
@@ -223,6 +224,7 @@ func _draw_arrow(path: PackedVector2Array) -> void:
 func _refresh_progression() -> void:
   level_label.text = "Player Level %d" % CurrencyManager.get_level()
   scrap_label.text = "%d Scrap" % CurrencyManager.get_scrap()
+  bypass_warning.visible = TechTreeManager.are_requirements_bypassed()
   for tech_id in tech_node_cards:
     _update_tech_node_card(tech_id)
   _update_detail_panel()

@@ -55,6 +55,25 @@ func test_tech_tree_initializes():
   assert_not_null(tech_tree, "Tech tree should be instantiated")
   assert_true(tech_tree is UI_TechTree, "Should be a TechTree instance")
 
+func test_modal_shows_debug_warning_only_while_tech_requirements_are_bypassed() -> void:
+  assert_false(_has_visible_tech_bypass_warning(), "Normal play should not show a debug warning")
+
+  GameManager.close_tech_tree()
+  ProjectSettings.set_setting(BYPASS_SETTING, true)
+  _press_action("toggle_tech_tree")
+  assert_true(_has_visible_tech_bypass_warning(), "Opening with the bypass enabled should warn the player")
+
+  GameManager.close_tech_tree()
+  ProjectSettings.set_setting(BYPASS_SETTING, false)
+  _press_action("toggle_tech_tree")
+  assert_false(_has_visible_tech_bypass_warning(), "Reopening with the bypass disabled should hide the warning")
+
+func _has_visible_tech_bypass_warning() -> bool:
+  for label: Label in tech_tree.find_children("*", "Label"):
+    if label.is_visible_in_tree() and label.text == "Debug: Tech requirements and Scrap costs are bypassed.":
+      return true
+  return false
+
 func test_tech_tree_loads_all_nodes():
   # Assert - verify that tech node cards were created
   assert_gt(tech_tree.tech_node_cards.size(), 0, "Should create tech node cards")
