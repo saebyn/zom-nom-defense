@@ -16,11 +16,14 @@ signal enemy_attacked ## Emitted when the player clicks to attack an enemy
 @export var building_placement: Utility_BuildingPlacement
 @export var hover_controller: Main_HoverController
 @export var ui: MainUI
+@export var attack_cursor_image: Texture2D
+@export var attack_cursor_hotspot: Vector2 = Vector2(16, 16)
 @export var attack_waiting_cursor_image: Texture2D
 @export var raycast_length: float = 1000.0
 
 var _enemy_raycast: RayCast3D
 var _building_raycast: RayCast3D
+var _attack_cooldown: bool = false
 
 
 func _ready() -> void:
@@ -48,23 +51,33 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-  if event is InputEventMouseButton and not building_placement.busy and event.pressed:
-    if event.button_index == MOUSE_BUTTON_LEFT:
-      _handle_enemy_click(event.position)
-    elif event.button_index == MOUSE_BUTTON_RIGHT:
-      _handle_building_remove_click(event.position)
-  elif event is InputEventMouseMotion and not building_placement.busy:
-    if hover_controller:
+  if event is InputEventMouseButton:
+    if not building_placement.busy and event.pressed:
+      if event.button_index == MOUSE_BUTTON_LEFT:
+        _handle_enemy_click(event.position)
+      elif event.button_index == MOUSE_BUTTON_RIGHT:
+        _handle_building_remove_click(event.position)
+  elif event is InputEventMouseMotion:
+    _set_mouse_cursor()
+
+    if building_placement.busy and hover_controller:
       hover_controller.handle_hover(event.position)
 
 
-func _handle_enemy_click(click_position: Vector2) -> void:
-  # Track every left-click for achievement purposes, regardless of what was hit
-  StatsManager.track_click_performed()
+func _set_mouse_cursor() -> void:
+  if not building_placement.busy:
+    if _can_attack(get_viewport().get_mouse_position()) and not _attack_cooldown:
+      Input.set_custom_mouse_cursor(attack_cursor_image, Input.CursorShape.CURSOR_ARROW, attack_cursor_hotspot)
+    elif _attack_cooldown:
+      Input.set_custom_mouse_cursor(attack_waiting_cursor_image)
+    else:
+      Input.set_custom_mouse_cursor(null)
 
+
+func _can_attack(position: Vector2) -> bool:
   # Create a raycast from the camera to detect what was clicked
-  var ray_origin := camera.project_ray_origin(click_position)
-  var ray_direction := camera.project_ray_normal(click_position)
+  var ray_origin := camera.project_ray_origin(position)
+  var ray_direction := camera.project_ray_normal(position)
 
   # Use the dedicated enemy raycast
   _enemy_raycast.enabled = true
@@ -74,7 +87,19 @@ func _handle_enemy_click(click_position: Vector2) -> void:
   # Force the raycast to update
   _enemy_raycast.force_raycast_update()
 
-  if _enemy_raycast.is_colliding():
+  var can_attack := _enemy_raycast.is_colliding()
+
+  # Disable the enemy raycast after use
+  _enemy_raycast.enabled = false
+
+  return can_attack
+
+
+func _handle_enemy_click(click_position: Vector2) -> void:
+  # Track every left-click for achievement purposes, regardless of what was hit
+  StatsManager.track_click_performed()
+
+  if _can_attack(click_position):
     var collider = _enemy_raycast.get_collider()
     MyLogger.debug("PlayerInput", "Clicked on: %s" % collider.name)
 
@@ -90,9 +115,6 @@ func _handle_enemy_click(click_position: Vector2) -> void:
       StatsManager.track_enemy_click()
       if result == Component_Attack.AttackResult.SUCCESS:
         enemy_attacked.emit()
-
-  # Disable the enemy raycast after use
-  _enemy_raycast.enabled = false
 
 
 func _handle_building_remove_click(click_position: Vector2) -> void:
@@ -142,11 +164,13 @@ func _handle_building_remove_click(click_position: Vector2) -> void:
 
 func _on_attack_cooldown_started(_target: Node) -> void:
   if attack_waiting_cursor_image:
-    Input.set_custom_mouse_cursor(attack_waiting_cursor_image)
+    _attack_cooldown = true
+    _set_mouse_cursor()
 
 
 func _on_attack_cooldown_ended() -> void:
-  Input.set_custom_mouse_cursor(null)
+  _attack_cooldown = false
+  _set_mouse_cursor()
 
 
 func _on_tech_unlocked(tech_id: String) -> void:
