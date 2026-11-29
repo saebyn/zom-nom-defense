@@ -1126,15 +1126,15 @@ tracks/23/loop_wrap = true
 tracks/23/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1, 0.3334, 1, 0, 0, 0, 1)
 
 [sub_resource type="Animation" id="Animation_lhd54"]
-resource_name = "shake"
+resource_name = "damage"
 length = 0.3
 tracks/0/type = "position_3d"
 tracks/0/imported = false
 tracks/0/enabled = true
 tracks/0/path = NodePath("Skeleton3D")
 tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = PackedFloat32Array(0.009509542, 1, 0.059, 0, 0, 0.023482477, 1, -0.071, 0, 0, 0.038938794, 1, 0, 0, 0.05, 0.10209797, 1, -0.058, 0, 0, 0.115484364, 1, 0.122, 0, -0.135, 0.12712438, 1, -0.042, 0, 0, 0.20651563, 1, 0.143, 0, -0.171, 0.21755396, 1, -0.12, 0, 0.18, 0.22919397, 1, -0.085, 0, 0.062)
+tracks/0/loop_wrap = false
+tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 0.009509542, 1, 0.059, 0, 0, 0.023482477, 1, -0.071, 0, 0, 0.038938794, 1, 0, 0, 0.05, 0.10209797, 1, -0.058, 0, 0, 0.115484364, 1, 0.122, 0, -0.135, 0.12712438, 1, -0.042, 0, 0, 0.20651563, 1, 0.143, 0, -0.171, 0.21755396, 1, -0.12, 0, 0.18, 0.22919397, 1, -0.085, 0, 0.062, 0.3, 1, 0, 0, 0)
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_e25lm"]
 _data = {
@@ -1148,6 +1148,44 @@ _data = {
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hover"]
 radius = 0.88671875
 height = 3.724055
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_damage"]
+animation = &"damage"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_hit_reaction"]
+filter_enabled = true
+filters = ["Skeleton3D"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_idle"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_locomotion"]
+xfade_time = 0.1
+input_0/name = "Idle"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "Run"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_run"]
+animation = &"Run"
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_survivor"]
+nodes/output/position = Vector2(780, 80)
+nodes/Idle/node = SubResource("AnimationNodeAnimation_idle")
+nodes/Idle/position = Vector2(20, 0)
+nodes/Run/node = SubResource("AnimationNodeAnimation_run")
+nodes/Run/position = Vector2(20, 140)
+nodes/Locomotion/node = SubResource("AnimationNodeTransition_locomotion")
+nodes/Locomotion/position = Vector2(260, 0)
+nodes/Damage/node = SubResource("AnimationNodeAnimation_damage")
+nodes/Damage/position = Vector2(260, 220)
+nodes/HitReaction/node = SubResource("AnimationNodeOneShot_hit_reaction")
+nodes/HitReaction/position = Vector2(540, 80)
+node_connections = [&"output", 0, &"HitReaction", &"Locomotion", 0, &"Idle", &"Locomotion", 1, &"Run", &"HitReaction", 0, &"Locomotion", &"HitReaction", 1, &"Damage"]
 
 [node name="Survivor" type="Node3D" unique_id=1795138384 groups=["survivors"]]
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0, 0, 0)
@@ -1329,7 +1367,7 @@ bones/23/parent = 22
 bones/23/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.89147e-08, 0.270864, -9.57703e-08)
 bones/23/enabled = true
 bones/23/position = Vector3(-1.89147e-08, 0.270864, -9.57703e-08)
-bones/23/rotation = Quaternion(-1.84773e-08, -2.75809e-09, 8.45626e-10, 1)
+bones/23/rotation = Quaternion(0.00014803636, -2.5038478e-06, -1.3110603e-05, 1)
 bones/23/scale = Vector3(1, 1, 1)
 bones/24/name = "Head"
 bones/24/parent = 23
@@ -1358,7 +1396,7 @@ bones/27/rest = Transform3D(-1, 1.0155732e-07, 6.9174625e-08, -2.980239e-08, 0.3
 bones/27/enabled = true
 bones/27/position = Vector3(-0.0145746, 0.247242, -0.0750821)
 bones/27/rotation = Quaternion(0, 0, 0, 1)
-bones/27/scale = Vector3(1, 1, 1)
+bones/27/scale = Vector3(1.00001, 0.999999, 0.999991)
 bones/28/name = "LeftLowerArm"
 bones/28/parent = 27
 bones/28/rest = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.0124925, 0.468765, 0.041642)
@@ -1371,7 +1409,7 @@ bones/29/parent = 28
 bones/29/rest = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.0416418, 0.524389, 0.0353954)
 bones/29/enabled = true
 bones/29/position = Vector3(0.0416418, 0.524389, 0.0353954)
-bones/29/rotation = Quaternion(8.618538e-08, 0.7071068, -8.240187e-08, 0.7071068)
+bones/29/rotation = Quaternion(0.00010144103, 0.70709455, -6.375894e-05, 0.707119)
 bones/29/scale = Vector3(1, 1, 1)
 bones/30/name = "LeftHandIndex1"
 bones/30/parent = 29
@@ -1448,7 +1486,7 @@ bones/40/parent = 39
 bones/40/rest = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.0416414, 0.524389, 0.0353953)
 bones/40/enabled = true
 bones/40/position = Vector3(-0.0416414, 0.524389, 0.0353953)
-bones/40/rotation = Quaternion(3.862299e-08, -0.7071068, 3.5238097e-09, 0.7071068)
+bones/40/rotation = Quaternion(-1.089066e-05, -0.70699674, 1.0907507e-05, 0.7072168)
 bones/40/scale = Vector3(1, 1, 1)
 bones/41/name = "RightHandIndex1"
 bones/41/parent = 40
@@ -1491,7 +1529,7 @@ bones/46/rest = Transform3D(1, 0, 0, 0, 1, 2.98023e-08, 0, -2.98023e-08, 1, 0.03
 bones/46/enabled = true
 bones/46/position = Vector3(0.0316439, 0.0848861, -0.0548945)
 bones/46/rotation = Quaternion(-2.98023e-08, 1.49012e-08, 2.22045e-16, 1)
-bones/46/scale = Vector3(1, 1, 1)
+bones/46/scale = Vector3(1.00002, 0.999995, 0.999985)
 bones/47/name = "RightThumbDistal"
 bones/47/parent = 46
 bones/47/rest = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0385808, 0.125169, -0.0188754)
@@ -1519,7 +1557,7 @@ bones/50/rest = Transform3D(-1, 0, 0, 0, 0, -1, 0, -1, 0, 0.0286424, 0.5867, 0.1
 bones/50/enabled = true
 bones/50/position = Vector3(0.0286424, 0.5867, 0.160044)
 bones/50/rotation = Quaternion(0.078452386, 0.43269658, -0.8964783, -0.054272585)
-bones/50/scale = Vector3(1, 1, 1)
+bones/50/scale = Vector3(0.999993, 0.999988, 1.00002)
 bones/51/name = "LeftToes"
 bones/51/parent = 50
 bones/51/rest = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.051078, 0.236066, -0.18005)
@@ -1596,5 +1634,16 @@ collision_mask = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8723701, 0)
 shape = SubResource("CapsuleShape3D_hover")
 
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=196546355]
+tree_root = SubResource("AnimationNodeBlendTree_survivor")
+anim_player = NodePath("../AnimationPlayer")
+parameters/Locomotion/current_state = "Idle"
+parameters/Locomotion/transition_request = ""
+parameters/Locomotion/current_index = 0
+parameters/HitReaction/active = false
+parameters/HitReaction/internal_active = false
+parameters/HitReaction/request = 0
+
 [connection signal="damaged" from="Health" to="." method="_on_health_damaged"]
 [connection signal="died" from="Health" to="." method="_on_died"]
+[connection signal="movement_changed" from="Component_PanicBehavior" to="." method="_on_panic_movement_changed"]

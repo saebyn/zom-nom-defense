@@ -1,5 +1,8 @@
 extends Node3D
 
+const HIT_REACTION_REQUEST := &"parameters/HitReaction/request"
+const LOCOMOTION_REQUEST := &"parameters/Locomotion/transition_request"
+
 @export var skin_material: StandardMaterial3D
 @export var hitpoints_override: int = -1 ## If set to a positive value, overrides the default health component's hitpoints
 @export_range(0.5, 2.0) var voice_pitch: float = 1.0 ## Pitch override for this survivor's voice sounds
@@ -9,7 +12,7 @@ var survivor_name: String = "" ## Name of this survivor (from their persistent p
 var profile_id: String = "" ## Persistent profile id assigned by SurvivorNameManager
 
 @onready var mesh: MeshInstance3D = $Skeleton3D/characterMedium
-@onready var animation_player: AnimationPlayer = $AnimationPlayer
+@onready var animation_tree: AnimationTree = $AnimationTree
 @onready var audio_player: AudioStreamPlayer3D = $AudioStreamPlayer3D
 
 func _ready():
@@ -42,7 +45,7 @@ func _ready():
     mesh.set_surface_override_material(0, skin_material)
 
   # Refresh health display now that survivor_name is set.
-  # health._ready() runs before target._ready() (children initialise first),
+  # Health._ready() runs before the Survivor's _ready() (children initialise first),
   # so the name label would otherwise remain blank until the first hover event.
   if health:
     health.refresh_display()
@@ -58,6 +61,11 @@ func _on_died(damage_source: String = "unknown") -> void:
   queue_free() # Remove the survivor from the scene when it dies.
 
 
-func _on_health_damaged(amount: int, hitpoints: int, damage_source: String = "unknown") -> void:
+func _on_health_damaged(amount: float, hitpoints: int, damage_source: String = "unknown") -> void:
   MyLogger.debug("Survivor.Combat", "Survivor '%s' took %d damage from %s. Remaining HP: %d" % [survivor_name, amount, damage_source, hitpoints])
-  animation_player.play("damage")
+  if amount > 0.0 and hitpoints > 0:
+    animation_tree.set(HIT_REACTION_REQUEST, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+func _on_panic_movement_changed(is_moving: bool) -> void:
+  animation_tree.set(LOCOMOTION_REQUEST, "Run" if is_moving else "Idle")

@@ -9,6 +9,8 @@ extends Node
 ## [b]IMPORTANT:[/b] This component must be attached to a Node3D parent node (the survivor).
 ## It will automatically disable itself if the parent is not a Node3D.
 
+signal movement_changed(is_moving: bool) ## Emitted when the Survivor starts or stops moving.
+
 @export_category("Panic Settings")
 @export var panic_detection_radius: float = 10.0 ## Distance at which enemies trigger panic
 @export var panic_move_radius: float = 3.0 ## Maximum distance survivor can move from spawn point
@@ -20,15 +22,13 @@ extends Node
 @export_category("Audio")
 @export var yelp_sound_chance: float = 0.33 ## Chance per second to play a yelp sound when we are panicking
 
-@export_category("Animation")
-@export var animation_player_path: NodePath = "../AnimationPlayer" ## Path to AnimationPlayer node
-
 var is_panicking: bool = false
 var spawn_position: Vector3
 var current_panic_destination: Vector3
 var panic_timer: float = 0.0
-var animation_player: AnimationPlayer
 var survivor: Node3D # Reference to the parent survivor node
+
+var _is_moving := false
 
 func _ready() -> void:
   # Get reference to parent survivor
@@ -41,12 +41,6 @@ func _ready() -> void:
   # Store the initial position as the center point for panic movement
   spawn_position = survivor.position
   current_panic_destination = spawn_position
-  
-  # Get animation player reference
-  if not animation_player_path.is_empty():
-    animation_player = get_node_or_null(animation_player_path)
-    if not animation_player:
-      MyLogger.warn("PanicBehavior", "AnimationPlayer not found at path: %s" % animation_player_path)
   
   MyLogger.debug("PanicBehavior", "PanicBehavior initialized successfully for survivor: %s" % survivor.name)
 
@@ -103,10 +97,7 @@ func _start_panic() -> void:
 func _stop_panic() -> void:
   MyLogger.trace("PanicBehavior", "Survivor stopped panicking")
   current_panic_destination = spawn_position
-  
-  # Play idle animation
-  if animation_player and animation_player.has_animation("Idle"):
-    animation_player.play("Idle")
+  _set_moving(false)
 
 func _update_panic_movement(delta: float) -> void:
   if not survivor:
@@ -122,25 +113,20 @@ func _update_panic_movement(delta: float) -> void:
   # Move towards the panic destination
   var move := current_panic_destination - survivor.position
   move.y = 0 # Keep movement on the horizontal plane
-  var direction = move.normalized()
+  var distance := move.length()
+  if distance <= minimum_move_threshold or panic_move_speed <= 0.0:
+    _set_moving(false)
+    return
 
-  if move.length() > minimum_move_threshold:
-    var move_amount = min(panic_move_speed * delta, move.length())
-    survivor.position += direction * move_amount
-    
-    # Face the direction of movement
-    var survivor_look_position = survivor.position + direction
-    survivor.look_at(survivor_look_position, Vector3.UP, true)
-    
-    # Play run animation
-    if animation_player and animation_player.has_animation("Run"):
-      if animation_player.current_animation != "Run":
-        animation_player.play("Run")
-  else:
-    # Reached destination, play idle while waiting for next move
-    if animation_player and animation_player.has_animation("Idle"):
-      if animation_player.current_animation != "Idle":
-        animation_player.play("Idle")
+  var direction := move.normalized()
+  survivor.position += direction * minf(panic_move_speed * delta, distance)
+  survivor.look_at(survivor.position + direction, Vector3.UP, true)
+  _set_moving(true)
+
+func _set_moving(is_moving: bool) -> void:
+  if _is_moving != is_moving:
+    _is_moving = is_moving
+    movement_changed.emit(is_moving)
 
 func _choose_new_panic_destination() -> void:
   # Choose a random point within panic_move_radius of spawn_position
