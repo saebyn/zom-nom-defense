@@ -8,7 +8,6 @@ const AchievementListScene = preload("res://Stages/UI/achievement_list/achieveme
 @onready var achievements_button: Button = $VBoxContainer/AchievementsButton
 @onready var settings_button: Button = $VBoxContainer/SettingsButton
 @onready var restart_button: Button = $VBoxContainer/RestartButton
-@onready var main_menu_button: Button = $VBoxContainer/MainMenuButton
 @onready var quit_button: Button = $VBoxContainer/QuitButton
 
 var settings_menu: UI_SettingsMenu
