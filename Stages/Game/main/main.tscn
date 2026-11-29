@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://030vpwx2g048" path="res://Stages/Game/main/audio_listener.gd" id="8_audio_listener"]
 [ext_resource type="Script" uid="uid://bmluckfvgm1c2" path="res://addons/twitcher/chat/twitch_command.gd" id="10_hjeu7"]
 [ext_resource type="Script" uid="uid://0gr6apj8n785" path="res://Stages/Game/main/navigation_controller.gd" id="11_nav_ctrl"]
+[ext_resource type="Texture2D" uid="uid://cyiu2xufk5svo" path="res://Assets/Icons/fist.svg" id="12_qm00m"]
 [ext_resource type="Script" uid="uid://h0qo6ac65db2" path="res://Stages/Game/main/twitch_game_bridge.gd" id="12_twitch_bridge"]
 [ext_resource type="Script" uid="uid://n3ujk5q2bgka" path="res://Stages/Game/main/hover_controller.gd" id="13_hover_ctrl"]
 [ext_resource type="Script" uid="uid://bar612768j6wn" path="res://Stages/Game/main/player_input_controller.gd" id="14_player_input"]
@@ -120,6 +121,7 @@ attack = NodePath("../Attack")
 building_placement = NodePath("../BuildingPlacement")
 hover_controller = NodePath("../HoverController")
 ui = NodePath("../UI")
+attack_cursor_image = ExtResource("12_qm00m")
 attack_waiting_cursor_image = ExtResource("2_wy7n0")
 
 [node name="Debug" type="Node" parent="." unique_id=92549688 node_paths=PackedStringArray("camera")]
