@@ -1,6 +1,7 @@
 extends Stage_Scenario
 
 @onready var car: Node3D = $MuscleCar
+@onready var car_animation_player: AnimationPlayer = $MuscleCar/AnimationPlayer
 @onready var survivor: Node3D = $Survivor1
 
 @export var survivor_fall_y: float = -3.278 ## Relative Y position the survivor will fall to when the car is destroyed
@@ -27,6 +28,10 @@ func _start_intro_dialog() -> void:
   var layout: Node = Dialogic.start(TIMELINE)
   if layout:
     layout.process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func car_damaged(_amount, _hitpoints, _damage_source):
+  car_animation_player.play("damage")
 
 
 func car_destroyed(damage_source: String):
