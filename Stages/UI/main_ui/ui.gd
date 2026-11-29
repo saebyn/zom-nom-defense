@@ -14,17 +14,28 @@ signal updated_bounding_box(new_bounds: AABB)
 @onready var cursor_tooltip_label: Label = $CursorTooltip/TooltipLabel
 
 
+func _ready() -> void:
+  GameManager.game_state_changed.connect(_update_focus)
+  _update_focus(GameManager.current_state)
+
+
+func _update_focus(state: GameManager.GameState) -> void:
+  # Keep Tab and directional navigation in the modal, which opts back into focus.
+  focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if state == GameManager.GameState.IN_TECH_TREE else Control.FOCUS_BEHAVIOR_INHERITED
+
+
 func _unhandled_input(event: InputEvent) -> void:
   if event.is_action_pressed("toggle_in_game_menu"):
     get_viewport().set_input_as_handled()
     if not pause_menu.close_submenu():
       GameManager.toggle_in_game_menu()
+  elif event.is_action_pressed("toggle_tech_tree") and GameManager.is_playing():
+    get_viewport().set_input_as_handled()
+    _toggle_tech_tree()
 
 
 func _process(_delta: float) -> void:
-  if Input.is_action_just_pressed("toggle_tech_tree"):
-    _toggle_tech_tree()
-  elif Input.is_action_just_pressed("toggle_stats"):
+  if Input.is_action_just_pressed("toggle_stats"):
     _toggle_stats_display()
   elif Input.is_action_just_pressed("toggle_fps"):
     _toggle_fps_overlay()
