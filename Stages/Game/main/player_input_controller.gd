@@ -67,7 +67,7 @@ func _input(event: InputEvent) -> void:
   elif event is InputEventMouseMotion:
     _set_mouse_cursor()
 
-    if building_placement.busy and hover_controller:
+    if not building_placement.busy and hover_controller:
       hover_controller.handle_hover(event.position)
 
 
