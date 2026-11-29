@@ -85,8 +85,5 @@ func _on_restart_pressed():
   MyLogger.info("PauseMenu", "Restart button pressed")
   GameManager.restart_scenario()
 
-func _on_main_menu_pressed():
-  GameManager.return_to_main_menu()
-
 func _on_quit_pressed():
-  GameManager.quit_game()
+  GameManager.return_to_main_menu()

@@ -59,10 +59,6 @@ text = "Settings"
 layout_mode = 2
 text = "Restart"
 
-[node name="MainMenuButton" type="Button" parent="VBoxContainer" unique_id=1345640759]
-layout_mode = 2
-text = "Main Menu"
-
 [node name="QuitButton" type="Button" parent="VBoxContainer" unique_id=1989013208]
 layout_mode = 2
 text = "Quit"
@@ -71,5 +67,4 @@ text = "Quit"
 [connection signal="pressed" from="VBoxContainer/AchievementsButton" to="." method="_on_achievements_pressed"]
 [connection signal="pressed" from="VBoxContainer/SettingsButton" to="." method="_on_settings_pressed"]
 [connection signal="pressed" from="VBoxContainer/RestartButton" to="." method="_on_restart_pressed"]
-[connection signal="pressed" from="VBoxContainer/MainMenuButton" to="." method="_on_main_menu_pressed"]
 [connection signal="pressed" from="VBoxContainer/QuitButton" to="." method="_on_quit_pressed"]
