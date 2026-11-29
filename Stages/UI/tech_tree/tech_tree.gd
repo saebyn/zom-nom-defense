@@ -54,13 +54,6 @@ func _on_game_state_changed(new_state: GameManager.GameState) -> void:
     GameManager.GameState.PLAYING:
       visible = false
 
-## Handle unhandled key inputs (ESC to close)
-func _unhandled_key_input(event: InputEvent) -> void:
-  if event is InputEventKey and event.pressed and not event.echo:
-    if event.keycode == KEY_ESCAPE:
-      _on_close_pressed()
-      accept_event()
-
 ## Refresh the entire tech tree display
 func _refresh_tech_tree() -> void:
   # Clear existing cards
@@ -278,5 +271,4 @@ func _on_tech_locked(tech_id: String) -> void:
 ## Handle close button
 func _on_close_pressed() -> void:
   MyLogger.info("TechTree", "Closing Tech Tree UI")
-  if GameManager.current_state == GameManager.GameState.IN_TECH_TREE:
-    GameManager.set_game_state(GameManager.GameState.PLAYING)
+  GameManager.close_tech_tree()
