@@ -16,6 +16,7 @@ const DIALOG_BLOCKING_STATES := [GameState.IN_GAME_MENU, GameState.IN_TECH_TREE]
 var current_state: GameState = GameState.MAIN_MENU
 var current_speed_multiplier: float = 1.0
 var _dialogic_paused_by_game_state := false
+var _paused_before_tech_tree := false
 var _attempt_active := false
 var _attempt_start_tech: Dictionary = {}
 var _attempt_start_survivors: Dictionary = {}
@@ -95,13 +96,29 @@ func get_game_speed() -> float:
     return current_speed_multiplier
 
 
+func open_tech_tree() -> void:
+  if not is_playing():
+    return
+  _paused_before_tech_tree = is_paused()
+  pause_game()
+  set_game_state(GameState.IN_TECH_TREE)
+
+
+func close_tech_tree() -> void:
+  if current_state != GameState.IN_TECH_TREE:
+    return
+  if not _paused_before_tech_tree:
+    resume_game()
+  set_game_state(GameState.PLAYING)
+
+
 func toggle_in_game_menu():
     MyLogger.debug("GameManager", "Toggling in-game menu...")
     match current_state:
         GameState.IN_GAME_MENU:
             set_game_state(GameState.PLAYING)
         GameState.IN_TECH_TREE:
-            set_game_state(GameState.PLAYING)
+            close_tech_tree()
         GameState.PLAYING:
             pause_game()
             set_game_state(GameState.IN_GAME_MENU)

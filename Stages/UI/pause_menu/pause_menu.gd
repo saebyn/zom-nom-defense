@@ -8,11 +8,10 @@ const AchievementListScene = preload("res://Stages/UI/achievement_list/achieveme
 @onready var achievements_button: Button = $VBoxContainer/AchievementsButton
 @onready var settings_button: Button = $VBoxContainer/SettingsButton
 @onready var restart_button: Button = $VBoxContainer/RestartButton
-@onready var main_menu_button: Button = $VBoxContainer/MainMenuButton
 @onready var quit_button: Button = $VBoxContainer/QuitButton
 
-var settings_menu = null
-var achievement_list_ui = null
+var settings_menu: UI_SettingsMenu
+var achievement_list_ui: UI_AchievementList
 
 func _ready():
   # Initially hide the pause menu
@@ -37,6 +36,17 @@ func _on_game_state_changed(new_state: GameManager.GameState):
       resume_button.grab_focus()
     GameManager.GameState.PLAYING:
       visible = false
+
+func close_submenu() -> bool:
+  if not is_visible_in_tree():
+    return false
+  if settings_menu.is_visible_in_tree():
+    settings_menu.cancel()
+    return true
+  if achievement_list_ui and achievement_list_ui.is_visible_in_tree():
+    achievement_list_ui.close()
+    return true
+  return false
 
 func _on_resume_pressed():
   MyLogger.info("PauseMenu", "Resume button pressed")
@@ -64,16 +74,15 @@ func _show_achievements():
 func _on_achievement_list_closed():
   MyLogger.debug("PauseMenu", "Achievement list closed")
   achievement_list_ui = null
+  achievements_button.grab_focus()
 
 func _on_settings_menu_closed():
   MyLogger.debug("PauseMenu", "Settings menu closed")
+  settings_button.grab_focus()
 
 func _on_restart_pressed():
   MyLogger.info("PauseMenu", "Restart button pressed")
   GameManager.restart_scenario()
 
-func _on_main_menu_pressed():
-  GameManager.return_to_main_menu()
-
 func _on_quit_pressed():
-  GameManager.quit_game()
+  GameManager.return_to_main_menu()

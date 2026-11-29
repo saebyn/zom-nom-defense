@@ -9,14 +9,20 @@ signal updated_bounding_box(new_bounds: AABB)
 @onready var stats_display: Control = $StatsDisplay
 @onready var fps_overlay: Control = $FpsOverlay
 @onready var sound_effect_display: Control = $SoundEffectDisplay
+@onready var pause_menu: UI_PauseMenu = $PauseMenuLayer/PauseMenu
 @onready var cursor_tooltip: Control = $CursorTooltip
 @onready var cursor_tooltip_label: Label = $CursorTooltip/TooltipLabel
 
 
+func _unhandled_input(event: InputEvent) -> void:
+  if event.is_action_pressed("toggle_in_game_menu"):
+    get_viewport().set_input_as_handled()
+    if not pause_menu.close_submenu():
+      GameManager.toggle_in_game_menu()
+
+
 func _process(_delta: float) -> void:
-  if Input.is_action_just_pressed("toggle_in_game_menu"):
-    GameManager.toggle_in_game_menu()
-  elif Input.is_action_just_pressed("toggle_tech_tree"):
+  if Input.is_action_just_pressed("toggle_tech_tree"):
     _toggle_tech_tree()
   elif Input.is_action_just_pressed("toggle_stats"):
     _toggle_stats_display()
@@ -74,10 +80,9 @@ func show_problem_message(message: String) -> void:
 func _toggle_tech_tree() -> void:
   MyLogger.info("UI", "Toggling Tech Tree UI")
   if GameManager.current_state == GameManager.GameState.IN_TECH_TREE:
-    GameManager.set_game_state(GameManager.GameState.PLAYING)
+    GameManager.close_tech_tree()
   elif GameManager.is_playing():
-    GameManager.pause_game()
-    GameManager.set_game_state(GameManager.GameState.IN_TECH_TREE)
+    GameManager.open_tech_tree()
 
 ## Toggle the stats display visibility
 func _toggle_stats_display() -> void:
