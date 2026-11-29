@@ -49,6 +49,13 @@ func _ready() -> void:
 
   TechTreeManager.tech_unlocked.connect(_on_tech_unlocked)
 
+  GameManager.game_state_changed.connect(func(new_state: GameManager.GameState):
+    if new_state == GameManager.GameState.PLAYING:
+      _set_mouse_cursor()
+    else:
+      Input.set_custom_mouse_cursor(null)
+  )
+
 
 func _input(event: InputEvent) -> void:
   if event is InputEventMouseButton:
