@@ -122,7 +122,6 @@ building_placement = NodePath("../BuildingPlacement")
 hover_controller = NodePath("../HoverController")
 ui = NodePath("../UI")
 attack_cursor_image = ExtResource("12_qm00m")
-attack_cursor_hotspot = Vector2(0, 0)
 attack_waiting_cursor_image = ExtResource("2_wy7n0")
 
 [node name="Debug" type="Node" parent="." unique_id=92549688 node_paths=PackedStringArray("camera")]
