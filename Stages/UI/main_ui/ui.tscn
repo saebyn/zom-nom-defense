@@ -105,17 +105,16 @@ layout_mode = 1
 
 [node name="Minimap" parent="." unique_id=783446803 instance=ExtResource("10_minimap")]
 layout_mode = 1
-offset_left = 30.0
-offset_top = 220.0
-offset_right = 180.0
-offset_bottom = 370.0
-rotation = -1.5707941
+offset_left = 16.0
+offset_top = 167.0
+offset_right = 166.0
+offset_bottom = 317.0
+rotation = -0.78539705
 
 [node name="PauseMenuLayer" type="CanvasLayer" parent="." unique_id=1910828273]
 layer = 2
 
 [node name="PauseMenu" parent="PauseMenuLayer" unique_id=391853 instance=ExtResource("6_pause_menu")]
-layout_mode = 1
 
 [node name="StatsDisplay" parent="." unique_id=397815851 instance=ExtResource("11_stats_display")]
 layout_mode = 1
