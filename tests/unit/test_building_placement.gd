@@ -91,9 +91,11 @@ func test_next_building_starts_at_the_last_selected_rotation(
   var world := Node3D.new()
   add_child_autofree(world)
   var placement := _make_placement(world)
-  CurrencyManager.current_scrap = WALL_TYPE.cost + TURRET_TYPE.cost
+  var building_type: Resource_BuildingType = WALL_TYPE.duplicate()
+  building_type.build_time = 0.1
+  CurrencyManager.current_scrap = building_type.cost + TURRET_TYPE.cost
 
-  placement._on_building_spawn_requested(WALL_TYPE)
+  placement._on_building_spawn_requested(building_type)
   await _press_placement_action("place_rotate_right")
   await _press_placement_action("place_rotate_right")
   await _press_placement_action("place_rotate_left")
@@ -102,6 +104,16 @@ func test_next_building_starts_at_the_last_selected_rotation(
 
   var expected_basis := Basis(Vector3.UP, PI / 2.0)
   if finish_action == "place_building":
+    var blueprint := _get_blueprint(placement)
+    assert_not_null(blueprint, "Confirmation should leave a Blueprint")
+    if blueprint:
+      assert_true(
+        blueprint.basis.is_equal_approx(expected_basis),
+        "The Blueprint should keep the selected 90-degree rotation"
+      )
+    assert_null(_get_placed_building(world), "No Building should be active yet")
+    assert_true(await wait_for_signal(placement.building_placed, 2.0), "The Blueprint should auto-build")
+
     var first_building := _get_placed_building(world)
     assert_not_null(first_building, "The first Building should be placed")
     if first_building:
@@ -109,6 +121,9 @@ func test_next_building_starts_at_the_last_selected_rotation(
         first_building.basis.is_equal_approx(expected_basis),
         "The first Building should be placed at the selected 90-degree rotation"
       )
+  else:
+    assert_null(_get_blueprint(placement), "Cancellation should not leave a Blueprint")
+    assert_null(_get_placed_building(world), "Cancellation should not place a Building")
 
   placement._on_building_spawn_requested(TURRET_TYPE)
   var preview: Node3D
