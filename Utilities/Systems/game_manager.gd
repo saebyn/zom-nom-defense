@@ -32,7 +32,7 @@ var has_wave_cleared: bool = false
 
 signal enemy_attacked ## Emitted when the player clicks to attack an enemy; re-emitted from PlayerInputController
 signal enemy_appeared ## Emitted when an enemy is visible to the player for the first time
-signal building_placed ## Emitted when a building is successfully placed in the world; re-emitted from BuildingPlacement
+signal building_placed ## Emitted when a Blueprint becomes a functional Building; re-emitted from BuildingPlacement
 signal wave_cleared ## Emitted when a wave is fully cleared; proxied from ScenarioManager.wave_changed
 
 

@@ -1,6 +1,7 @@
 extends Node3D
 class_name Utility_BuildingPlacement
 
+const BLUEPRINT := preload("res://Entities/Buildings/Templates/building_blueprint/building_blueprint.tscn")
 const RANGE_INDICATOR := preload("res://Common/Effects/range_indicator/range_indicator.tscn")
 const RANGE_INDICATOR_LIFT := Vector3(0.0, 0.05, 0.0)
 const PREVIEW_RANGE_COLOR := Color(0.22, 0.78, 1.0)
@@ -18,7 +19,7 @@ enum BuildingPlacementStatus {
 signal rebake_navigation_mesh
 signal placement_mode_entered ## Emitted when entering building placement mode
 signal placement_mode_exited ## Emitted when exiting building placement mode
-signal building_placed ## Emitted when a building is successfully placed
+signal building_placed ## Emitted when a Blueprint has become a functional Building
 signal building_placement_status_changed(status: BuildingPlacementStatus)
 
 @export_group("Placement Settings")
@@ -52,6 +53,7 @@ var busy: bool:
 var _place_building_type: Resource_BuildingType = null
 var _preview: Node3D = null
 var _last_placement_yaw: float = 0.0
+var _preview_bounds: AABB
 var _range_indicator: MeshInstance3D = null
 var _internal_placement_status: BuildingPlacementStatus = BuildingPlacementStatus.NONE
 var _last_placement_status: BuildingPlacementStatus:
@@ -61,6 +63,10 @@ var _last_placement_status: BuildingPlacementStatus:
       building_placement_status_changed.emit(value)
   get:
     return _internal_placement_status
+
+
+func _ready() -> void:
+  GameManager.game_state_changed.connect(_on_game_state_changed)
 
 
 func _process(_delta: float) -> void:
@@ -112,7 +118,7 @@ func _validate_placement(target_position: Vector3) -> BuildingPlacementStatus:
     MyLogger.debug("Placement", " Invalid placement - Outside world boundaries")
     return BuildingPlacementStatus.OUTSIDE_BORDER
   
-  if _has_building_collision(target_position):
+  if _has_building_collision(target_position) or _overlaps_blueprint(target_position):
     MyLogger.debug("Placement", "Invalid placement - Collision with existing building")
     return BuildingPlacementStatus.BUILDING_COLLISION
   
@@ -187,6 +193,41 @@ func _has_sufficient_clearance(target_position: Vector3) -> bool:
 
   return space_state.intersect_shape(query).size() == 0
 
+func _overlaps_blueprint(target_position: Vector3) -> bool:
+  var footprint := _get_preview_footprint(target_position).grow(placement_clearance)
+  for child in get_children():
+    if child is Entity_BuildingBlueprint and not child.is_queued_for_deletion():
+      if footprint.intersects(child.footprint):
+        return true
+  return false
+
+
+## Reserve space in the placement utility only, without any physics or navigation
+## body that could block enemies while the Blueprint is under construction.
+func _get_preview_footprint(target_position: Vector3) -> Rect2:
+  var projected_transform := _preview.global_transform
+  projected_transform.origin = target_position
+  var bounds := projected_transform * _preview_bounds
+  return Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))
+
+
+func _get_preview_local_bounds() -> AABB:
+  var mesh_bounds: Array[AABB] = []
+  var meshes := _preview.find_children("*", "MeshInstance3D", true, false)
+  if _preview is MeshInstance3D:
+    meshes.push_front(_preview)
+  var to_preview := _preview.global_transform.affine_inverse()
+  for mesh: MeshInstance3D in meshes:
+    if mesh.mesh:
+      mesh_bounds.append((to_preview * mesh.global_transform) * mesh.get_aabb())
+  if mesh_bounds.is_empty():
+    return AABB()
+  var bounds: AABB = mesh_bounds.pop_back()
+  for box in mesh_bounds:
+    bounds = bounds.merge(box)
+  return bounds
+
+
 func _on_building_spawn_requested(building_type: Resource_BuildingType) -> void:
   MyLogger.info("Placement", "Spawn building button pressed for: %s" % building_type.name)
 
@@ -202,6 +243,7 @@ func _on_building_spawn_requested(building_type: Resource_BuildingType) -> void:
   if camera:
     _project_placed_building(get_viewport().get_mouse_position())
   add_child(_preview)
+  _preview_bounds = _get_preview_local_bounds()
   var radius := building_type.base_effect_range
   if radius > 0.0:
     # Keep the indicator outside the model subtree so placement tint only affects the model.
@@ -231,26 +273,47 @@ func _place_building() -> void:
     MyLogger.error("Placement", "Cannot place building: Insufficient funds")
     return
   
-  var building := _place_building_type.scene.instantiate()
+  var blueprint: Entity_BuildingBlueprint = BLUEPRINT.instantiate()
+  blueprint.building_type = _place_building_type
+  blueprint.scrap_paid = _place_building_type.cost
+  blueprint.footprint = _get_preview_footprint(_preview.global_position)
+  var placement_transform := Transform3D(_preview.global_transform.basis.orthonormalized(), _preview.global_position)
+  blueprint.transform = global_transform.affine_inverse() * placement_transform
+  blueprint.construction_finished.connect(_complete_building.bind(blueprint), CONNECT_ONE_SHOT)
+  add_child(blueprint)
+  _clear_building_placement()
+
+
+func _complete_building(blueprint: Entity_BuildingBlueprint) -> void:
+  if blueprint.is_queued_for_deletion():
+    return
+  var building_type := blueprint.building_type
+  var placement_transform := blueprint.global_transform
+  blueprint.queue_free()
+
+  var building := building_type.scene.instantiate()
   assert(building is Entity_PlaceableBuilding, "Instantiated building is not an Entity_PlaceableBuilding")
-  assert(get_parent() != null, "BuildingPlacement node has no parent to add the building to")
-  building.building_type = _place_building_type
-  get_parent().add_child(building)
-  building.global_position = _preview.global_position
-  building.global_rotation = _preview.global_rotation
+  var world := get_parent_node_3d()
+  assert(world != null, "BuildingPlacement needs a Node3D parent to add the Building to")
+  building.building_type = building_type
+  building.transform = (world.global_transform.affine_inverse() * placement_transform).scaled_local(building.scale)
+  world.add_child(building)
   building.place(navigation_region)
   building.tree_exited.connect(_on_placed_building_exited, CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 
+  if busy and building is Entity_RangedBuilding:
+    building.show_range_indicator()
   rebake_navigation_mesh.emit()
-  building_placed.emit()
-  
-  # Track building placement in stats system
-  if StatsManager and _place_building_type:
-    StatsManager.track_building_placed(_place_building_type.id)
-  
-  _clear_building_placement()
-
+  StatsManager.track_building_placed(building_type.id)
   AudioManager.play_sound(audio_player, Resource_SoundEffect.SoundEffect.BUILDING_COMPLETE)
+  building_placed.emit()
+
+
+func _on_game_state_changed(state: GameManager.GameState) -> void:
+  if state == GameManager.GameState.GAME_OVER:
+    for child in get_children():
+      if child is Entity_BuildingBlueprint:
+        child.discard()
 
 
 func _on_placed_building_exited() -> void:

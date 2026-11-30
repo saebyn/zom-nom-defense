@@ -39,7 +39,7 @@ if {SettingsManager.tutorial_enabled} == true:
 		do GameManager.pause_game()
 		system: Very good, next let's place one of those Scrap Shooters on the field to start defending ourselves.
 		system: [b]Select a building[/b] from the hotbar at the bottom of the screen.
-		system: Then [b]left-click on the ground[/b] to place it. Give it a try!
+		system: Then [b]left-click on the ground[/b] to place a Blueprint. The Scrap Shooter takes a few seconds to build. Give it a try!
 		do GameManager.resume_game()
 		[zomnom_wait_main_signal signal="building_placed"]
 		do GameManager.pause_game()
