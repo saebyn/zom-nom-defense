@@ -41,7 +41,7 @@ enum SoundEffect {
   BUILDING_DESTROYED = 17,  ## When a building is destroyed
   BUILDING_PLACEMENT = 7,  ## (not yet used) When a building is placed (this is after placement preview)
   BUILDING_PROGRESS = 8,  ## (not yet used) When progressing building construction
-  BUILDING_COMPLETE = 9,  ## When building construction is complete (presently when placement is finished)
+  BUILDING_COMPLETE = 9,  ## When a Blueprint becomes a functional Building
   BUILDING_REMOVED = 21,  ## When a building is removed/dismantled by the player
   BUILDING_UPGRADED = 23,  ## (not yet used) When a building is upgraded
 

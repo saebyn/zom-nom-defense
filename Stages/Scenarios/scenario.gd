@@ -107,6 +107,7 @@ func _on_all_waves_completed() -> void:
   
   # Reclaim all placed buildings and get refund
   var reclaim_data = _reclaim_all_buildings()
+  var blueprint_refund := _refund_unfinished_blueprints()
   
   # Convert remaining scrap to XP
   var conversion_data = CurrencyManager.convert_remaining_scrap_to_xp()
@@ -129,7 +130,7 @@ func _on_all_waves_completed() -> void:
     "scenario_id": scenario_id,
     "completion_time": completion_time,
     "buildings_reclaimed": reclaim_data.building_count,
-    "scrap_reclaimed": reclaim_data.total_refund,
+    "scrap_reclaimed": reclaim_data.total_refund + blueprint_refund,
     "scrap_converted": conversion_data.scrap_converted,
     "xp_gained_from_conversion": conversion_data.xp_gained,
     "bonus_xp_earned": bonus_xp_awarded,
@@ -220,6 +221,14 @@ func _reclaim_all_buildings() -> Dictionary:
     "building_count": building_count,
     "total_refund": total_refund
   }
+
+
+func _refund_unfinished_blueprints() -> int:
+  var refund := 0
+  for blueprint: Entity_BuildingBlueprint in get_tree().get_nodes_in_group(Entity_BuildingBlueprint.GROUP):
+    refund += blueprint.discard()
+  CurrencyManager.earn_scrap(refund)
+  return refund
 
 
 ## Apply custom environment to the scene's WorldEnvironment

@@ -65,15 +65,36 @@ func test_first_rebake_reopens_the_building_footprint(
 
   var footprint := Vector3(0.5, 0.0, 0.0)
   var click_position := camera.unproject_position(footprint)
-  CurrencyManager.current_scrap = WALL_TYPE.cost
-  placement._on_building_spawn_requested(WALL_TYPE)
+  var wall: Resource_BuildingType = WALL_TYPE.duplicate()
+  wall.build_time = 0.4
+  CurrencyManager.current_scrap = 2 * wall.cost
+  watch_signals(placement)
+  placement._on_building_spawn_requested(wall)
   var motion := InputEventMouseMotion.new()
   motion.position = click_position
   viewport.push_input(motion, true)
   await wait_physics_frames(3)
   placement._place_building()
+  var blueprint := get_tree().get_first_node_in_group(Entity_BuildingBlueprint.GROUP) as Entity_BuildingBlueprint
+  assert_not_null(blueprint)
+  if not blueprint:
+    return
+  assert_signal_not_emitted(placement, "rebake_navigation_mesh", "The Blueprint does not change navigation")
+  assert_false(blueprint.is_in_group("buildings"), "Enemies should not target a Blueprint")
+
+  # This placement center is outside the Blueprint, but the new wall would overlap it.
+  placement._on_building_spawn_requested(wall)
+  var overlap_position := footprint + Vector3(2.5, 0.0, 0.0)
+  placement._preview.global_position = overlap_position
+  assert_eq(placement._validate_placement(overlap_position),
+    Utility_BuildingPlacement.BuildingPlacementStatus.BUILDING_COLLISION)
+  placement._place_building()
+  assert_true(placement.busy, "An overlapping placement should be rejected")
+  assert_eq(CurrencyManager.current_scrap, wall.cost, "Rejected placement should not cost Scrap")
+  placement._cancel_building_placement()
+
   var placement_baked: bool = await wait_for_signal(region.bake_finished, 2.0)
-  assert_true(placement_baked, "Placement should trigger a bake")
+  assert_true(placement_baked, "Blueprint completion should trigger a bake")
   if not placement_baked:
     return
   await wait_physics_frames(3)

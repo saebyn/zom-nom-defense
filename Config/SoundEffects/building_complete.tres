@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="Resource_SoundEffect" format=3]
+
+[ext_resource type="Script" uid="uid://evflivoc8b3v" path="res://Config/SoundEffects/soundeffect_resource.gd" id="1_effect"]
+[ext_resource type="AudioStream" uid="uid://b5ux0orhakd7p" path="res://Assets/Audio/SFX/ui/blipConfirm.wav" id="2_sample"]
+
+[resource]
+script = ExtResource("1_effect")
+sound_effect = 9
+samples = Array[AudioStream]([ExtResource("2_sample")])
+category = 2
+metadata/_custom_type_script = "uid://evflivoc8b3v"

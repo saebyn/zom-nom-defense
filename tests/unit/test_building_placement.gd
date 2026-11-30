@@ -10,21 +10,32 @@ class TestBuildingPlacement extends Utility_BuildingPlacement:
 var _initial_scrap: int
 var _initial_buildings_placed_total: int
 var _initial_buildings_placed_by_type: Dictionary
+var _initial_game_state: GameManager.GameState
+var _initial_paused: bool
+var _initial_time_scale: float
 
 
 func before_each() -> void:
   _initial_scrap = CurrencyManager.current_scrap
   _initial_buildings_placed_total = StatsManager.buildings_placed_total
   _initial_buildings_placed_by_type = StatsManager.buildings_placed_by_type.duplicate()
+  _initial_game_state = GameManager.current_state
+  _initial_paused = get_tree().paused
+  _initial_time_scale = Engine.time_scale
+  get_tree().paused = false
+  Engine.time_scale = 1.0
 
 
 func after_each() -> void:
   CurrencyManager.current_scrap = _initial_scrap
   StatsManager.buildings_placed_total = _initial_buildings_placed_total
   StatsManager.buildings_placed_by_type = _initial_buildings_placed_by_type
+  GameManager.set_game_state(_initial_game_state)
+  get_tree().paused = _initial_paused
+  Engine.time_scale = _initial_time_scale
 
 
-func test_placed_building_keeps_preview_position_and_rotation() -> void:
+func test_blueprint_becomes_a_building_at_the_preview_transform() -> void:
   var world := Node3D.new()
   world.position = Vector3(12.0, 0.0, -8.0)
   world.rotation.y = PI / 4.0
@@ -33,7 +44,10 @@ func test_placed_building_keeps_preview_position_and_rotation() -> void:
 
   var building_type: Resource_BuildingType = WALL_TYPE.duplicate()
   building_type.cost = 1
-  CurrencyManager.current_scrap = building_type.cost
+  building_type.build_time = 0.1
+  CurrencyManager.current_scrap = 10
+  watch_signals(placement)
+  watch_signals(AudioManager)
   placement._on_building_spawn_requested(building_type)
   placement._preview.global_position = Vector3(3.0, 0.0, -4.0)
   placement._preview.global_rotation = Vector3(0.0, PI / 2.0, 0.0)
@@ -41,6 +55,23 @@ func test_placed_building_keeps_preview_position_and_rotation() -> void:
 
   placement._place_building()
 
+  var blueprint := _get_blueprint(placement)
+  assert_not_null(blueprint, "Confirmation should leave a Blueprint")
+  if blueprint:
+    assert_true(blueprint.global_transform.is_equal_approx(expected_transform))
+    assert_true(blueprint.is_visible_in_tree())
+  assert_false(placement.busy, "Confirmation should clear placement mode")
+  assert_eq(CurrencyManager.current_scrap, 9, "Confirmation should spend Scrap immediately")
+  assert_null(_get_placed_building(world), "No Building should be active yet")
+  assert_signal_not_emitted(placement, "building_placed")
+  assert_eq(StatsManager.buildings_placed_total, _initial_buildings_placed_total)
+
+  assert_true(await wait_for_signal(placement.building_placed, 2.0), "The Blueprint should auto-build")
+  assert_false(is_instance_valid(blueprint), "Completion should remove the Blueprint")
+  assert_eq(CurrencyManager.current_scrap, 9, "Completion should not charge Scrap again")
+  assert_signal_emit_count(placement, "building_placed", 1)
+  assert_signal_emitted_with_parameters(AudioManager, "sound_played", [Resource_SoundEffect.SoundEffect.BUILDING_COMPLETE])
+  assert_eq(StatsManager.buildings_placed_total, _initial_buildings_placed_total + 1)
   var placed_building := _get_placed_building(world)
   assert_not_null(placed_building, "Placement should add the permanent building to the world")
   if placed_building:
@@ -60,6 +91,7 @@ func test_turret_preview_and_placed_building_use_configured_base_range() -> void
   var placement := _make_placement(world)
   var building_type: Resource_BuildingType = TURRET_TYPE.duplicate()
   building_type.base_effect_range = 23.0
+  building_type.build_time = 0.1
   CurrencyManager.current_scrap = building_type.cost
 
   placement._on_building_spawn_requested(building_type)
@@ -70,14 +102,67 @@ func test_turret_preview_and_placed_building_use_configured_base_range() -> void
 
   placement._place_building()
 
+  assert_eq(get_tree().get_nodes_in_group(Entity_RangedBuilding.RANGED_BUILDINGS_GROUP).size(), 0,
+    "A turret under construction should not act as a ranged Building")
+  assert_true(await wait_for_signal(placement.building_placed, 2.0))
   var turret := _get_placed_building(world) as Entity_RangedBuilding
   assert_not_null(turret)
   if turret:
     assert_eq(turret.effect_range, 23.0)
     var placed_indicator := turret.effect_range_indicator
     assert_almost_eq(placed_indicator.get_aabb().size.x * placed_indicator.scale.x * 0.5, 23.0, 0.01)
-  await wait_process_frames(1)
   assert_false(is_instance_valid(indicator), "Confirming placement should free the preview indicator")
+
+
+func test_blueprints_build_independently_after_pause_and_respect_game_speed() -> void:
+  var world := Node3D.new()
+  add_child_autofree(world)
+  var placement := _make_placement(world)
+  var fast_type: Resource_BuildingType = WALL_TYPE.duplicate()
+  fast_type.build_time = 0.3
+  var slow_type: Resource_BuildingType = TURRET_TYPE.duplicate()
+  assert_eq(slow_type.build_time, 5.0, "Existing Buildings default to five seconds")
+  CurrencyManager.current_scrap = fast_type.cost + slow_type.cost
+
+  placement._on_building_spawn_requested(fast_type)
+  placement._place_building()
+  placement._on_building_spawn_requested(slow_type)
+  placement._preview.position.x = 6.0
+  placement._place_building()
+  assert_eq(get_tree().get_nodes_in_group(Entity_BuildingBlueprint.GROUP).size(), 2)
+
+  get_tree().paused = true
+  await get_tree().create_timer(0.45, true).timeout
+  assert_null(_get_placed_building(world), "Construction must not advance while paused")
+  get_tree().paused = false
+  assert_true(await wait_for_signal(placement.building_placed, 2.0))
+  var remaining := _get_blueprint(placement)
+  assert_not_null(remaining, "The slower Blueprint should still be under construction")
+  if remaining:
+    assert_eq(remaining.building_type.id, slow_type.id)
+
+  Engine.time_scale = 8.0
+  await get_tree().create_timer(1.5, true, false, true).timeout
+  assert_null(_get_blueprint(placement), "Speeding up gameplay should speed up construction")
+  assert_eq(StatsManager.buildings_placed_total, _initial_buildings_placed_total + 2)
+
+
+func test_game_over_discards_blueprints_without_refund() -> void:
+  var world := Node3D.new()
+  add_child_autofree(world)
+  var placement := _make_placement(world)
+  GameManager.set_game_state(GameManager.GameState.PLAYING)
+  CurrencyManager.current_scrap = TURRET_TYPE.cost
+  placement._on_building_spawn_requested(TURRET_TYPE)
+  placement._place_building()
+  var blueprint := _get_blueprint(placement)
+  assert_not_null(blueprint)
+
+  GameManager.set_game_state(GameManager.GameState.GAME_OVER)
+  await wait_process_frames(1)
+  assert_false(is_instance_valid(blueprint))
+  assert_null(_get_placed_building(world))
+  assert_eq(CurrencyManager.current_scrap, 0)
 
 
 func test_switching_to_a_wall_clears_the_range_indicator() -> void:
@@ -134,5 +219,12 @@ func _make_placement(world: Node3D) -> TestBuildingPlacement:
 func _get_placed_building(world: Node3D) -> Entity_PlaceableBuilding:
   for child in world.get_children():
     if child is Entity_PlaceableBuilding:
+      return child
+  return null
+
+
+func _get_blueprint(placement: TestBuildingPlacement) -> Entity_BuildingBlueprint:
+  for child in placement.get_children():
+    if child is Entity_BuildingBlueprint:
       return child
   return null
