@@ -85,6 +85,60 @@ func test_blueprint_becomes_a_building_at_the_preview_transform() -> void:
     )
 
 
+func test_next_building_starts_at_the_last_selected_rotation(
+  finish_action = use_parameters(["place_building", "place_cancel"])
+) -> void:
+  var world := Node3D.new()
+  add_child_autofree(world)
+  var placement := _make_placement(world)
+  var building_type: Resource_BuildingType = WALL_TYPE.duplicate()
+  building_type.build_time = 0.1
+  CurrencyManager.current_scrap = building_type.cost + TURRET_TYPE.cost
+
+  placement._on_building_spawn_requested(building_type)
+  await _press_placement_action("place_rotate_right")
+  await _press_placement_action("place_rotate_right")
+  await _press_placement_action("place_rotate_left")
+  await _press_placement_action(finish_action)
+  assert_false(placement.busy, "The first placement should have ended")
+
+  var expected_basis := Basis(Vector3.UP, PI / 2.0)
+  if finish_action == "place_building":
+    var blueprint := _get_blueprint(placement)
+    assert_not_null(blueprint, "Confirmation should leave a Blueprint")
+    if blueprint:
+      assert_true(
+        blueprint.basis.is_equal_approx(expected_basis),
+        "The Blueprint should keep the selected 90-degree rotation"
+      )
+    assert_null(_get_placed_building(world), "No Building should be active yet")
+    assert_true(await wait_for_signal(placement.building_placed, 2.0), "The Blueprint should auto-build")
+
+    var first_building := _get_placed_building(world)
+    assert_not_null(first_building, "The first Building should be placed")
+    if first_building:
+      assert_true(
+        first_building.basis.is_equal_approx(expected_basis),
+        "The first Building should be placed at the selected 90-degree rotation"
+      )
+  else:
+    assert_null(_get_blueprint(placement), "Cancellation should not leave a Blueprint")
+    assert_null(_get_placed_building(world), "Cancellation should not place a Building")
+
+  placement._on_building_spawn_requested(TURRET_TYPE)
+  var preview: Node3D
+  for child in placement.get_children():
+    if child.scene_file_path == TURRET_TYPE.preview.resource_path:
+      preview = child
+      break
+  assert_not_null(preview, "The next Building should have a preview")
+  if preview:
+    assert_true(
+      preview.basis.is_equal_approx(expected_basis),
+      "The next preview should keep the selected 90-degree rotation"
+    )
+
+
 func test_turret_preview_and_placed_building_use_configured_base_range() -> void:
   var world := Node3D.new()
   add_child_autofree(world)
@@ -196,6 +250,14 @@ func test_destroyed_building_does_not_leave_a_navigation_obstacle(
 
   assert_false(is_instance_valid(building), "Lethal damage should destroy the Building")
   assert_false(is_instance_valid(obstacle), "The Building's navigation obstacle should be freed too")
+
+
+func _press_placement_action(action: StringName) -> void:
+  # Press before nodes process so placement sees the action on this frame.
+  await get_tree().process_frame
+  Input.action_press(action)
+  await get_tree().process_frame
+  Input.action_release(action)
 
 
 func _make_placement(world: Node3D) -> TestBuildingPlacement:

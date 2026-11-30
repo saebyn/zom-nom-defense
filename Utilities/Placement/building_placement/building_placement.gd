@@ -52,6 +52,7 @@ var busy: bool:
 
 var _place_building_type: Resource_BuildingType = null
 var _preview: Node3D = null
+var _last_placement_yaw: float = 0.0
 var _preview_bounds: AABB
 var _range_indicator: MeshInstance3D = null
 var _internal_placement_status: BuildingPlacementStatus = BuildingPlacementStatus.NONE
@@ -77,11 +78,14 @@ func _process(_delta: float) -> void:
       # Handle building placement confirmation
       _place_building()
     elif Input.is_action_just_pressed("place_rotate_left"):
-      # Rotate the building left
-      _preview.rotate_y(-PI / 2) # Rotate left by 90 degrees
+      _rotate_placement(-PI / 2.0)
     elif Input.is_action_just_pressed("place_rotate_right"):
-      # Rotate the building right
-      _preview.rotate_y(PI / 2) # Rotate right by 90 degrees
+      _rotate_placement(PI / 2.0)
+
+
+func _rotate_placement(angle: float) -> void:
+  _last_placement_yaw = wrapf(_last_placement_yaw + angle, -PI, PI)
+  _preview.rotate_y(angle)
 
 
 func _physics_process(_delta: float) -> void:
@@ -233,6 +237,7 @@ func _on_building_spawn_requested(building_type: Resource_BuildingType) -> void:
 
   _place_building_type = building_type
   _preview = building_type.preview.instantiate()
+  _preview.rotate_y(_last_placement_yaw)
   MyLogger.info("Placement", "Created preview for building: %s" % building_type.name)
   raycast.enabled = true
   if camera:
