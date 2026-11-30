@@ -1,5 +1,19 @@
 extends GutTest
 
+const PLACEMENT_SCENE := preload("res://Utilities/Placement/building_placement/building_placement.tscn")
+const TURRET_TYPE := preload("res://Config/Buildings/turret.tres")
+
+class ScenarioWithoutSpawner extends Stage_Scenario:
+  func _enter_tree() -> void:
+    pass
+
+  func _ready() -> void:
+    pass
+
+class TestBuildingPlacement extends Utility_BuildingPlacement:
+  func _validate_placement(_target_position: Vector3) -> BuildingPlacementStatus:
+    return BuildingPlacementStatus.NONE
+
 ## Integration test for building reclaim and scrap-to-XP conversion at scenario end
 ## Tests the complete flow of:
 ## 1. Buildings being reclaimed at scenario end
@@ -47,6 +61,37 @@ func after_each():
   
   GameManager.set_game_state(GameManager.GameState.MAIN_MENU)
   ScenarioManager.clear_current_scenario()
+
+
+func test_victory_refunds_unfinished_blueprint_before_converting_scrap() -> void:
+  var previous_paused := get_tree().paused
+  var previous_completions := ScenarioManager.completed_scenarios.duplicate()
+  var world := Node3D.new()
+  add_child_autofree(world)
+  test_scenario = ScenarioWithoutSpawner.new()
+  test_scenario.completion_bonus_xp = 0
+  world.add_child(test_scenario)
+  var placement := PLACEMENT_SCENE.instantiate()
+  placement.set_script(TestBuildingPlacement)
+  world.add_child(placement)
+  placement._on_building_spawn_requested(TURRET_TYPE)
+  placement._place_building()
+  assert_eq(CurrencyManager.current_scrap, 180)
+  var blueprint := get_tree().get_first_node_in_group(Entity_BuildingBlueprint.GROUP)
+  assert_not_null(blueprint)
+
+  test_scenario._on_all_waves_completed()
+
+  var stats := ScenarioManager.last_scenario_stats
+  assert_eq(stats.get("buildings_reclaimed"), 0, "Unfinished Blueprints aren't completed Buildings")
+  assert_eq(stats.get("scrap_reclaimed"), 20)
+  assert_eq(stats.get("scrap_converted"), 200, "The refund should be included in conversion")
+  assert_eq(stats.get("xp_gained_from_conversion"), 100)
+  await wait_process_frames(1)
+  assert_false(is_instance_valid(blueprint), "Victory should clear unfinished Blueprints")
+  get_tree().paused = previous_paused
+  ScenarioManager.completed_scenarios.assign(previous_completions)
+
 
 func test_convert_scrap_to_xp_with_200_scrap():
   # Arrange

@@ -15,6 +15,7 @@ When in doubt, consult this document before introducing or reusing a term.
 | **Survivor** | `Entity_Survivor`, group `"survivors"`, `survivor_group`, `on_survivor_died()` | "Survivor" | "target"[^e1], "victim", "civilian" |
 | **Enemy** | `Resource_EnemyType`, `System_EnemySpawner`, `enemy_type` | "Zombie" | "zom" in code, "mob", "creature" |
 | **Building** | `Entity_PlaceableBuilding`, `Entity_ShootingBuilding` | "Building" | "obstacle" when referring to the concept generically, "tower", "defense", "structure" in code/API |
+| **Blueprint** | `Entity_BuildingBlueprint`, group `"building_blueprints"` | "Blueprint" | "placement preview" for a confirmed Building that is under construction |
 | **Turret** | `Entity_ShootingBuilding` | "Turret" | "tower", "gun tower", "shooter" |
 | **Scrap Pickup** | `Entity_Scrap` | "Scrap" | "loot", "drop", "pickup" |
 

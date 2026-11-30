@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Entities/Buildings/Templates/building_blueprint/building_blueprint.gd" id="1_blueprint"]
+[ext_resource type="Shader" path="res://Assets/Shaders/blueprint_progress.gdshader" id="2_progress"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blueprint"]
+resource_local_to_scene = true
+shader = ExtResource("2_progress")
+
+[node name="BuildingBlueprint" type="Node3D"]
+process_mode = 1
+script = ExtResource("1_blueprint")
+blueprint_material = SubResource("ShaderMaterial_blueprint")
+
+[node name="BuildTimer" type="Timer" parent="."]
+one_shot = true
