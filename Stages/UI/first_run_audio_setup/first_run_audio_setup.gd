@@ -4,8 +4,7 @@ extends Control
 const MAIN_MENU := "res://Stages/UI/main_menu/main_menu.tscn"
 
 @onready var _master_slider: HSlider = %MasterSlider
-@onready var _music_slider: HSlider = %MusicSlider
-@onready var _sfx_slider: HSlider = %SFXSlider
+@onready var _channel_sliders: Array[HSlider] = [%MusicSlider, %SFXSlider, %AmbienceSlider]
 @onready var _continue_button: Button = %ContinueButton
 @onready var _preview: UI_VolumeSliderPreview = $VolumeSliderPreview
 
@@ -16,7 +15,7 @@ func _ready() -> void:
     _open_main_menu.call_deferred()
     return
 
-  for binding: SettingBinding in [%MasterBinding, %MusicBinding, %SFXBinding]:
+  for binding: SettingBinding in [%MasterBinding, %MusicBinding, %SFXBinding, %AmbienceBinding]:
     binding.load_value()
     binding.value_changed.connect(_on_volume_changed)
     _preview.bind_volume_slider(binding)
@@ -34,14 +33,14 @@ func _on_volume_changed(_value: float) -> void:
 
 func _update_slider_availability() -> void:
   var unlocked := _master_slider.value > 0.0
-  for slider in [_music_slider, _sfx_slider]:
+  for slider in _channel_sliders:
     slider.editable = unlocked
     slider.focus_mode = Control.FOCUS_ALL if unlocked else Control.FOCUS_NONE
 
   # Skip locked sliders for both keyboard and controller navigation.
   var controls: Array[Control] = [_master_slider]
   if unlocked:
-    controls.append_array([_music_slider, _sfx_slider])
+    controls.append_array(_channel_sliders)
   controls.append(_continue_button)
   for i in range(controls.size()):
     var control := controls[i]

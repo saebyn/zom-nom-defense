@@ -235,6 +235,27 @@ conversion = "db_to_percentage"
 value_label_path = NodePath("../SFXLabel")
 label_format = "SFX: %d%%"
 
+[node name="AmbienceContainer" type="VBoxContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Audio/VBoxContainer"]
+layout_mode = 2
+
+[node name="AmbienceLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Audio/VBoxContainer/AmbienceContainer"]
+layout_mode = 2
+text = "Ambience: 100%"
+
+[node name="AmbienceSlider" type="HSlider" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Audio/VBoxContainer/AmbienceContainer"]
+layout_mode = 2
+value = 100.0
+
+[node name="AmbienceBinding" type="Node" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Audio/VBoxContainer/AmbienceContainer"]
+script = ExtResource("3_settingbinding")
+setting_key = &"ambience_volume"
+control_path = NodePath("../AmbienceSlider")
+apply_group = "audio"
+live_preview = true
+conversion = "db_to_percentage"
+value_label_path = NodePath("../AmbienceLabel")
+label_format = "Ambience: %d%%"
+
 [node name="MusicPauseContainer" type="HBoxContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Audio/VBoxContainer" unique_id=1576115018]
 layout_mode = 2
 

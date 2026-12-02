@@ -262,7 +262,7 @@ func _on_ambience_timer_timeout() -> void:
 
   if not GameManager.is_playing():
     return
-  
+
   for ambience in ambience_sounds:
     if ambience.audio_stream and randf() < (1.0 / ambience.mean_time_until_plays_in_seconds):
       AudioManager.play_ambience_sound(ambience.audio_stream)
