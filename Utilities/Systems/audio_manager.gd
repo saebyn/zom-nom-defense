@@ -26,6 +26,8 @@ var sfx_resource_extension: String = ".tres"
 # Background music player (child node configured in audio_manager.tscn)
 @onready var bg_music_player: AudioStreamPlayer = $BgMusicAudioStreamPlayer
 
+@onready var ambience_audio_player: AudioStreamPlayer = $AmbienceAudioStreamPlayer
+
 
 func _ready() -> void:
   # load resources from config directory into sound_effect_configs
@@ -174,6 +176,12 @@ func play_sound(audio_player: Variant, effect: Resource_SoundEffect.SoundEffect,
 ## Play a non-spatial sound effect (2D audio for UI, etc.)
 func play_sound_2d(effect: Resource_SoundEffect.SoundEffect) -> void:
   play_sound(ui_audio_player, effect)
+
+
+
+func play_ambience_sound(sound: AudioStream) -> void:
+  ambience_audio_player.stream = sound
+  ambience_audio_player.play()
 
 
 ## Get the configuration for a sound effect

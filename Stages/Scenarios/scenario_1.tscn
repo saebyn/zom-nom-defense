@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c6r6470xqv0mw" path="res://Stages/Scenarios/scenario_1.gd" id="1_ffud3"]
 [ext_resource type="Environment" uid="uid://b2cu0j1h4uw4a" path="res://Config/Environments/desert.tres" id="2_3f6pf"]
 [ext_resource type="PackedScene" uid="uid://b1yehhqyw2nfo" path="res://Entities/Survivors/Templates/base_survivor/survivor.tscn" id="2_xxlxc"]
+[ext_resource type="Resource" uid="uid://qq6fkgidu0js" path="res://Config/Ambience/scream.tres" id="3_8lne4"]
 [ext_resource type="Script" uid="uid://b7jdk6preu1s4" path="res://Common/Systems/spawner/wave.gd" id="4_gwcit"]
 [ext_resource type="Script" uid="uid://du3d1fs80prdm" path="res://Common/Systems/spawner/enemy_spawner.gd" id="4_vni6r"]
 [ext_resource type="Script" uid="uid://veme7gd0dvne" path="res://Config/Enemies/enemy_type_resource.gd" id="6_b7d5n"]
@@ -73,6 +74,7 @@ script = ExtResource("1_ffud3")
 enemy_spawner = NodePath("System_EnemySpawner")
 scenario_environment = ExtResource("2_3f6pf")
 camera_max_size = 70.0
+ambience_sounds = Array[Resource]([ExtResource("3_8lne4")])
 metadata/_custom_type_script = "uid://nv24k764rct"
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=638538789]
@@ -130,6 +132,11 @@ shape = SubResource("ConcavePolygonShape3D_ebqns")
 [node name="Survivor1" parent="." unique_id=49640128 instance=ExtResource("2_xxlxc")]
 transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.8162794, -9.937922, 3.2032154, -9.683429)
 skin_material = ExtResource("7_vi6mr")
+
+[node name="Skeleton3D" parent="Survivor1" index="1" unique_id=1418949546]
+bones/23/rotation = Quaternion(0.016877528, -0.00028507778, -0.001494632, 0.9998565)
+bones/29/rotation = Quaternion(0.017349124, 0.70486665, -0.010899644, 0.709044)
+bones/40/rotation = Quaternion(-0.0037590933, -0.6682145, 0.0037590933, 0.7439498)
 
 [node name="Component_PanicBehavior" parent="Survivor1" index="4" unique_id=749990093]
 panic_move_radius = 0.0

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Resource_ScenarioAmbience" format=3 uid="uid://d0dd6jvi78dmh"]
+
+[ext_resource type="AudioStream" uid="uid://bn6o7ornspjse" path="res://Assets/Audio/Ambience/loopable-ticking-clock.wav" id="1_bqfse"]
+[ext_resource type="Script" uid="uid://cwlmpp53reghf" path="res://Config/Ambience/ambience.gd" id="2_pmk2l"]
+
+[resource]
+script = ExtResource("2_pmk2l")
+audio_stream = ExtResource("1_bqfse")
+mean_time_until_plays_in_seconds = 150.0
+metadata/_custom_type_script = "uid://cwlmpp53reghf"

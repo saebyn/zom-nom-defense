@@ -10,6 +10,9 @@ extends Node3D
 @export var camera_max_size: float = 300.0 ## Maximum camera zoom/size for this scenario (in meters)
 @export var completion_bonus_xp: int = 50 ## XP bonus awarded for completing this scenario
 
+@export_category("Ambience Settings")
+@export var ambience_sounds: Array[Resource_ScenarioAmbience] = []
+
 @export_category("Boundary Settings")
 @export var boundary_min_x: float = -50.0 ## Minimum X boundary (west edge)
 @export var boundary_max_x: float = 50.0 ## Maximum X boundary (east edge)
@@ -21,6 +24,9 @@ var scenario_start_time: float = 0.0 # Time when first wave started (in seconds)
 var scenario_elapsed_time: float = 0.0 # Total elapsed time (pause-aware)
 var is_timing: bool = false # Whether timer is currently running
 var timer_started: bool = false # Whether timer has been started at all
+
+# Ambience sound playback tracking
+var ambience_timer: Timer
 
 var survivor_count: int = 1
 
@@ -44,6 +50,14 @@ func _ready() -> void:
   
   # Connect to game state changes for pause handling
   GameManager.game_state_changed.connect(_on_game_state_changed)
+
+  ambience_timer = Timer.new()
+  ambience_timer.wait_time = 1.0
+  ambience_timer.ignore_time_scale = true
+  ambience_timer.one_shot = false
+  ambience_timer.autostart = true
+  ambience_timer.timeout.connect(_on_ambience_timer_timeout)
+  add_child(ambience_timer)
 
   # Count the number of survivors at start
   survivor_count = get_tree().get_nodes_in_group("survivors").size()
@@ -241,3 +255,15 @@ func _apply_environment() -> void:
     MyLogger.info("Scenario", "Applied custom environment to WorldEnvironment")
   else:
     MyLogger.warn("Scenario", "No WorldEnvironment found at 'Main/WorldEnvironment' - cannot apply scenario environment")
+
+
+func _on_ambience_timer_timeout() -> void:
+  MyLogger.trace("Scenario", "Ambience timer tick - checking for ambience sound playback...")
+
+  if not GameManager.is_playing():
+    return
+  
+  for ambience in ambience_sounds:
+    if ambience.audio_stream and randf() < (1.0 / ambience.mean_time_until_plays_in_seconds):
+      AudioManager.play_ambience_sound(ambience.audio_stream)
+      MyLogger.debug("Scenario", "Playing ambience sound: %s" % ambience.audio_stream.resource_name)

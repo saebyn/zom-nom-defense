@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Resource_ScenarioAmbience" format=3 uid="uid://d026m24tpoy1x"]
+
+[ext_resource type="AudioStream" uid="uid://c3aqgdg2wk1na" path="res://Assets/Audio/Ambience/night-crickets-ambience-on-rural-property.wav" id="1_8xwvr"]
+[ext_resource type="Script" uid="uid://cwlmpp53reghf" path="res://Config/Ambience/ambience.gd" id="1_xc8rp"]
+
+[resource]
+script = ExtResource("1_xc8rp")
+audio_stream = ExtResource("1_8xwvr")
+mean_time_until_plays_in_seconds = 100.0
+metadata/_custom_type_script = "uid://cwlmpp53reghf"
