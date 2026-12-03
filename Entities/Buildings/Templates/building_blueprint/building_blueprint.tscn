@@ -1,16 +1,40 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b65vi1exemita"]
 
-[ext_resource type="Script" path="res://Entities/Buildings/Templates/building_blueprint/building_blueprint.gd" id="1_blueprint"]
-[ext_resource type="Shader" path="res://Assets/Shaders/blueprint_progress.gdshader" id="2_progress"]
+[ext_resource type="Script" uid="uid://dba8qeyh7aktp" path="res://Entities/Buildings/Templates/building_blueprint/building_blueprint.gd" id="1_blueprint"]
+[ext_resource type="Shader" uid="uid://bmkx46xvnmdlh" path="res://Assets/Shaders/blueprint_progress.gdshader" id="2_progress"]
+[ext_resource type="Texture2D" uid="uid://dnst80bpr500u" path="res://Assets/Textures/timer.svg" id="3_vjttd"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blueprint"]
 resource_local_to_scene = true
+render_priority = 0
 shader = ExtResource("2_progress")
+shader_parameter/blueprint_color = Color(0.24, 0.64, 1, 0.65)
+shader_parameter/built_color = Color(1, 0.67, 0.2, 0.65)
+shader_parameter/fill_height = 0.0
 
-[node name="BuildingBlueprint" type="Node3D"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uihl1"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.92, 0, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_mx1id"]
+material = SubResource("StandardMaterial3D_uihl1")
+size = Vector2(0.048, 0.238)
+center_offset = Vector3(0, 0.119, 0)
+
+[node name="BuildingBlueprint" type="Node3D" unique_id=330368676]
 process_mode = 1
 script = ExtResource("1_blueprint")
 blueprint_material = SubResource("ShaderMaterial_blueprint")
 
-[node name="BuildTimer" type="Timer" parent="."]
+[node name="BuildTimer" type="Timer" parent="." unique_id=19989557]
 one_shot = true
+
+[node name="Stopwatch" type="Sprite3D" parent="." unique_id=121343422]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0894127, 0)
+texture = ExtResource("3_vjttd")
+
+[node name="Hand" type="MeshInstance3D" parent="Stopwatch" unique_id=295711553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_mx1id")

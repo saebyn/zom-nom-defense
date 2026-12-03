@@ -2,6 +2,7 @@ extends Node3D
 class_name Utility_BuildingPlacement
 
 const BLUEPRINT := preload("res://Entities/Buildings/Templates/building_blueprint/building_blueprint.tscn")
+const CONSTRUCTION_COMPLETE := preload("res://Common/Effects/construction_complete/construction_complete.tscn")
 const RANGE_INDICATOR := preload("res://Common/Effects/range_indicator/range_indicator.tscn")
 const RANGE_INDICATOR_LIFT := Vector3(0.0, 0.05, 0.0)
 const PREVIEW_RANGE_COLOR := Color(0.22, 0.78, 1.0)
@@ -289,6 +290,7 @@ func _complete_building(blueprint: Entity_BuildingBlueprint) -> void:
     return
   var building_type := blueprint.building_type
   var placement_transform := blueprint.global_transform
+  var footprint := blueprint.footprint
   blueprint.queue_free()
 
   var building := building_type.scene.instantiate()
@@ -305,8 +307,19 @@ func _complete_building(blueprint: Entity_BuildingBlueprint) -> void:
     building.show_range_indicator()
   rebake_navigation_mesh.emit()
   StatsManager.track_building_placed(building_type.id)
+  _play_construction_complete(world, footprint, placement_transform.origin.y)
   AudioManager.play_sound(audio_player, Resource_SoundEffect.SoundEffect.BUILDING_COMPLETE)
   building_placed.emit()
+
+
+func _play_construction_complete(world: Node3D, footprint: Rect2, ground_height: float) -> void:
+  var puff := CONSTRUCTION_COMPLETE.instantiate() as Effect_ConstructionComplete
+  puff.footprint_size = footprint.size
+  var center := footprint.get_center()
+  # The footprint is a world-aligned XZ rectangle, even when the Building is rotated.
+  var puff_transform := Transform3D(Basis.IDENTITY, Vector3(center.x, ground_height, center.y))
+  puff.transform = world.global_transform.affine_inverse() * puff_transform
+  world.add_child(puff)
 
 
 func _on_game_state_changed(state: GameManager.GameState) -> void:

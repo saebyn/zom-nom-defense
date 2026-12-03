@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="64"
+   height="64"
+   viewBox="0 0 64 64"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   sodipodi:docname="timer.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     showguides="true"
+     inkscape:lockguides="false"
+     inkscape:zoom="12.024069"
+     inkscape:cx="35.512105"
+     inkscape:cy="30.73003"
+     inkscape:window-width="2560"
+     inkscape:window-height="1402"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1">
+    <sodipodi:guide
+       position="0,32"
+       orientation="0,32"
+       id="guide4"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="32,32"
+       orientation="32,0"
+       id="guide5"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="32,0"
+       orientation="0,-32"
+       id="guide6"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="0,0"
+       orientation="-32,0"
+       id="guide7"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="16.025074,16.063137"
+       orientation="-0.70710678,-0.70710678"
+       id="guide8"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="15.99567,16.063137"
+       orientation="0.70710678,-0.70710678"
+       id="guide9"
+       inkscape:locked="false" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <ellipse
+       style="fill:#ffea00;fill-opacity:1;stroke:none;stroke-width:32.0003;stroke-linecap:butt;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+       id="circle1"
+       cx="32.227627"
+       cy="32.060127"
+       rx="28.796991"
+       ry="28.998522" />
+    <circle
+       style="fill:none;stroke:#000000;stroke-width:2.05774;stroke-linecap:square;stroke-linejoin:round;stroke-opacity:1;paint-order:markers stroke fill"
+       id="path1"
+       cx="32.326218"
+       cy="32.208576"
+       r="29.042698" />
+    <ellipse
+       style="fill:#1a1a1a;stroke-width:3.55022;stroke-linecap:square;stroke-linejoin:round;paint-order:markers stroke fill"
+       id="path2"
+       cy="31.912155"
+       cx="32.119141"
+       rx="24.091379"
+       ry="23.946894" />
+    <rect
+       style="fill:#000000;fill-opacity:1;stroke:none;stroke-width:2.23149;stroke-linecap:square;stroke-linejoin:round;stroke-opacity:1;paint-order:markers stroke fill"
+       id="rect2"
+       width="9.7615728"
+       height="3.8898063"
+       x="27.705011"
+       y="0.10528243" />
+    <circle
+       style="fill:#ffea00;fill-opacity:1;stroke:none;stroke-width:5.93798;stroke-linecap:butt;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1;paint-order:markers stroke fill"
+       id="path4"
+       cx="31.939734"
+       cy="32.088917"
+       r="5.3622537" />
+  </g>
+</svg>
