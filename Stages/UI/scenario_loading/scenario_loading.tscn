@@ -1,6 +1,22 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Stages/UI/scenario_loading/scenario_loading.gd" id="1_loading"]
+[ext_resource type="Theme" uid="uid://bj3nrufr0b4io" path="res://Config/ztd_menu_theme.tres" id="2_menu_theme"]
+[ext_resource type="Texture2D" uid="uid://d08dj55tfk5xe" path="res://Assets/Textures/UI/my_logo.png" id="3_logo"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_track"]
+bg_color = Color(0.102, 0.122, 0.18, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_fill"]
+bg_color = Color(0.949, 0.655, 0.353, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [node name="ScenarioLoading" type="ColorRect"]
 anchors_preset = 15
@@ -8,37 +24,93 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.235, 0.259, 0.231, 1)
+color = Color(0.102, 0.165, 0.18, 1)
+theme = ExtResource("2_menu_theme")
 script = ExtResource("1_loading")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Placeholder" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.53
+anchor_top = 0.41
+anchor_right = 0.92
+anchor_bottom = 0.84
+mouse_filter = 2
+texture = ExtResource("3_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ScenarioArt" type="TextureRect" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Content" type="VBoxContainer" parent="Center"]
+[node name="Inset" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_right = 0
+
+[node name="Card" type="PanelContainer" parent="Inset"]
+custom_maximum_size = Vector2(600, -1)
 layout_mode = 2
-theme_override_constants/separation = 16
 
-[node name="Status" type="Label" parent="Center/Content"]
+[node name="Padding" type="MarginContainer" parent="Inset/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_bottom = 20
+
+[node name="Content" type="VBoxContainer" parent="Inset/Card/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ScenarioTitle" type="Label" parent="Inset/Card/Padding/Content"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Loading Scenario…"
-horizontal_alignment = 1
+theme_type_variation = &"MenuScreenTitle"
+theme_override_font_sizes/font_size = 44
+text = "Scenario"
+uppercase = true
+autowrap_mode = 3
 
-[node name="Progress" type="ProgressBar" parent="Center/Content"]
+[node name="Status" type="Label" parent="Inset/Card/Padding/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 12)
 layout_mode = 2
+theme_type_variation = &"MenuStatus"
+theme_override_font_sizes/font_size = 18
+text = "Loading…"
+autowrap_mode = 3
+
+[node name="Progress" type="ProgressBar" parent="Inset/Card/Padding/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBox_track")
+theme_override_styles/fill = SubResource("StyleBox_fill")
 indeterminate = true
 show_percentage = false
 
-[node name="MainMenuButton" type="Button" parent="Center/Content"]
+[node name="Tip" type="Label" parent="Inset/Card/Padding/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MenuBody"
+theme_override_font_sizes/font_size = 19
+autowrap_mode = 3
+
+[node name="MainMenuButton" type="Button" parent="Inset/Card/Padding/Content"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+size_flags_horizontal = 0
 text = "Main Menu"

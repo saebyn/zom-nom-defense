@@ -1,5 +1,6 @@
 extends ColorRect
 
+const MainMenuTips := preload("res://Stages/UI/main_menu/main_menu_tips.gd")
 const GAME_SCENE := "res://Stages/Game/main/main.tscn"
 
 @onready var status: Label = %Status
@@ -11,7 +12,19 @@ func _ready() -> void:
   main_menu_button.pressed.connect(GameManager.return_to_main_menu)
   var scenario_id := ScenarioManager.get_current_scenario_id()
   var metadata := ScenarioManager.get_scenario_metadata(scenario_id)
-  status.text = "Loading %s…" % metadata.get("name", "Scenario")
+  %ScenarioTitle.text = metadata.get("name", "Scenario")
+  var artwork: TextureRect = %ScenarioArt
+  var art_path: String = metadata.get("loading_art_path", "")
+  if not art_path.is_empty():
+    artwork.texture = load(art_path)
+  %Placeholder.visible = artwork.texture == null
+
+  var tip: String
+  if scenario_id == ScenarioManager.DEFAULT_SCENARIO_ID and not ScenarioManager.is_scenario_completed(scenario_id):
+    tip = MainMenuTips.CLICK_TO_ATTACK
+  else:
+    tip = MainMenuTips.TIPS.pick_random()
+  %Tip.text = "Tip: " + tip
 
   # Leave a full frame for the loading screen to draw, including on a warm cache.
   await get_tree().process_frame

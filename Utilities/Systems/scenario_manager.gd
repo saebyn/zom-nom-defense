@@ -27,6 +27,7 @@ var scenario_best_times: Dictionary = {} # scenario_id -> best time in seconds
 var scenario_metadata: Dictionary = {
   "scenario_1": {
     "name": "Car Defense",
+    "loading_art_path": "res://Assets/Textures/UI/main-menu-background.png",
     "scene_path": "res://Stages/Scenarios/scenario_1.tscn",
     "description": "Defend a person on top of a car.",
     "prerequisite": null, # No prerequisite for the first scenario
