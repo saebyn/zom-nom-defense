@@ -211,6 +211,15 @@ func _on_slot_gui_input(event: InputEvent, slot_index: int) -> void:
       # Empty slots retain their disabled styling, so they do not emit pressed.
       _on_slot_pressed(slot_index)
 
+func has_slot_at(viewport_position: Vector2) -> bool:
+  if not is_visible_in_tree():
+    return false
+  for button in slot_buttons:
+    var local_position := button.get_global_transform_with_canvas().affine_inverse() * viewport_position
+    if Rect2(Vector2.ZERO, button.size).has_point(local_position):
+      return true
+  return false
+
 func set_slot_building(slot_index: int, building: Resource_BuildingType) -> void:
   """Set a building for a specific slot"""
   if slot_index < 0 or slot_index >= max_slots:

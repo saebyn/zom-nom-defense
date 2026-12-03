@@ -1,6 +1,8 @@
 extends GutTest
 
 const HUD_SCENE = preload("res://Stages/UI/main_ui/ui.tscn")
+const PLACEMENT_SCENE := preload("res://Utilities/Placement/building_placement/building_placement.tscn")
+const CRATES := preload("res://Config/Buildings/wall.tres")
 
 var viewport: SubViewport
 var hud: MainUI
@@ -202,6 +204,26 @@ func test_empty_right_click_configures_without_shake_or_press() -> void:
   assert_does_not_have(played_sounds, Resource_SoundEffect.SoundEffect.ERROR)
   assert_does_not_have(played_sounds, Resource_SoundEffect.SoundEffect.UI_CONFIRM)
 
+func test_opening_customizer_does_not_remove_a_building_behind_the_hotbar() -> void:
+  var camera := Camera3D.new()
+  viewport.add_child(camera)
+  var building := CRATES.scene.instantiate() as Entity_PlaceableBuilding
+  building.building_type = CRATES
+  viewport.add_child(building)
+  building.global_position = camera.project_position(slot_point(0), 8.0) - Vector3(0.08, 1.2, 0.2)
+  var placement := PLACEMENT_SCENE.instantiate() as Utility_BuildingPlacement
+  viewport.add_child(placement)
+  var player_input := Main_PlayerInputController.new()
+  player_input.camera = camera
+  player_input.building_placement = placement
+  player_input.ui = hud
+  viewport.add_child(player_input)
+  await wait_physics_frames(2)
+
+  click_slot(0, MOUSE_BUTTON_RIGHT)
+  assert_true(hotbar.customizer.visible)
+  assert_false(building.is_queued_for_deletion(), "Opening the customizer must not also remove the Building")
+
 func test_customizer_restores_four_times_speed_or_player_pause() -> void:
   GameManager.set_game_speed(4.0)
   var original_position := slot_point(0)
@@ -291,6 +313,35 @@ func test_escape_cancels_drag_before_closing_and_blocks_placement() -> void:
   assert_eq(GameManager.current_state, GameManager.GameState.PLAYING, "Holding Escape must not open the in-game menu")
   press_slot_key(1)
   assert_signal_emitted_with_parameters(hud, "building_spawn_requested", [buildings[4]])
+
+func test_escape_to_close_does_not_cancel_an_active_placement_preview() -> void:
+  var camera := Camera3D.new()
+  viewport.add_child(camera)
+  var audio := AudioStreamPlayer.new()
+  viewport.add_child(audio)
+  var placement := PLACEMENT_SCENE.instantiate() as Utility_BuildingPlacement
+  placement.process_mode = Node.PROCESS_MODE_PAUSABLE
+  placement.camera = camera
+  placement.audio_player = audio
+  viewport.add_child(placement)
+  hud.building_spawn_requested.connect(placement._on_building_spawn_requested)
+  buildings[0].preview = CRATES.preview
+  press_slot_key(0)
+  assert_true(placement.busy)
+  click_slot(0, MOUSE_BUTTON_RIGHT)
+  await wait_process_frames(2)
+
+  # The placement system polls Input, even when the viewport consumed the event.
+  var escape: InputEventKey = InputMap.action_get_events("toggle_in_game_menu")[0].duplicate()
+  escape.pressed = true
+  Input.parse_input_event(escape)
+  viewport.push_input(escape, true)
+  await wait_process_frames(2)
+  escape = escape.duplicate()
+  escape.pressed = false
+  Input.parse_input_event(escape)
+  assert_eq(GameManager.current_state, GameManager.GameState.PLAYING)
+  assert_true(placement.busy, "Closing the customizer must not cancel the existing placement preview")
 
 func test_landing_animates_only_arriving_icons_while_paused() -> void:
   GameManager.set_game_speed(4.0)
