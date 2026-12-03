@@ -41,12 +41,6 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_27fn8")
 
-[node name="GameOverMenu" parent="." unique_id=183152181 instance=ExtResource("3_h1vkl")]
-layout_mode = 1
-
-[node name="VictoryMenu" parent="." unique_id=2022544017 instance=ExtResource("4_vg0vb")]
-layout_mode = 1
-
 [node name="CurrencyDisplay" parent="." unique_id=2118341752 instance=ExtResource("4_currency")]
 layout_mode = 1
 offset_left = 10.0
@@ -127,6 +121,13 @@ layout_mode = 1
 
 [node name="AchievementNotificationManager" type="CanvasLayer" parent="." unique_id=22995399]
 script = ExtResource("12_achievement_notification")
+
+[node name="OutcomeLayer" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="GameOverMenu" parent="OutcomeLayer" unique_id=183152181 instance=ExtResource("3_h1vkl")]
+
+[node name="VictoryMenu" parent="OutcomeLayer" unique_id=2022544017 instance=ExtResource("4_vg0vb")]
 
 [node name="DebugControl" type="VBoxContainer" parent="." unique_id=9774053]
 visible = false

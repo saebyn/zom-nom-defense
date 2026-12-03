@@ -163,7 +163,10 @@ func finish_scenario_attempt(result: GameState) -> void:
 ## Restarts the current scenario from scratch without losing lifetime activity.
 func restart_scenario() -> void:
   MyLogger.info("GameManager", "Restarting current scenario")
-  var scenario_id = ScenarioManager.get_current_scenario_id()
+  start_scenario(ScenarioManager.get_current_scenario_id())
+
+## Loads a fresh gameplay scene while keeping the currently active Save Slot.
+func start_scenario(scenario_id: String) -> void:
   abandon_scenario_attempt()
   ScenarioManager.clear_current_scenario()
   ScenarioManager.set_current_scenario_id(scenario_id)
@@ -171,11 +174,10 @@ func restart_scenario() -> void:
   resume_game()
   set_game_state(GameState.PLAYING)
 
-  # Reload the game scene so all scene-level nodes are freshly instantiated
   var game_scene_path = "res://Stages/Game/main/main.tscn"
   var error = get_tree().change_scene_to_file(game_scene_path)
   if error != OK:
-    MyLogger.error("GameManager", "Failed to reload game scene: %s (Error: %d)" % [game_scene_path, error])
+    MyLogger.error("GameManager", "Failed to load game scene: %s (Error: %d)" % [game_scene_path, error])
 
 ## Quitting through the game's menu keeps lifetime activity, not a live attempt.
 func quit_game() -> void:
@@ -183,22 +185,25 @@ func quit_game() -> void:
   get_tree().quit()
 
 ## Returns to the main menu from any game state
-func return_to_main_menu():
+func return_to_main_menu() -> void:
   MyLogger.info("GameManager", "Returning to main menu")
-  abandon_scenario_attempt()
-  resume_game() # Ensure the game is unpaused
-  set_game_state(GameState.MAIN_MENU)
-  
-  # Clear the current scenario in ScenarioManager
-  ScenarioManager.clear_current_scenario()
+  _return_to_menu("res://Stages/UI/main_menu/main_menu.tscn")
 
+## Opens the Scenario list directly, keeping the current Save Slot.
+func return_to_scenario_selection() -> void:
+  MyLogger.info("GameManager", "Returning to Scenario Selection")
+  _return_to_menu("res://Stages/UI/scenario_select/scenario_select.tscn")
+
+func _return_to_menu(scene_path: String) -> void:
+  abandon_scenario_attempt()
+  resume_game()
+  set_game_state(GameState.MAIN_MENU)
+  ScenarioManager.clear_current_scenario()
   reset_tutorial_flags()
-  
-  # Load the main menu scene
-  var main_menu_path = "res://Stages/UI/main_menu/main_menu.tscn"
-  var error = get_tree().change_scene_to_file(main_menu_path)
+
+  var error = get_tree().change_scene_to_file(scene_path)
   if error != OK:
-    MyLogger.error("GameManager", "Failed to load main menu scene: %s (Error: %d)" % [main_menu_path, error])
+    MyLogger.error("GameManager", "Failed to load menu scene: %s (Error: %d)" % [scene_path, error])
 
 
 # Clear flags for the tutorial and scenario events so they can be re-triggered

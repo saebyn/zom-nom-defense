@@ -1,6 +1,7 @@
 extends Control
 
 @onready var survival_time_label = $Panel/MarginContainer/VBoxContainer/SurvivalTimeLabel
+@onready var retry_button: Button = %RetryButton
 
 func _ready():
   # Initially hide the game over menu
@@ -15,6 +16,7 @@ func _on_game_state_changed(new_state: GameManager.GameState):
     GameManager.GameState.GAME_OVER:
       _update_stats()
       visible = true
+      retry_button.grab_focus()
     _:
       visible = false
 
@@ -38,5 +40,9 @@ func _format_time(seconds: float) -> String:
   return "%d:%02d" % [minutes, remaining_seconds]
 
 
-func _on_button_pressed() -> void:
+func _on_retry_pressed() -> void:
+  GameManager.restart_scenario()
+
+
+func _on_main_menu_pressed() -> void:
   GameManager.return_to_main_menu()

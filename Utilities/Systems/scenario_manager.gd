@@ -146,8 +146,8 @@ func mark_scenario_complete(scenario_id: String, time: float = 0.0) -> void:
     MyLogger.info("ScenarioManager", "Scenario %s marked as complete" % scenario_id)
     
     # Check if we unlocked the next scenario
-    var next_scenario = _get_next_scenario_id(scenario_id)
-    if next_scenario and is_scenario_unlocked(next_scenario):
+    var next_scenario := get_next_unlocked_scenario_id(scenario_id)
+    if not next_scenario.is_empty():
       scenario_unlocked.emit(next_scenario)
   
   # Update best time (if better or first time)
@@ -211,16 +211,14 @@ func get_unlock_requirement(scenario_id: String) -> String:
     return prerequisite_id
 
 
-## Helper to get next scenario ID
-func _get_next_scenario_id(scenario_id: String) -> String:
-  # XXX note: This will assume that there is only one next scenario in sequence.
-  # If we have branching scenarios in the future, this will need to be updated.
+## Returns the playable successor in the current linear progression, or "".
+func get_next_unlocked_scenario_id(scenario_id: String) -> String:
   for candidate_scenario_key in scenario_metadata.keys():
     var prereq = scenario_metadata[candidate_scenario_key].get("prerequisite")
-    if prereq == scenario_id:
+    if prereq == scenario_id and is_scenario_unlocked(candidate_scenario_key):
       return candidate_scenario_key
 
-  return "" # No next scenario found
+  return ""
 
 ## SaveableSystem Interface Implementation
 

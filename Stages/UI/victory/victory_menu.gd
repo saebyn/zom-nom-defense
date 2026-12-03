@@ -1,5 +1,7 @@
 extends Control
 
+var _next_scenario_id := ""
+
 @onready var completion_time_label = $Panel/MarginContainer/VBoxContainer/CompletionTimeLabel
 @onready var best_time_label = $Panel/MarginContainer/VBoxContainer/BestTimeLabel
 @onready var buildings_reclaimed_label = $Panel/MarginContainer/VBoxContainer/BuildingsReclaimedLabel
@@ -9,6 +11,8 @@ extends Control
 @onready var bonus_xp_label = $Panel/MarginContainer/VBoxContainer/BonusXPLabel
 @onready var total_xp_label = $Panel/MarginContainer/VBoxContainer/TotalXPLabel
 @onready var current_level_label = $Panel/MarginContainer/VBoxContainer/CurrentLevelLabel
+@onready var next_scenario_button: Button = %NextScenarioButton
+@onready var scenario_selection_button: Button = %ScenarioSelectionButton
 
 func _ready():
   # Initially hide the victory menu
@@ -22,7 +26,10 @@ func _on_game_state_changed(new_state: GameManager.GameState):
   match new_state:
     GameManager.GameState.VICTORY:
       _update_stats()
+      _update_next_scenario()
       visible = true
+      var primary_button := next_scenario_button if next_scenario_button.visible else scenario_selection_button
+      primary_button.grab_focus()
     _:
       visible = false
 
@@ -81,6 +88,22 @@ func _update_stats() -> void:
   current_level_label.text = "Current Level: %d (%d / %d XP)" % [current_level, current_xp, xp_for_next_level]
 
 
+func _update_next_scenario() -> void:
+  _next_scenario_id = ScenarioManager.get_next_unlocked_scenario_id(ScenarioManager.get_current_scenario_id())
+  next_scenario_button.visible = not _next_scenario_id.is_empty()
+  if next_scenario_button.visible:
+    var metadata := ScenarioManager.get_scenario_metadata(_next_scenario_id)
+    next_scenario_button.text = "Next Scenario: %s" % metadata.get("name", _next_scenario_id)
+  # Give Scenario Selection the same emphasis as Next Scenario on the final Victory.
+  scenario_selection_button.add_theme_font_size_override("font_size", 16 if next_scenario_button.visible else 22)
+  scenario_selection_button.size_flags_stretch_ratio = 1.0 if next_scenario_button.visible else 1.5
+
+
+func _on_next_scenario_pressed() -> void:
+  if not _next_scenario_id.is_empty():
+    GameManager.start_scenario(_next_scenario_id)
+
+
 ## Format seconds to MM:SS
 func _format_time(seconds: float) -> String:
   var minutes = int(seconds) / 60
@@ -88,5 +111,9 @@ func _format_time(seconds: float) -> String:
   return "%d:%02d" % [minutes, remaining_seconds]
 
 
-func _on_button_pressed() -> void:
-  GameManager.return_to_main_menu()
+func _on_replay_scenario_pressed() -> void:
+  GameManager.restart_scenario()
+
+
+func _on_scenario_selection_pressed() -> void:
+  GameManager.return_to_scenario_selection()
