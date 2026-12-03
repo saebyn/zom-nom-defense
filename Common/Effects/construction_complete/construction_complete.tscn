@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://c2v3dv1jynyvk"]
+
+[ext_resource type="Texture2D" uid="uid://k74o3140dl0i" path="res://Assets/Textures/cloud.svg" id="1_23k0p"]
+
+[node name="ConstructionComplete" type="Node3D" unique_id=952282549]
+
+[node name="Sprite3D" type="Sprite3D" parent="." unique_id=462770306]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3121314, 0.12731302, 0)
+billboard = 1
+texture = ExtResource("1_23k0p")
+
+[node name="Sprite3D4" type="Sprite3D" parent="." unique_id=472124651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045197368, 0.12731302, -0.4044758)
+billboard = 1
+texture = ExtResource("1_23k0p")
+
+[node name="Sprite3D2" type="Sprite3D" parent="." unique_id=145829812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.31222826, 0.058643043, 0)
+billboard = 1
+texture = ExtResource("1_23k0p")
+
+[node name="Sprite3D3" type="Sprite3D" parent="." unique_id=312276694]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.058643043, 0.36499882)
+billboard = 1
+texture = ExtResource("1_23k0p")

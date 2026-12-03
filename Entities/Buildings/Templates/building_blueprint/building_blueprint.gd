@@ -15,6 +15,8 @@ var _bottom_height := INF
 var _top_height := -INF
 
 @onready var _build_timer: Timer = $BuildTimer
+@onready var _stopwatch: Node3D = $Stopwatch
+@onready var _hand: Node3D = $Stopwatch/Hand
 
 
 func _ready() -> void:
@@ -46,6 +48,14 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
   var progress := 1.0 - _build_timer.time_left / _build_timer.wait_time
   blueprint_material.set_shader_parameter(&"fill_height", lerpf(_bottom_height, _top_height, progress))
+
+  _stopwatch.position.y = _top_height + 0.5
+
+  var camera := get_viewport().get_camera_3d()
+  if camera:
+    _stopwatch.global_basis = camera.global_basis.orthonormalized()
+
+  _hand.rotation.z = -TAU * progress
 
 
 ## Stops construction and returns the Scrap paid, once, to the caller.
