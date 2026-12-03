@@ -63,7 +63,9 @@ func _input(event: InputEvent) -> void:
     var previous_ground: Variant = _ground_position_at(event.position - event.relative)
     var current_ground: Variant = _ground_position_at(event.position)
     if previous_ground is Vector3 and current_ground is Vector3:
-      _move_focus((previous_ground - current_ground) * mouse_drag_speed)
+      var movement: Vector3 = previous_ground - current_ground
+      movement.y = 0.0
+      _move_focus(movement * mouse_drag_speed)
 
 
 func _ground_position_at(screen_position: Vector2) -> Variant:

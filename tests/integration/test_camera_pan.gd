@@ -65,6 +65,7 @@ func test_middle_drag_keeps_ground_under_cursor_at_each_zoom_and_rotation() -> v
       drag.position = grab.position + drag.relative
       viewport.push_input(drag, true)
       assert_almost_eq(rig.camera.unproject_position(marker), drag.position, Vector2.ONE * 0.01)
+      assert_eq(rig.global_position.y, marker.y)
       grab.position = drag.position
       grab.pressed = false
       grab.button_mask = 0
