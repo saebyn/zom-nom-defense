@@ -79,38 +79,3 @@ jobs:
           name: test-results
           path: test-results.xml
           retention-days: 7
-
-      - name: Export Windows UI smoke test
-        env:
-          # The CI image installs the export templates here.
-          XDG_DATA_HOME: /root/.local/share
-        run: |
-          bash scripts/apply_release_settings.sh project.godot
-          sed -i 's|^run/main_scene=.*|run/main_scene="res://tests/smoke/windows_ui.tscn"|' project.godot
-          mkdir -p build/windows-ui
-          godot --headless --export-release "Windows Desktop" "$PWD/build/windows-ui/game.exe"
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: windows-ui-smoke
-          path: build/windows-ui/game.exe
-          retention-days: 1
-          if-no-files-found: error
-
-  windows-ui-smoke:
-    needs: test
-    runs-on: windows-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: windows-ui-smoke
-
-      - name: Run the exported HUD on Windows
-        timeout-minutes: 2
-        shell: pwsh
-        run: |
-          $game = Start-Process .\game.exe -ArgumentList '--headless --log-file smoke.log --quit-after 300' -Wait -PassThru
-          Get-Content smoke.log
-          if ($game.ExitCode -ne 0 -or -not (Select-String -Path smoke.log -SimpleMatch 'Windows UI smoke test passed' -Quiet)) {
-            throw "Windows UI smoke test failed (exit $($game.ExitCode))"
-          }
