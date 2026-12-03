@@ -26,6 +26,9 @@ func before_each() -> void:
     var building = Resource_BuildingType.new()
     building.id = "hotbar_test_%d" % i
     building.name = "Test building %d" % i
+    building.icon = preload("res://Assets/Icons/resume.svg")
+    building.cost = 15 + i
+    building.description = "Description for Building %d" % i
     buildings.append(building)
   BuildingRegistry.available_building_types = buildings.duplicate()
 
@@ -35,9 +38,11 @@ func before_each() -> void:
   viewport.gui_embed_subwindows = true
   add_child_autofree(viewport)
   hud = HUD_SCENE.instantiate()
+  hud.process_mode = Node.PROCESS_MODE_ALWAYS # As instanced in the gameplay scene.
   viewport.add_child(hud)
   hotbar = hud.hotbar
   watch_signals(hotbar)
+  watch_signals(hud)
   played_sounds.clear()
   AudioManager.sound_played.connect(_on_sound_played)
   await wait_process_frames(2)
@@ -53,19 +58,50 @@ func _on_sound_played(effect: Resource_SoundEffect.SoundEffect) -> void:
   played_sounds.append(effect)
 
 func click_slot(slot: int, button_index: MouseButton = MOUSE_BUTTON_LEFT) -> void:
-  var point = hotbar.slot_buttons[slot].get_global_rect().get_center()
+  click_at(hotbar.slot_buttons[slot].get_global_rect().get_center(), button_index)
+
+func click_at(point: Vector2, button_index: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+  move_mouse(point)
+  send_mouse_button(point, button_index, true)
+  send_mouse_button(point, button_index, false)
+
+func move_mouse(point: Vector2, button_mask: int = 0) -> void:
   var motion = InputEventMouseMotion.new()
   motion.position = point
+  motion.relative = point - viewport.get_mouse_position()
+  motion.button_mask = button_mask
   viewport.push_input(motion, true)
-  for pressed in [true, false]:
-    var event = InputEventMouseButton.new()
-    event.position = point
-    event.button_index = button_index
-    event.pressed = pressed
-    viewport.push_input(event, true)
+
+func send_mouse_button(point: Vector2, button_index: MouseButton, pressed: bool) -> void:
+  var event = InputEventMouseButton.new()
+  event.position = point
+  event.button_index = button_index
+  event.pressed = pressed
+  viewport.push_input(event, true)
+
+func start_drag(from: Vector2, to: Vector2) -> void:
+  move_mouse(from)
+  send_mouse_button(from, MOUSE_BUTTON_LEFT, true)
+  move_mouse(to, MOUSE_BUTTON_MASK_LEFT)
+
+func drag(from: Vector2, to: Vector2) -> void:
+  start_drag(from, to)
+  send_mouse_button(to, MOUSE_BUTTON_LEFT, false)
+
+func slot_point(slot: int) -> Vector2:
+  return hotbar.slot_buttons[slot].get_global_rect().get_center()
+
+func picker_entry(index: int) -> Control:
+  return (hotbar.customizer.find_child("Buildings") as VBoxContainer).get_child(index) as Control
+
+func slot_icon(slot: int) -> TextureRect:
+  return hotbar.slot_buttons[slot].find_child("BuildingIcon") as TextureRect
 
 func press_slot_key(slot: int, echo: bool = false) -> void:
-  var event: InputEventKey = InputMap.action_get_events("hotbar_slot_%d" % (slot + 1))[0].duplicate()
+  press_key_action("hotbar_slot_%d" % (slot + 1), echo)
+
+func press_key_action(action: StringName, echo: bool = false) -> void:
+  var event: InputEventKey = InputMap.action_get_events(action)[0].duplicate()
   event.pressed = true
   event.echo = echo
   viewport.push_input(event, true)
@@ -156,16 +192,169 @@ func test_empty_right_click_configures_without_shake_or_press() -> void:
     get_tree().paused = paused
     click_slot(0, MOUSE_BUTTON_RIGHT)
     await get_tree().create_timer(0.07, true, false, true).timeout
-    assert_true(hotbar.building_selection_menu.visible)
-    assert_eq(hotbar.current_configuring_slot, 0)
+    assert_true(get_tree().paused, "Right-clicking an empty slot must pause the Scenario")
     assert_eq(hotbar.slot_buttons[0].rotation, 0.0)
     assert_eq(hotbar.slot_buttons[0].scale, Vector2.ONE)
     assert_false(hotbar.pause_feedback.visible)
-    hotbar.building_selection_menu.hide()
+    press_key_action("toggle_in_game_menu")
     await wait_process_frames(2)
   assert_signal_not_emitted(hotbar, "building_selected")
   assert_does_not_have(played_sounds, Resource_SoundEffect.SoundEffect.ERROR)
   assert_does_not_have(played_sounds, Resource_SoundEffect.SoundEffect.UI_CONFIRM)
+
+func test_customizer_restores_four_times_speed_or_player_pause() -> void:
+  GameManager.set_game_speed(4.0)
+  var original_position := slot_point(0)
+  for was_paused in [false, true]:
+    if was_paused:
+      GameManager.pause_game()
+    click_slot(0, MOUSE_BUTTON_RIGHT)
+    assert_true(GameManager.is_paused(), "The customizer pauses gameplay even at 4×")
+    press_slot_key(0)
+    assert_signal_not_emitted(hotbar, "building_selected")
+    press_key_action("toggle_in_game_menu")
+    assert_eq(GameManager.current_state, GameManager.GameState.PLAYING, "Escape closes only the customizer")
+    assert_eq(GameManager.is_paused(), was_paused)
+    assert_eq(GameManager.get_game_speed(), 4.0)
+    assert_eq(slot_point(0), original_position, "The same slot returns to its gameplay location")
+
+func test_speed_shortcuts_do_not_resume_gameplay_in_the_customizer() -> void:
+  GameManager.set_game_speed(4.0)
+  click_slot(0, MOUSE_BUTTON_RIGHT)
+  await wait_process_frames(2)
+  var speed_up: InputEventKey = InputMap.action_get_events("game_speed_increase")[0].duplicate()
+  speed_up.pressed = true
+  Input.parse_input_event(speed_up)
+  viewport.push_input(speed_up, true)
+  await wait_process_frames(2)
+  speed_up = speed_up.duplicate()
+  speed_up.pressed = false
+  Input.parse_input_event(speed_up)
+  assert_true(GameManager.is_paused())
+  click_at(hotbar.customizer.close_button.get_global_rect().get_center())
+  assert_false(hotbar.customizer.visible, "Done closes the customizer")
+  assert_false(GameManager.is_paused())
+  assert_eq(GameManager.get_game_speed(), 4.0)
+
+func test_picker_drag_assigns_only_on_a_slot_and_leaves_building_available() -> void:
+  click_slot(0, MOUSE_BUTTON_RIGHT)
+  await wait_process_frames(2)
+  var entry := picker_entry(1)
+  var point := entry.get_global_rect().get_center()
+  drag(point, Vector2(10, 10))
+  assert_eq(hotbar.get_slot_building(0), buildings[0], "Dragging off the Hotbar does not count as a click")
+  drag(point, slot_point(3))
+  assert_eq(hotbar.get_slot_building(3), buildings[1])
+  assert_eq(hotbar.get_slot_building(0), buildings[0], "The drop slot receives the Building, not the click-to-assign slot")
+  assert_eq(picker_entry(1), entry, "The Building is still available in the picker")
+
+func test_slot_drag_swaps_moves_and_clears_without_locking_buildings() -> void:
+  hotbar.clear_slot(3)
+  click_slot(0, MOUSE_BUTTON_RIGHT)
+  await wait_process_frames(2)
+  drag(slot_point(0), slot_point(1))
+  assert_eq(hotbar.get_slot_building(0), buildings[1])
+  assert_eq(hotbar.get_slot_building(1), buildings[0])
+  drag(slot_point(1), slot_point(3))
+  assert_null(hotbar.get_slot_building(1))
+  assert_eq(hotbar.get_slot_building(3), buildings[0])
+  start_drag(slot_point(3), Vector2(10, 10))
+  var hint := hotbar.customizer.find_child("SlotHint") as Label
+  assert_eq(hint.text, "Release to clear slot 4.")
+  assert_eq(hotbar.get_slot_building(3), buildings[0], "Do not clear before release")
+  move_mouse(slot_point(3), MOUSE_BUTTON_MASK_LEFT)
+  send_mouse_button(slot_point(3), MOUSE_BUTTON_LEFT, false)
+  assert_eq(hotbar.get_slot_building(3), buildings[0], "Dropping back on the source is a no-op")
+  drag(slot_point(3), Vector2(10, 10))
+  assert_null(hotbar.get_slot_building(3))
+  assert_has(BuildingRegistry.available_building_types, buildings[0])
+  assert_not_null(picker_entry(0))
+
+func test_escape_cancels_drag_before_closing_and_blocks_placement() -> void:
+  click_slot(0, MOUSE_BUTTON_RIGHT)
+  await wait_process_frames(2)
+  start_drag(slot_point(0), Vector2(10, 10))
+  press_key_action("toggle_in_game_menu")
+  send_mouse_button(Vector2(10, 10), MOUSE_BUTTON_LEFT, false)
+  press_key_action("toggle_in_game_menu", true)
+  assert_true(hotbar.customizer.visible, "Escape and its key echo cancel the drag without closing")
+  assert_eq(hotbar.get_slot_building(0), buildings[0])
+  press_key_action("toggle_tech_tree")
+  press_slot_key(1)
+  click_slot(1)
+  click_at(picker_entry(4).get_global_rect().get_center())
+  assert_signal_not_emitted(hud, "building_spawn_requested")
+  assert_eq(hotbar.get_slot_building(1), buildings[4])
+  press_key_action("toggle_in_game_menu")
+  press_key_action("toggle_in_game_menu", true)
+  assert_false(hotbar.customizer.visible)
+  assert_eq(GameManager.current_state, GameManager.GameState.PLAYING, "Holding Escape must not open the in-game menu")
+  press_slot_key(1)
+  assert_signal_emitted_with_parameters(hud, "building_spawn_requested", [buildings[4]])
+
+func test_landing_animates_only_arriving_icons_while_paused() -> void:
+  GameManager.set_game_speed(4.0)
+  hotbar.clear_slot(3)
+  click_slot(0, MOUSE_BUTTON_RIGHT)
+  await wait_process_frames(2)
+  var resting_position := Vector2.ZERO
+  if slot_icon(0):
+    resting_position = slot_icon(0).position
+  var frame_position := hotbar.slot_buttons[0].position
+  var label_position := (hotbar.slot_buttons[0].get_node("SlotLabel") as Control).position
+  click_at(picker_entry(4).get_global_rect().get_center())
+  assert_not_null(slot_icon(0), "The icon animates independently of the slot frame")
+  if not slot_icon(0):
+    return
+  assert_gt(slot_icon(0).scale.x, 1.0, "Click assignment starts a landing")
+  assert_lt(slot_icon(0).position.y, resting_position.y)
+  assert_eq(slot_icon(1).scale, Vector2.ONE)
+  assert_eq(hotbar.slot_buttons[0].scale, Vector2.ONE)
+  assert_eq(hotbar.slot_buttons[0].position, frame_position)
+  assert_eq((hotbar.slot_buttons[0].get_node("SlotLabel") as Control).position, label_position)
+  await get_tree().create_timer(0.08, true, false, true).timeout
+  assert_gt(slot_icon(0).scale.x, 1.0, "At 4× the landing still uses real time")
+  await get_tree().create_timer(0.18, true, false, true).timeout
+  assert_eq(slot_icon(0).position, resting_position)
+  assert_eq(slot_icon(0).scale, Vector2.ONE, "The icon settles while the game is paused")
+  click_at(picker_entry(4).get_global_rect().get_center())
+  assert_eq(slot_icon(0).scale, Vector2.ONE, "Reassigning the same Building does not restart the landing")
+  drag(slot_point(0), slot_point(1))
+  assert_gt(slot_icon(0).scale.x, 1.0)
+  assert_gt(slot_icon(1).scale.x, 1.0, "Both icons land after a swap")
+  drag(slot_point(1), slot_point(3))
+  assert_eq(slot_icon(1).scale, Vector2.ONE, "Clearing the source resets its animation")
+  assert_gt(slot_icon(3).scale.x, 1.0, "Only the destination receives an icon after a move")
+  drag(picker_entry(5).get_global_rect().get_center(), slot_point(2))
+  assert_gt(slot_icon(2).scale.x, 1.0, "Picker drops use the same landing")
+
+func test_research_autofill_lands_once_after_tech_tree_closes() -> void:
+  GameManager.pause_game()
+  hotbar.clear_slot(2)
+  press_key_action("toggle_tech_tree")
+  assert_eq(GameManager.current_state, GameManager.GameState.IN_TECH_TREE)
+  var researched := buildings[0].duplicate() as Resource_BuildingType
+  researched.id = "hotbar_test_researched"
+  BuildingRegistry.available_building_types.append(researched)
+  var added: Array[Resource_BuildingType] = [researched]
+  var unchanged: Array[Resource_BuildingType] = []
+  BuildingRegistry.building_types_updated.emit(added, unchanged)
+  assert_eq(hotbar.get_slot_building(2), researched, "The assignment is immediate")
+  assert_eq(slot_icon(2).texture, researched.icon)
+  assert_eq(slot_icon(2).scale, Vector2.ONE, "The landing must not start behind the tech tree")
+  await get_tree().create_timer(0.25, true, false, true).timeout
+  press_key_action("toggle_tech_tree")
+  assert_true(GameManager.is_paused(), "The landing plays even if research was opened during a player pause")
+  for i in range(6):
+    if i == 2:
+      assert_gt(slot_icon(i).scale.x, 1.0)
+    else:
+      assert_eq(slot_icon(i).scale, Vector2.ONE, "The other icons do not reland after research")
+  await get_tree().create_timer(0.25, true, false, true).timeout
+  BuildingRegistry.building_types_updated.emit(unchanged, unchanged)
+  press_key_action("toggle_tech_tree")
+  press_key_action("toggle_tech_tree")
+  assert_eq(slot_icon(2).scale, Vector2.ONE, "Redraw and reopening the tech tree do not replay the landing")
 
 func test_switching_between_selection_and_rejection_leaves_no_transform_behind() -> void:
   press_slot_key(0)
@@ -285,11 +474,24 @@ func test_configuration_remains_available_while_paused() -> void:
   press_slot_key(0)
   click_slot(0, MOUSE_BUTTON_RIGHT)
   await wait_process_frames(2)
-  assert_true(hotbar.building_selection_menu.visible)
   assert_false(hotbar.pause_feedback.visible)
-  hotbar.building_selection_menu.id_pressed.emit(2)
-  assert_eq(hotbar.get_slot_building(0), buildings[1])
-  hotbar.building_selection_menu.hide()
+  var picker := hotbar.customizer.find_child("Buildings") as VBoxContainer
+  assert_eq(picker.get_child_count(), 6, "The picker lists all unlocked Buildings")
+  if picker.get_child_count() < 2:
+    return
+  var entry := picker_entry(1)
+  assert_eq((entry.find_child("BuildingIcon") as TextureRect).texture, buildings[1].icon)
+  assert_eq((entry.find_child("BuildingName") as Label).text, buildings[1].name)
+  assert_eq((entry.find_child("ScrapCost") as Label).text, "16 Scrap")
+  assert_eq((entry.find_child("Description") as Label).text, buildings[1].description)
+  click_at(entry.get_global_rect().get_center())
+  assert_eq(hotbar.get_slot_building(0), buildings[1], "The opening slot receives the clicked Building")
+  click_slot(2)
+  click_at(entry.get_global_rect().get_center())
+  assert_eq(hotbar.get_slot_building(2), buildings[1], "Another slot can be edited without reopening")
+  assert_signal_not_emitted(hotbar, "building_selected")
+  press_key_action("toggle_in_game_menu")
+  assert_true(GameManager.is_paused())
 
 func test_in_game_menu_still_blocks_configuration() -> void:
   GameManager.pause_game()
@@ -299,8 +501,7 @@ func test_in_game_menu_still_blocks_configuration() -> void:
   event.button_index = MOUSE_BUTTON_RIGHT
   event.pressed = true
   hotbar._on_slot_gui_input(event, 0)
-  assert_false(hotbar.building_selection_menu.visible)
-  assert_eq(hotbar.current_configuring_slot, -1)
+  assert_eq(GameManager.current_state, GameManager.GameState.IN_GAME_MENU)
 
 func test_hidden_hotbar_does_not_show_feedback() -> void:
   GameManager.pause_game()

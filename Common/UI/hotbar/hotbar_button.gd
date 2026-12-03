@@ -3,6 +3,8 @@ extends Button
 
 @onready var slot_label := $SlotLabel
 @onready var cost_label := $CostLabel
+@onready var building_icon: TextureRect = $IconArea/BuildingIcon
+@onready var _assignment_outline: Panel = $AssignmentOutline
 
 ## Custom tooltip to work around Godot's built-in tooltip timer not ticking when paused
 var _tooltip_panel: PanelContainer
@@ -10,6 +12,8 @@ var _tooltip_label: Label
 var _custom_tooltip_text: String = ""
 var _rejection_tween: Tween
 var _selection_tween: Tween
+var _landing_tween: Tween
+var _customizing := false
 
 const TOOLTIP_OFFSET := Vector2(10, 10)
 
@@ -41,7 +45,7 @@ func _setup_custom_tooltip() -> void:
 func _on_mouse_entered() -> void:
   # Click audio is chosen by the hotbar after checking whether placement is allowed.
   AudioManager.play_sound_2d(Resource_SoundEffect.SoundEffect.UI_HOVER)
-  if _custom_tooltip_text.is_empty():
+  if _customizing or _custom_tooltip_text.is_empty():
     return
   _tooltip_label.text = _custom_tooltip_text
   _update_tooltip_position()
@@ -52,6 +56,13 @@ func _on_mouse_entered() -> void:
 func hide_tooltip() -> void:
   _tooltip_panel.visible = false
   set_process(false)
+
+func set_customizing(enabled: bool, assignment_slot: bool = false) -> void:
+  _customizing = enabled
+  _assignment_outline.visible = enabled and assignment_slot
+  if enabled:
+    hide_tooltip()
+    stop_selection_feedback()
 
 
 ## A small, pause-safe shake that does not fight the slot container's layout.
@@ -90,6 +101,27 @@ func stop_selection_feedback() -> void:
   scale = Vector2.ONE
 
 
+## Animate the arriving icon without moving the frame, number, or cost.
+func show_landing_feedback() -> void:
+  if not building_icon.texture:
+    return
+  stop_landing_feedback()
+  building_icon.pivot_offset = building_icon.size / 2.0
+  building_icon.position = Vector2(0, -6)
+  building_icon.scale = Vector2(1.15, 1.15)
+  _landing_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+  _landing_tween.set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+  _landing_tween.tween_property(building_icon, "position", Vector2.ZERO, 0.2)
+  _landing_tween.tween_property(building_icon, "scale", Vector2.ONE, 0.2)
+
+
+func stop_landing_feedback() -> void:
+  if _landing_tween:
+    _landing_tween.kill()
+  building_icon.position = Vector2.ZERO
+  building_icon.scale = Vector2.ONE
+
+
 func _notification(what: int) -> void:
   if what == NOTIFICATION_VISIBILITY_CHANGED:
     if not is_visible_in_tree() and is_instance_valid(_tooltip_panel):
@@ -120,9 +152,10 @@ func _update_tooltip_position() -> void:
 
 ## Load the building data into the button
 func load(slot_index: int, building: Resource_BuildingType) -> void:
+  building_icon.texture = building.icon if building else null
+  if not building:
+    stop_landing_feedback()
   if building:
-    # Set button icon and custom tooltip text
-    self.icon = building.icon if building.icon else null
     _custom_tooltip_text = "%s\nCost: %d\n%s\n\nLeft click: Select\nRight click: Choose different building" % [building.name, building.cost, building.description]
     self.disabled = false
 
@@ -131,7 +164,6 @@ func load(slot_index: int, building: Resource_BuildingType) -> void:
     cost_label.text = "$%d" % building.cost
   else:
     # Empty slot
-    self.icon = null
     _custom_tooltip_text = "Empty slot %d\n\nRight click to choose a building" % (slot_index + 1)
     self.disabled = true
     slot_label.text = "%d" % (slot_index + 1)

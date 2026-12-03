@@ -11,21 +11,22 @@ class_name UI_Hotbar
 signal building_selected(building: Resource_BuildingType)
 
 const REJECTION_SOUND_COOLDOWN_MS := 350
+const Customizer := preload("res://Common/UI/hotbar/hotbar_customizer.gd")
 
 @export var max_slots: int = 6 # Maximum number of hotbar slots
 @export var spacing: int = 8 # Spacing between slots
 @export var button_scene: PackedScene # Scene for individual hotbar buttons
 
 @onready var slots_container: HBoxContainer = $SlotsContainer
-@onready var building_selection_menu: PopupMenu = $BuildingSelectionMenu
+@onready var customizer: Customizer = $CustomizerLayer/Customizer
 @onready var pause_feedback: PanelContainer = $PauseFeedback
 @onready var pause_feedback_timer: Timer = $PauseFeedbackTimer
 @onready var rejection_audio: AudioStreamPlayer = $RejectionAudio
 
 var slot_building_ids: Array[String] = [] ## Building IDs for each slot
 var slot_buttons: Array[HotbarButton] = [] ## Button references for each slot
-var current_configuring_slot: int = -1 ## Track which slot was last right-clicked for configuration (-1 if none, may not be valid index or current if no menu open)
 var _last_rejection_sound_ms := -REJECTION_SOUND_COOLDOWN_MS
+var _pending_landings: Array[int] = []
 
 func _ready() -> void:
   _setup_ui()
@@ -42,7 +43,7 @@ func _process(_delta: float) -> void:
 
 func _can_show_feedback() -> bool:
   return (GameManager.is_playing() and is_visible_in_tree()
-    and not building_selection_menu.visible and not Dialogic.Text.is_textbox_visible())
+    and not Dialogic.Text.is_textbox_visible())
 
 func _show_pause_feedback(slot_index: int) -> void:
   if not _can_show_feedback():
@@ -108,6 +109,21 @@ func _connect_signals() -> void:
   # Connect to BuildingRegistry for dynamic updates
   if BuildingRegistry:
     BuildingRegistry.building_types_updated.connect(_on_building_types_updated)
+  GameManager.game_state_changed.connect(_on_game_state_changed)
+  customizer.close_requested.connect(GameManager.close_hotbar_customizer)
+  customizer.building_assigned.connect(set_slot_building)
+  customizer.slot_dropped.connect(_move_slot_building)
+  for i in range(max_slots):
+    customizer.register_slot(slot_buttons[i], i)
+
+func _on_game_state_changed(state: GameManager.GameState) -> void:
+  if state != GameManager.GameState.IN_HOTBAR_CUSTOMIZER and customizer.visible:
+    customizer.close(self)
+  if state != GameManager.GameState.IN_TECH_TREE:
+    if state == GameManager.GameState.PLAYING:
+      for slot_index in _pending_landings:
+        slot_buttons[slot_index].show_landing_feedback()
+    _pending_landings.clear()
 
 func _populate_default_hotbar() -> void:
   """Populate hotbar with default buildings from registry"""
@@ -157,6 +173,8 @@ func _update_slot_visual(slot_index: int) -> void:
 
 func _on_slot_pressed(slot_index: int) -> void:
   """Handle left click on slot - select building for placement"""
+  if not GameManager.is_playing() or not is_visible_in_tree():
+    return
   if slot_index < 0 or slot_index >= slot_buttons.size():
     return
   var building = get_slot_building(slot_index)
@@ -175,83 +193,23 @@ func _on_slot_pressed(slot_index: int) -> void:
 
 func _on_slot_gui_input(event: InputEvent, slot_index: int) -> void:
   """Handle GUI input for advanced slot interactions"""
-  # Block hotbar configuration when the in-game menu is open
-  if GameManager.current_state == GameManager.GameState.IN_GAME_MENU:
+  if customizer.visible:
+    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+      customizer.select_slot(slot_index)
+    return
+  if not GameManager.is_playing():
     return
   
   if event is InputEventMouseButton and event.pressed:
     if event.button_index == MOUSE_BUTTON_RIGHT:
-      _show_building_selection_menu(slot_index)
+      if not Dialogic.Text.is_textbox_visible():
+        slot_buttons[slot_index].accept_event()
+        _hide_pause_feedback()
+        GameManager.open_hotbar_customizer()
+        customizer.open(slot_index, slots_container)
     elif event.button_index == MOUSE_BUTTON_LEFT and slot_buttons[slot_index].disabled:
       # Empty slots retain their disabled styling, so they do not emit pressed.
       _on_slot_pressed(slot_index)
-
-func _show_building_selection_menu(slot_index: int) -> void:
-  """Show popup menu with available buildings for slot assignment"""
-  if not BuildingRegistry or not building_selection_menu:
-    return
-  
-  var available = BuildingRegistry.available_building_types
-  if available.is_empty():
-    return
-  
-  # Remember which slot we're configuring
-  current_configuring_slot = slot_index
-  
-  # Clear existing menu items
-  building_selection_menu.clear()
-  
-  # Add "Clear Slot" option for non-empty slots
-  var current_building_id = slot_building_ids[slot_index] if slot_index < slot_building_ids.size() else ""
-  if not current_building_id.is_empty():
-    building_selection_menu.add_item("Clear Slot", 0)
-    building_selection_menu.add_separator()
-  
-  # Add available buildings to menu
-  for i in range(available.size()):
-    var building = available[i]
-    var item_text = "%s ($%d)" % [building.name, building.cost]
-    building_selection_menu.add_item(item_text, i + 1) # +1 to account for "Clear Slot" at index 0
-    
-    # Set icon if available
-    if building.icon:
-      building_selection_menu.set_item_icon(building_selection_menu.get_item_count() - 1, building.icon)
-    
-    # Highlight current selection
-    if building.id == current_building_id:
-      building_selection_menu.set_item_disabled(building_selection_menu.get_item_count() - 1, false)
-      # Mark as current selection in some way - could add checkmark or different styling
-  
-  # Position menu near the clicked slot button
-  var button = slot_buttons[slot_index]
-  var button_global_rect = button.get_global_rect()
-  var menu_position = Vector2i(button_global_rect.position.x, button_global_rect.position.y + button_global_rect.size.y)
-  
-  # Show the popup menu
-  building_selection_menu.popup_on_parent(Rect2i(menu_position, Vector2i(200, 0)))
-  
-  MyLogger.info("Hotbar", "Showing building selection menu for slot %d" % (slot_index + 1))
-
-func _on_building_menu_item_selected(id: int) -> void:
-  """Handle selection from the building popup menu"""
-  if current_configuring_slot < 0:
-    MyLogger.warn("Hotbar", "No slot is currently being configured")
-    return
-  
-  if id == 0:
-    # Clear slot option selected
-    set_slot_building(current_configuring_slot, null)
-    MyLogger.info("Hotbar", "Cleared slot %d" % (current_configuring_slot + 1))
-  else:
-    # Building selected
-    var available = BuildingRegistry.available_building_types
-    if id <= available.size():
-      var selected_building = available[id - 1] # -1 to account for "Clear Slot" at index 0
-      set_slot_building(current_configuring_slot, selected_building)
-      MyLogger.info("Hotbar", "Assigned %s to slot %d" % [selected_building.name, current_configuring_slot + 1])
-  
-  # Reset the configuring slot
-  current_configuring_slot = -1
 
 func set_slot_building(slot_index: int, building: Resource_BuildingType) -> void:
   """Set a building for a specific slot"""
@@ -263,12 +221,27 @@ func set_slot_building(slot_index: int, building: Resource_BuildingType) -> void
   while slot_building_ids.size() <= slot_index:
     slot_building_ids.append("")
   
-  # Set the building ID
   var building_id = building.id if building else ""
+  if slot_building_ids[slot_index] == building_id:
+    return
   slot_building_ids[slot_index] = building_id
-  
-  # Update visual
   _update_slot_visual(slot_index)
+  _pending_landings.erase(slot_index)
+  if building:
+    if GameManager.current_state == GameManager.GameState.IN_TECH_TREE:
+      slot_buttons[slot_index].stop_landing_feedback()
+      _pending_landings.append(slot_index)
+    else:
+      slot_buttons[slot_index].show_landing_feedback()
+
+func _move_slot_building(source: int, destination: int) -> void:
+  if source == destination:
+    return
+  var building := get_slot_building(source)
+  if not building:
+    return
+  set_slot_building(source, get_slot_building(destination))
+  set_slot_building(destination, building)
 
 func _input(event: InputEvent) -> void:
   # Handle keyboard shortcuts for hotbar slots (1-6)
@@ -281,33 +254,19 @@ func _input(event: InputEvent) -> void:
 func _on_building_types_updated(added_types: Array[Resource_BuildingType], removed_types: Array[Resource_BuildingType]) -> void:
   MyLogger.info("Hotbar", "Building types updated. Added: %d, Removed: %d" % [added_types.size(), removed_types.size()])
 
-  # Update the hotbar configuration if any of the added or removed types are currently in the hotbar
-  # First, if there are any new types added and there are empty slots, fill them with the new types.
-  # Then, if there are any removed types that are currently in the hotbar, clear those slots.
-  # The reason for this order is that if we clear removed types first,
-  # then we might replace them with new types that were just added, which could be confusing.
-  var last_visited_slot_index := 0
+  # Fill existing empty slots first; don't silently replace Buildings that were removed.
   for added in added_types:
-    for i in range(last_visited_slot_index, max_slots):
-      last_visited_slot_index = i
-      if slot_building_ids[i].is_empty():
-        slot_building_ids[i] = added.id
-        MyLogger.info("Hotbar", "Added new building %s to empty slot %d" % [added.name, i + 1])
-        break
-    
-    # If we've filled all slots, we can stop checking for added types
-    if last_visited_slot_index == max_slots - 1:
+    var empty_slot := slot_building_ids.find("")
+    if empty_slot == -1:
       break
+    set_slot_building(empty_slot, added)
 
   for removed in removed_types:
     for i in range(max_slots):
       if slot_building_ids[i] == removed.id:
-        slot_building_ids[i] = ""
-        MyLogger.info("Hotbar", "Removed building %s from slot %d" % [removed.name, i + 1])
-  
-  # Update visuals for all slots to reflect changes
-  for i in range(max_slots):
-    _update_slot_visual(i)
+        clear_slot(i)
+  if customizer.visible:
+    customizer.refresh_buildings()
 
 func get_slot_building(slot_index: int) -> Resource_BuildingType:
   """Get the building for a specific slot"""
