@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Resource_EnemyType" format=3 uid="uid://b0ftbte5tm07i"]
+
+[ext_resource type="PackedScene" uid="uid://crngc516wfv4x" path="res://Assets/Models/zombie1.glb" id="1_ogv1p"]
+[ext_resource type="PackedScene" uid="uid://bwhean8gy2rcd" path="res://Entities/Enemies/Templates/base_enemy/enemy.tscn" id="2_j5o7q"]
+[ext_resource type="Script" uid="uid://veme7gd0dvne" path="res://Config/Enemies/enemy_type_resource.gd" id="3_vgsax"]
+[ext_resource type="Material" uid="uid://ykcpib4c37ph" path="res://Assets/Materials/zombie1_skin.material" id="4_ogv1p"]
+
+[resource]
+script = ExtResource("3_vgsax")
+name = "Weak Zombie"
+enemy_type = "weak_zombie"
+description = "Just an ordinary zombie but weaker"
+scene = ExtResource("2_j5o7q")
+hitpoints = 30
+damage_amount = 40.0
+scrap_reward = 15
+target_desired_distance = 0.5
+skin_material = ExtResource("4_ogv1p")
+model_scene = ExtResource("1_ogv1p")
+metadata/_custom_type_script = "uid://veme7gd0dvne"

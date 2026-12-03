@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://veme7gd0dvne" path="res://Config/Enemies/enemy_type_resource.gd" id="6_b7d5n"]
 [ext_resource type="Resource" uid="uid://conw8uteeyyuk" path="res://Config/Enemies/basic_zombie.tres" id="7_b7d5n"]
 [ext_resource type="Material" uid="uid://b80m8n51hna4r" path="res://Assets/Textures/survivorFemaleA.material" id="7_vi6mr"]
+[ext_resource type="Resource" uid="uid://b0ftbte5tm07i" path="res://Config/Enemies/weak_zombie.tres" id="8_d1ihk"]
 [ext_resource type="PackedScene" uid="uid://ea13ckmsfnt3" path="res://Assets/Models/Muscle.fbx" id="9_5hngp"]
 [ext_resource type="Shader" uid="uid://brxhjybdsdnmj" path="res://Assets/Shaders/desert_floor.tres" id="9_d1ihk"]
 [ext_resource type="PackedScene" uid="uid://cxtvhj0yxxp2n" path="res://Common/Components/health/health.tscn" id="10_ffud3"]
@@ -113,7 +114,7 @@ metadata/_custom_type_script = "uid://du3d1fs80prdm"
 
 [node name="Wave1" type="Node3D" parent="System_EnemySpawner" unique_id=2131354128]
 script = ExtResource("4_gwcit")
-enemy_types = Array[ExtResource("6_b7d5n")]([ExtResource("7_b7d5n")])
+enemy_types = Array[ExtResource("6_b7d5n")]([ExtResource("8_d1ihk")])
 enemy_counts = Array[int]([1])
 spawn_interval = 1.0
 metadata/_custom_type_script = "uid://b7jdk6preu1s4"
@@ -156,9 +157,9 @@ transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.81627
 skin_material = ExtResource("7_vi6mr")
 
 [node name="Skeleton3D" parent="Survivor1" index="1" unique_id=1418949546]
-bones/23/rotation = Quaternion(0.014069843, -0.00023765457, -0.0012459963, 0.9999002)
-bones/29/rotation = Quaternion(0.014463178, 0.7052601, -0.009086543, 0.70874286)
-bones/40/rotation = Quaternion(-0.0031342953, -0.67482144, 0.0031342097, 0.73796767)
+bones/23/rotation = Quaternion(0.014812304, -0.00025019477, -0.0013117461, 0.99988943)
+bones/29/rotation = Quaternion(0.015226312, 0.7051569, -0.009565969, 0.7088232)
+bones/40/rotation = Quaternion(-0.0032995958, -0.6730793, 0.003299479, 0.73955566)
 
 [node name="Component_PanicBehavior" parent="Survivor1" index="4" unique_id=749990093]
 panic_move_radius = 0.0
