@@ -7,7 +7,10 @@ Connects to the GameManager singleton to control game speed and pause state.
 extends Control
 class_name UI_SpeedControls
 
+const RESUME_ICON := preload("res://Assets/Icons/resume.svg")
+
 @onready var pause_button: Button = $HBoxContainer/PauseButton
+@onready var _pause_icon := pause_button.icon
 @onready var speed_1x_button: Button = $HBoxContainer/Speed1xButton
 @onready var speed_2x_button: Button = $HBoxContainer/Speed2xButton
 @onready var speed_4x_button: Button = $HBoxContainer/Speed4xButton
@@ -44,11 +47,6 @@ func _process(_delta: float) -> void:
       GameManager.set_game_speed(2.0)
 
 func _setup_buttons() -> void:
-  # Configure pause button
-  if pause_button:
-    pause_button.text = "⏸️"
-    pause_button.tooltip_text = "Pause Game"
-  
   # Configure speed buttons
   if speed_1x_button:
     speed_1x_button.text = "1x"
@@ -88,10 +86,10 @@ func _update_button_states() -> void:
   var current_speed = GameManager.get_game_speed()
   if pause_button:
     if GameManager.is_paused():
-      pause_button.text = "▶️"
+      pause_button.icon = RESUME_ICON
       pause_button.tooltip_text = "Resume Game"
     else:
-      pause_button.text = "⏸️"
+      pause_button.icon = _pause_icon
       pause_button.tooltip_text = "Pause Game"
 
   for button in speed_buttons:

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cn0m5y7tgw2pe"]
 
 [ext_resource type="Script" uid="uid://bwyqi7snw2s70" path="res://Common/UI/speed_controls/speed_controls.gd" id="1_speed_controls"]
+[ext_resource type="Texture2D" path="res://Assets/Icons/pause.svg" id="2_pause"]
 
 [sub_resource type="InputEventAction" id="InputEventAction_ws7bk"]
 action = &"toggle_pause"
@@ -25,7 +26,8 @@ grow_vertical = 2
 layout_mode = 2
 focus_mode = 0
 shortcut = SubResource("Shortcut_g5d3r")
-text = "⏸️"
+icon = ExtResource("2_pause")
+icon_alignment = 1
 
 [node name="VSeparator" type="VSeparator" parent="HBoxContainer" unique_id=365282864]
 layout_mode = 2
