@@ -90,7 +90,7 @@ func _on_start_button_pressed():
   if unlocked_scenarios.size() == 1:
     var scenario_id = unlocked_scenarios[0]
     MyLogger.info("MainMenu", "Only one scenario unlocked (%s) - starting directly" % scenario_id)
-    _start_specific_scenario(scenario_id)
+    GameManager.start_scenario(scenario_id)
   elif unlocked_scenarios.size() > 1:
     MyLogger.info("MainMenu", "Multiple scenarios unlocked - showing scenario select")
     _show_scenario_select()
@@ -98,7 +98,7 @@ func _on_start_button_pressed():
     # Fallback: This should never happen as scenario_1 is always unlocked,
     # but handle gracefully just in case
     MyLogger.warn("MainMenu", "No scenarios unlocked - starting scenario_1 as fallback")
-    _start_specific_scenario("scenario_1")
+    GameManager.start_scenario("scenario_1")
 
 func _on_settings_button_pressed():
   MyLogger.info("MainMenu", "Settings button pressed")
@@ -149,20 +149,6 @@ func _on_save_slot_button_pressed():
 func _on_exit_button_pressed():
   MyLogger.info("MainMenu", "Exit button pressed - quitting game")
   get_tree().quit()
-
-## Starts a specific scenario by loading the game scene
-func _start_specific_scenario(scenario_id: String):
-  ScenarioManager.set_current_scenario_id(scenario_id)
-  GameManager.set_game_state(GameManager.GameState.PLAYING)
-  
-  # Load the main game scene
-  var game_scene_path = "res://Stages/Game/main/main.tscn"
-  MyLogger.info("MainMenu", "Starting scenario %s - loading game scene: %s" % [scenario_id, game_scene_path])
-  
-  # Change to the game scene
-  var error = get_tree().change_scene_to_file(game_scene_path)
-  if error != OK:
-    MyLogger.error("MainMenu", "Failed to load game scene: %s (Error: %d)" % [game_scene_path, error])
 
 ## Show scenario selection screen
 func _show_scenario_select():

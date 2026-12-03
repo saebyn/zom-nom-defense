@@ -74,19 +74,7 @@ func _create_new_game(slot_number: int):
   if not SaveManager.create_new_game(slot_number):
     return
 
-  # Set default scenario
-  ScenarioManager.set_current_scenario_id("scenario_1")
-  
-  # Transition to game
-  GameManager.set_game_state(GameManager.GameState.PLAYING)
-  
-  # Load the main game scene
-  var game_scene_path = "res://Stages/Game/main/main.tscn"
-  MyLogger.info("SaveSlotSelection", "Loading game scene: %s" % game_scene_path)
-  
-  var error = get_tree().change_scene_to_file(game_scene_path)
-  if error != OK:
-    MyLogger.error("SaveSlotSelection", "Failed to load game scene: %s (Error: %d)" % [game_scene_path, error])
+  GameManager.start_scenario(ScenarioManager.DEFAULT_SCENARIO_ID)
 
 ## Load an existing game from the specified slot
 func _load_game(slot_number: int):

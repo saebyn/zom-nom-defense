@@ -1,8 +1,10 @@
 extends RefCounted
 
-## Default tips, in the order they appear on the Main Menu.
+const CLICK_TO_ATTACK := "Click Zombies to deal damage."
+
+## Shared gameplay tips, in the order they appear on the Main Menu.
 const TIPS: Array[String] = [
-  "Click Zombies to deal damage.",
+  CLICK_TO_ATTACK,
   "Defeat Zombies to earn Scrap for your next defense.",
   "Scroll to zoom out and spot Zombies approaching.",
   "Unlock the Scrap Shooter in the Tech Tree.",

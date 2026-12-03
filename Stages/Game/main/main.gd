@@ -8,6 +8,7 @@ extends Node3D
 @onready var hover_controller: Main_HoverController = $HoverController
 @onready var player_input_controller: Main_PlayerInputController = $PlayerInputController
 
+var scenario_scene: PackedScene
 var current_scenario: Stage_Scenario = null
 
 func _ready() -> void:
@@ -58,7 +59,8 @@ func _load_scenario() -> void:
       child.queue_free()
 
   # Instantiate and add the scenario
-  current_scenario = ScenarioManager.instantiate_scenario()
+  current_scenario = ScenarioManager.instantiate_scenario(scenario_scene)
+  scenario_scene = null
   if not current_scenario:
     MyLogger.error("Main", "Failed to instantiate scenario: %s" % scenario_id)
     return

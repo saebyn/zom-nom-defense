@@ -7,9 +7,11 @@ enum GameState {
   IN_TECH_TREE, ## When the tech tree UI is open
   GAME_OVER, ## When the player has lost any scenario
   VICTORY, ## When the player successfully completes any scenario
-  ALL_DONE ## Represents the state after the final scenario is completed
+  ALL_DONE, ## Represents the state after the final scenario is completed
+  LOADING_SCENARIO ## While preparing the next Scenario
 }
 
+const SCENARIO_LOADING_SCREEN := "res://Stages/UI/scenario_loading/scenario_loading.tscn"
 const DIALOG_BLOCKING_STATES := [GameState.IN_GAME_MENU, GameState.IN_TECH_TREE]
 
 # Variables and signals for general game state.
@@ -169,15 +171,14 @@ func restart_scenario() -> void:
 func start_scenario(scenario_id: String) -> void:
   abandon_scenario_attempt()
   ScenarioManager.clear_current_scenario()
-  ScenarioManager.set_current_scenario_id(scenario_id)
+  ScenarioManager.set_current_scenario_id(ScenarioManager.DEFAULT_SCENARIO_ID if scenario_id.is_empty() else scenario_id)
   reset_tutorial_flags()
   resume_game()
-  set_game_state(GameState.PLAYING)
-
-  var game_scene_path = "res://Stages/Game/main/main.tscn"
-  var error = get_tree().change_scene_to_file(game_scene_path)
+  set_game_state(GameState.LOADING_SCENARIO)
+  var error := get_tree().change_scene_to_file(SCENARIO_LOADING_SCREEN)
   if error != OK:
-    MyLogger.error("GameManager", "Failed to load game scene: %s (Error: %d)" % [game_scene_path, error])
+    MyLogger.error("GameManager", "Failed to open Scenario loading screen: %s" % error_string(error))
+    return_to_main_menu()
 
 ## Quitting through the game's menu keeps lifetime activity, not a live attempt.
 func quit_game() -> void:

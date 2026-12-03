@@ -1,0 +1,70 @@
+extends ColorRect
+
+const MainMenuTips := preload("res://Stages/UI/main_menu/main_menu_tips.gd")
+const GAME_SCENE := "res://Stages/Game/main/main.tscn"
+
+@onready var status: Label = %Status
+@onready var progress: ProgressBar = %Progress
+@onready var main_menu_button: Button = %MainMenuButton
+
+
+func _ready() -> void:
+  main_menu_button.pressed.connect(GameManager.return_to_main_menu)
+  var scenario_id := ScenarioManager.get_current_scenario_id()
+  var metadata := ScenarioManager.get_scenario_metadata(scenario_id)
+  %ScenarioTitle.text = metadata.get("name", "Scenario")
+  var artwork: TextureRect = %ScenarioArt
+  var art_path: String = metadata.get("loading_art_path", "")
+  if not art_path.is_empty():
+    artwork.texture = load(art_path)
+  %Placeholder.visible = artwork.texture == null
+
+  var tip: String
+  if scenario_id == ScenarioManager.DEFAULT_SCENARIO_ID and not ScenarioManager.is_scenario_completed(scenario_id):
+    tip = MainMenuTips.CLICK_TO_ATTACK
+  else:
+    tip = MainMenuTips.TIPS.pick_random()
+  %Tip.text = "Tip: " + tip
+
+  # Leave a full frame for the loading screen to draw, including on a warm cache.
+  await get_tree().process_frame
+  await get_tree().process_frame
+
+  var scenario_path: String = metadata.get("scene_path", "")
+  var scenario_scene := await _load_scene(scenario_path)
+  if not scenario_scene:
+    _show_error(scenario_id)
+    return
+  var game_scene := await _load_scene(GAME_SCENE)
+  if not game_scene:
+    _show_error(GAME_SCENE)
+    return
+
+  var game := game_scene.instantiate()
+  if not game:
+    _show_error(GAME_SCENE)
+    return
+  game.scenario_scene = scenario_scene
+  var error := get_tree().change_scene_to_node(game)
+  if error != OK:
+    game.free()
+    _show_error(GAME_SCENE)
+    return
+  GameManager.set_game_state(GameManager.GameState.PLAYING)
+
+
+func _load_scene(path: String) -> PackedScene:
+  if path.is_empty() or ResourceLoader.load_threaded_request(path, "PackedScene") != OK:
+    return null
+  while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+    await get_tree().process_frame
+  # Collect failed requests too so a later attempt can request the path again.
+  return ResourceLoader.load_threaded_get(path) as PackedScene
+
+
+func _show_error(resource_name: String) -> void:
+  MyLogger.error("ScenarioLoading", "Failed to load %s" % resource_name)
+  status.text = "Couldn’t load this Scenario."
+  progress.hide()
+  main_menu_button.show()
+  main_menu_button.grab_focus()
