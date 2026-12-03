@@ -1,6 +1,8 @@
 class_name Main_CameraController
 extends Node3D
 
+const GROUND_PLANE := Plane(Vector3.UP, 0.0)
+
 @export var camera: Camera3D
 @export var yaw_pivot: Node3D
 
@@ -14,7 +16,7 @@ extends Node3D
 
 @export_group("Mouse Controls")
 @export var enable_middle_mouse_drag: bool = true # Enable middle-mouse button drag to move camera
-@export var mouse_drag_speed: float = 0.5 # Speed multiplier for mouse drag movement
+@export var mouse_drag_speed: float = 1.0 # At 1.0 the ground follows the cursor exactly.
 @export var enable_edge_scroll: bool = true # Enable camera movement when mouse is at screen edge
 @export var edge_scroll_margin: float = 20.0 # Distance from screen edge to trigger scrolling (in pixels)
 @export var edge_scroll_speed: float = 30.0 # Speed of edge scrolling
@@ -34,8 +36,7 @@ var zoom_tween: Tween
 var move_tween: Tween
 var input_enabled: bool = true
 
-var _is_middle_mouse_pressed: bool = false
-var _last_mouse_position: Vector2 = Vector2.ZERO
+var _starting_camera_size: float
 
 
 func _ready() -> void:
@@ -45,6 +46,7 @@ func _ready() -> void:
     set_process_input(false)
     return
 
+  _starting_camera_size = camera.size
   if get_tree().get_nodes_in_group("main_camera").size() > 0:
     MyLogger.warn("Camera", "Another node is already in the 'main_camera' group; only one should be active at a time.")
   camera.add_to_group("main_camera")
@@ -54,24 +56,23 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-  if not input_enabled:
+  if not input_enabled or not enable_middle_mouse_drag:
     return
 
-  if enable_middle_mouse_drag and event is InputEventMouseButton:
-    if event.button_index == MOUSE_BUTTON_MIDDLE:
-      if event.pressed:
-        _is_middle_mouse_pressed = true
-        _last_mouse_position = event.position
-      else:
-        _is_middle_mouse_pressed = false
+  if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
+    var previous_ground: Variant = _ground_position_at(event.position - event.relative)
+    var current_ground: Variant = _ground_position_at(event.position)
+    if previous_ground is Vector3 and current_ground is Vector3:
+      var movement: Vector3 = previous_ground - current_ground
+      movement.y = 0.0
+      _move_focus(movement * mouse_drag_speed)
 
-  if enable_middle_mouse_drag and _is_middle_mouse_pressed and event is InputEventMouseMotion:
-    var mouse_delta: Vector2 = event.position - _last_mouse_position
-    _last_mouse_position = event.position
 
-    # Move opposite the mouse so dragging behaves like grabbing the battlefield.
-    # Mouse delta is intentionally not normalized for a natural 1:1 drag feel.
-    _move_focus(_convert_screen_to_world_movement(-mouse_delta) * mouse_drag_speed)
+func _ground_position_at(screen_position: Vector2) -> Variant:
+  return GROUND_PLANE.intersects_ray(
+    camera.project_ray_origin(screen_position),
+    camera.project_ray_normal(screen_position)
+  )
 
 
 func _on_game_state_changed(new_state: GameManager.GameState) -> void:
@@ -97,7 +98,10 @@ func _process(delta: float) -> void:
   if not input_enabled:
     return
 
-  if enable_edge_scroll:
+  # Keep the same screen speed as the starting view while the camera zooms.
+  var pan_scale := camera.size / _starting_camera_size
+  var dragging := enable_middle_mouse_drag and Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)
+  if enable_edge_scroll and not dragging:
     var viewport := get_viewport()
     if viewport:
       var viewport_size := viewport.get_visible_rect().size
@@ -117,7 +121,7 @@ func _process(delta: float) -> void:
       if edge_movement != Vector2.ZERO:
         _move_focus(
           _convert_screen_to_world_movement(edge_movement.normalized())
-          * edge_scroll_speed
+          * edge_scroll_speed * pan_scale
           * delta
         )
 
@@ -131,7 +135,7 @@ func _process(delta: float) -> void:
   if input_vector != Vector2.ZERO:
     _move_focus(
       _convert_screen_to_world_movement(input_vector.normalized())
-      * camera_move_speed
+      * camera_move_speed * pan_scale
       * delta
     )
 
