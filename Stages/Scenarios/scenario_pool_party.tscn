@@ -4,7 +4,10 @@
 [ext_resource type="Environment" uid="uid://by1cjo5atvfiq" path="res://Config/Environments/daytime_pool_party.tres" id="2_8hvwh"]
 [ext_resource type="Script" uid="uid://du3d1fs80prdm" path="res://Common/Systems/spawner/enemy_spawner.gd" id="2_auxw8"]
 [ext_resource type="Script" uid="uid://b7jdk6preu1s4" path="res://Common/Systems/spawner/wave.gd" id="3_hr72d"]
+[ext_resource type="Script" uid="uid://cwlmpp53reghf" path="res://Config/Ambience/ambience.gd" id="3_mkuf8"]
 [ext_resource type="Script" uid="uid://veme7gd0dvne" path="res://Config/Enemies/enemy_type_resource.gd" id="4_g2fbs"]
+[ext_resource type="Resource" uid="uid://d0dd6jvi78dmh" path="res://Config/Ambience/clock.tres" id="4_gv1kx"]
+[ext_resource type="Resource" uid="uid://qq6fkgidu0js" path="res://Config/Ambience/scream.tres" id="5_tk1oa"]
 [ext_resource type="Resource" uid="uid://conw8uteeyyuk" path="res://Config/Enemies/basic_zombie.tres" id="5_x75pt"]
 [ext_resource type="PackedScene" uid="uid://b1yehhqyw2nfo" path="res://Entities/Survivors/Templates/base_survivor/survivor.tscn" id="7_536ra"]
 [ext_resource type="Material" uid="uid://gwt7frpeiq8n" path="res://Assets/Materials/grass.tres" id="7_s5o1u"]
@@ -41,6 +44,7 @@ script = ExtResource("1_amgde")
 enemy_spawner = NodePath("System_EnemySpawner")
 scenario_environment = ExtResource("2_8hvwh")
 camera_max_size = 100.0
+ambience_sounds = Array[ExtResource("3_mkuf8")]([ExtResource("4_gv1kx"), ExtResource("5_tk1oa")])
 metadata/_custom_type_script = "uid://nv24k764rct"
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1964702786]

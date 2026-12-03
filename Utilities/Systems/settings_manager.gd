@@ -21,6 +21,7 @@ var ui_scale_index: int = 1 # Default to 100%
 var master_volume: float = -6.02
 var music_volume: float = 0.0
 var sfx_volume: float = 0.0
+var ambience_volume: float = 0.0
 var music_pause: bool = false
 
 # Twitch settings
@@ -48,6 +49,7 @@ func _ready() -> void:
     master_volume = AUDIO_SILENCE_DB
     music_volume = AUDIO_SILENCE_DB
     sfx_volume = AUDIO_SILENCE_DB
+    ambience_volume = AUDIO_SILENCE_DB
   else:
     load_settings()
   apply_audio_settings()
@@ -82,6 +84,7 @@ func load_settings() -> void:
   master_volume = config.get_value("audio", "master_volume", master_volume)
   music_volume = config.get_value("audio", "music_volume", music_volume)
   sfx_volume = config.get_value("audio", "sfx_volume", sfx_volume)
+  ambience_volume = config.get_value("audio", "ambience_volume", ambience_volume)
   music_pause = config.get_value("audio", "music_pause", music_pause)
 
   # Twitch settings
@@ -111,6 +114,7 @@ func save_settings() -> Error:
   config.set_value("audio", "master_volume", master_volume)
   config.set_value("audio", "music_volume", music_volume)
   config.set_value("audio", "sfx_volume", sfx_volume)
+  config.set_value("audio", "ambience_volume", ambience_volume)
   config.set_value("audio", "music_pause", music_pause)
 
   # Save Twitch settings
@@ -184,6 +188,7 @@ func apply_audio_settings() -> void:
   _apply_bus_volume(&"Master", master_volume)
   _apply_bus_volume(&"Music", music_volume)
   _apply_bus_volume(&"Sound Effects", sfx_volume)
+  _apply_bus_volume(&"Ambience", ambience_volume)
 
   audio_settings_changed.emit()
   MyLogger.debug("SettingsManager", "Audio settings applied")

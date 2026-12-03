@@ -5,6 +5,7 @@ const VOLUME_BUSES := {
   &"master_volume": &"Master",
   &"music_volume": &"Music",
   &"sfx_volume": &"Sound Effects",
+  &"ambience_volume": &"Ambience",
 }
 
 # Godot's slider waits half a second before the first held controller repeat.

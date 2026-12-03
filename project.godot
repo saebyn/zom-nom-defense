@@ -24,6 +24,10 @@ boot_splash/image="uid://b1b4b6evvkqf1"
 config/icon="res://Assets/Icons/icon.svg"
 boot_splash/minimum_display_time=500
 
+[audio]
+
+buses/default_bus_layout="uid://wmi4g71l2xhv"
+
 [autoload]
 
 MyLogger="*res://Utilities/Systems/logger.gd"

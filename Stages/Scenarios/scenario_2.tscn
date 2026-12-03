@@ -4,8 +4,11 @@
 [ext_resource type="Environment" uid="uid://lgwnmcqtuha3" path="res://Config/Environments/nighttime_campfire.tres" id="2_vvsim"]
 [ext_resource type="PackedScene" uid="uid://twvnc7h1smbw" path="res://Assets/Models/campfire.blend" id="3_0dvov"]
 [ext_resource type="Script" uid="uid://du3d1fs80prdm" path="res://Common/Systems/spawner/enemy_spawner.gd" id="3_c6qy0"]
+[ext_resource type="Script" uid="uid://cwlmpp53reghf" path="res://Config/Ambience/ambience.gd" id="3_mf37w"]
 [ext_resource type="Script" uid="uid://b7jdk6preu1s4" path="res://Common/Systems/spawner/wave.gd" id="4_c6qy0"]
+[ext_resource type="Resource" uid="uid://d026m24tpoy1x" path="res://Config/Ambience/crickets.tres" id="4_h8fgx"]
 [ext_resource type="Texture2D" uid="uid://cj1d4nm3dx27e" path="res://Assets/Textures/fire/0001.png" id="4_o6b7a"]
+[ext_resource type="Resource" uid="uid://qq6fkgidu0js" path="res://Config/Ambience/scream.tres" id="5_ieiss"]
 [ext_resource type="PackedScene" uid="uid://b1yehhqyw2nfo" path="res://Entities/Survivors/Templates/base_survivor/survivor.tscn" id="5_o7r5u"]
 [ext_resource type="Texture2D" uid="uid://bplxfpvgvkkhh" path="res://Assets/Textures/fire/0011.png" id="5_td2w0"]
 [ext_resource type="Texture2D" uid="uid://bpote5rhxj28j" path="res://Assets/Textures/fire/0021.png" id="6_nswya"]
@@ -178,6 +181,7 @@ enemy_spawner = NodePath("System_EnemySpawner")
 scenario_environment = ExtResource("2_vvsim")
 camera_max_size = 70.0
 completion_bonus_xp = 100
+ambience_sounds = Array[ExtResource("3_mf37w")]([ExtResource("4_h8fgx"), ExtResource("5_ieiss")])
 boundary_min_x = -30.0
 boundary_max_x = 30.0
 boundary_min_z = -30.0

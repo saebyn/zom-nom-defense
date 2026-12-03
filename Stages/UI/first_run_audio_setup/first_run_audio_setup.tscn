@@ -62,7 +62,7 @@ horizontal_alignment = 1
 
 [node name="Instructions" type="Label" parent="Center/Panel/Padding/Content"]
 layout_mode = 2
-text = "Raise Master to unlock Music and Sound Effects.
+text = "Raise Master to unlock the other sliders.
 Adjust each slider to hear a preview."
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -136,6 +136,30 @@ live_preview = true
 conversion = "db_to_percentage"
 value_label_path = NodePath("../ValueLabel")
 label_format = "Sound Effects: %d%%"
+
+[node name="Ambience" type="VBoxContainer" parent="Center/Panel/Padding/Content"]
+layout_mode = 2
+
+[node name="ValueLabel" type="Label" parent="Center/Panel/Padding/Content/Ambience"]
+layout_mode = 2
+text = "Ambience: 0%"
+
+[node name="AmbienceSlider" type="HSlider" parent="Center/Panel/Padding/Content/Ambience"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+editable = false
+
+[node name="AmbienceBinding" type="Node" parent="Center/Panel/Padding/Content/Ambience"]
+unique_name_in_owner = true
+script = ExtResource("3_binding")
+setting_key = &"ambience_volume"
+control_path = NodePath("../AmbienceSlider")
+apply_group = "audio"
+live_preview = true
+conversion = "db_to_percentage"
+value_label_path = NodePath("../ValueLabel")
+label_format = "Ambience: %d%%"
 
 [node name="ContinueButton" type="Button" parent="Center/Panel/Padding/Content"]
 unique_name_in_owner = true

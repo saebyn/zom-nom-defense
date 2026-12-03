@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Resource_ScenarioAmbience" format=3 uid="uid://qq6fkgidu0js"]
+
+[ext_resource type="AudioStream" uid="uid://cvue1rx816u5m" path="res://Assets/Audio/Ambience/SCREAM.wav" id="1_qur6y"]
+[ext_resource type="Script" uid="uid://cwlmpp53reghf" path="res://Config/Ambience/ambience.gd" id="2_thq3i"]
+
+[resource]
+script = ExtResource("2_thq3i")
+audio_stream = ExtResource("1_qur6y")
+metadata/_custom_type_script = "uid://cwlmpp53reghf"

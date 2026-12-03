@@ -4,6 +4,8 @@
 [ext_resource type="AudioStream" uid="uid://besdcxihxcckh" path="res://Assets/Audio/Music/battleThemeA.mp3" id="2_battle_theme"]
 [ext_resource type="AudioStream" uid="uid://c870h3dxyi4cr" path="res://Assets/Audio/Music/make_do_or_die.mp3" id="3_mjhew"]
 
+[sub_resource type="AudioStreamPolyphonic" id="AudioStreamPolyphonic_mjhew"]
+
 [node name="AudioManager" type="Node" unique_id=685505261]
 process_mode = 3
 script = ExtResource("1_audio_mgr")
@@ -24,5 +26,11 @@ bus = &"Sound Effects"
 process_mode = 3
 autostart = true
 ignore_time_scale = true
+
+[node name="AmbienceAudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1670286212]
+stream = SubResource("AudioStreamPolyphonic_mjhew")
+volume_db = -13.671
+max_polyphony = 32
+bus = &"Ambience"
 
 [connection signal="timeout" from="BgMusicWatchdogTimer" to="." method="_on_playlist_timer_timeout"]
