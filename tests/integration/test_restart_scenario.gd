@@ -23,9 +23,14 @@ func test_restart_discards_attempt_changes_but_saves_lifetime_activity() -> void
   GameManager.toggle_in_game_menu()
 
   GameManager.restart_scenario()
-  await wait_process_frames(2)
+  assert_true(await wait_until(func(): return tree.current_scene != null, 5.0))
+  assert_eq(tree.current_scene.scene_file_path, GameManager.SCENARIO_LOADING_SCREEN)
+  assert_eq(tree.current_scene.get_node("%Status").text, "Loading Campfire Survivors…")
+  assert_eq(GameManager.current_state, GameManager.GameState.LOADING_SCENARIO)
+  assert_true(await wait_for_signal(ScenarioManager.scenario_started, 20.0))
 
-  assert_not_null(tree.current_scene, "Restart loads a fresh gameplay scene")
+  var selected_path: String = ScenarioManager.get_scenario_metadata(SCENARIO_ID).scene_path
+  assert_eq(tree.current_scene.current_scenario.scene_file_path, selected_path)
   assert_eq(ScenarioManager.get_current_scenario_id(), SCENARIO_ID)
   assert_eq(ScenarioManager.get_current_wave(), 0)
   assert_true(GameManager.is_playing())

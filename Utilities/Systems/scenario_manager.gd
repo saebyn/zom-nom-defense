@@ -69,20 +69,18 @@ func _ready():
   
   MyLogger.info("ScenarioManager", "Scenario Manager initialized")
 
-func instantiate_scenario():
+func instantiate_scenario(scenario_scene: PackedScene = null):
   if current_scenario_id.is_empty():
     current_scenario_id = DEFAULT_SCENARIO_ID
 
-  var metadata = get_scenario_metadata(current_scenario_id)
-  var scene_path = metadata.get("scene_path", "")
-  if scene_path.is_empty():
-    MyLogger.error("ScenarioManager", "No scene path defined for scenario: %s" % current_scenario_id)
-    return null
-
-  var scenario_scene: PackedScene = load(scene_path)
+  # Running the gameplay scene directly from the editor bypasses the loading screen.
   if not scenario_scene:
-    MyLogger.error("ScenarioManager", "Failed to load scenario scene: %s" % scene_path)
-    return null
+    var scene_path: String = get_scenario_metadata(current_scenario_id).get("scene_path", "")
+    if not scene_path.is_empty():
+      scenario_scene = load(scene_path)
+    if not scenario_scene:
+      MyLogger.error("ScenarioManager", "Failed to load scenario: %s" % current_scenario_id)
+      return null
 
   var instance := scenario_scene.instantiate()
 

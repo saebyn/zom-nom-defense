@@ -92,7 +92,7 @@ func test_victory_names_and_opens_the_next_scenario_after_unlocking_it() -> void
   assert_not_null(_find_visible_button(menu, "Scenario Selection"))
 
   next_button.pressed.emit()
-  await wait_process_frames(2)
+  assert_true(await wait_for_signal(ScenarioManager.scenario_started, 20.0))
 
   assert_not_null(get_tree().current_scene, "A fresh gameplay scene is loaded")
   if get_tree().current_scene:
@@ -135,7 +135,7 @@ func test_replay_starts_the_same_scenario_fresh_and_keeps_victory_rewards() -> v
     return
 
   replay_button.pressed.emit()
-  await wait_process_frames(2)
+  assert_true(await wait_for_signal(ScenarioManager.scenario_started, 20.0))
 
   assert_not_null(get_tree().current_scene, "A fresh gameplay scene is loaded")
   if get_tree().current_scene:
@@ -159,7 +159,7 @@ func test_game_over_retry_starts_the_same_scenario_fresh_and_keeps_prior_progres
   assert_true(retry_button.can_process(), "Retry works while the game is paused")
 
   retry_button.pressed.emit()
-  await wait_process_frames(2)
+  assert_true(await wait_for_signal(ScenarioManager.scenario_started, 20.0))
 
   assert_not_null(get_tree().current_scene, "A fresh gameplay scene is loaded")
   if get_tree().current_scene:
@@ -190,5 +190,20 @@ func test_game_over_main_menu_returns_to_the_title_screen() -> void:
     assert_eq(get_tree().current_scene.scene_file_path, MAIN_MENU_SCENE)
   assert_eq(GameManager.current_state, GameManager.GameState.MAIN_MENU)
   assert_false(GameManager.is_paused())
+  assert_eq(ScenarioManager.get_current_scenario_id(), "")
+  assert_eq(SaveManager.current_save_slot, TEST_SLOT)
+
+
+func test_unavailable_scenario_offers_a_way_back_to_the_active_save_slot() -> void:
+  GameManager.start_scenario("missing_scenario")
+  assert_true(await wait_until(func(): return get_tree().current_scene != null, 5.0))
+  var screen := get_tree().current_scene
+  assert_eq(screen.scene_file_path, GameManager.SCENARIO_LOADING_SCREEN)
+  var back_button := screen.get_node("%MainMenuButton") as Button
+  assert_true(await wait_until(back_button.is_visible_in_tree, 5.0))
+  assert_false(GameManager.is_playing())
+  back_button.pressed.emit()
+  assert_true(await wait_until(func(): return get_tree().current_scene != null, 5.0))
+  assert_eq(get_tree().current_scene.scene_file_path, MAIN_MENU_SCENE)
   assert_eq(ScenarioManager.get_current_scenario_id(), "")
   assert_eq(SaveManager.current_save_slot, TEST_SLOT)
