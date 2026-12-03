@@ -5,7 +5,7 @@ signal building_spawn_requested(building: Resource_BuildingType)
 signal updated_bounding_box(new_bounds: AABB)
 
 @onready var spawn_indicator: Control = $SpawnIndicator
-@onready var hotbar: Control = $Hotbar
+@onready var hotbar: UI_Hotbar = $Hotbar
 @onready var stats_display: Control = $StatsDisplay
 @onready var fps_overlay: Control = $FpsOverlay
 @onready var sound_effect_display: Control = $SoundEffectDisplay
@@ -21,10 +21,14 @@ func _ready() -> void:
 
 func _update_focus(state: GameManager.GameState) -> void:
   # Keep Tab and directional navigation in the modal, which opts back into focus.
-  focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if state == GameManager.GameState.IN_TECH_TREE else Control.FOCUS_BEHAVIOR_INHERITED
+  focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED if state in [
+    GameManager.GameState.IN_TECH_TREE, GameManager.GameState.IN_HOTBAR_CUSTOMIZER
+  ] else Control.FOCUS_BEHAVIOR_INHERITED
 
 
 func _unhandled_input(event: InputEvent) -> void:
+  if GameManager.current_state == GameManager.GameState.IN_HOTBAR_CUSTOMIZER:
+    return
   if event.is_action_pressed("toggle_in_game_menu"):
     get_viewport().set_input_as_handled()
     if not pause_menu.close_submenu():

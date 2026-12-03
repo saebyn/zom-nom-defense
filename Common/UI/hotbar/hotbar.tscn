@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dwgqj2x8j6jsy" path="res://Common/UI/hotbar/hotbar.gd" id="1_hotbar"]
 [ext_resource type="PackedScene" uid="uid://b7pmvbm0x2nvt" path="res://Common/UI/hotbar/hotbar_button.tscn" id="2_8poen"]
+[ext_resource type="PackedScene" path="res://Common/UI/hotbar/hotbar_customizer.tscn" id="3_customizer"]
 
 [node name="Hotbar" type="Control" unique_id=1273476777]
 layout_mode = 3
@@ -11,8 +12,6 @@ button_scene = ExtResource("2_8poen")
 
 [node name="SlotsContainer" type="HBoxContainer" parent="." unique_id=1601335677]
 layout_mode = 1
-
-[node name="BuildingSelectionMenu" type="PopupMenu" parent="." unique_id=329315378]
 
 [node name="PauseFeedback" type="PanelContainer" parent="."]
 visible = false
@@ -45,5 +44,8 @@ ignore_time_scale = true
 [node name="RejectionAudio" type="AudioStreamPlayer" parent="."]
 bus = &"Sound Effects"
 
-[connection signal="id_pressed" from="BuildingSelectionMenu" to="." method="_on_building_menu_item_selected"]
+[node name="CustomizerLayer" type="CanvasLayer" parent="."]
+
+[node name="Customizer" parent="CustomizerLayer" instance=ExtResource("3_customizer")]
+
 [connection signal="timeout" from="PauseFeedbackTimer" to="." method="_hide_pause_feedback"]

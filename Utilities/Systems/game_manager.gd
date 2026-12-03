@@ -8,17 +8,19 @@ enum GameState {
   GAME_OVER, ## When the player has lost any scenario
   VICTORY, ## When the player successfully completes any scenario
   ALL_DONE, ## Represents the state after the final scenario is completed
-  LOADING_SCENARIO ## While preparing the next Scenario
+  LOADING_SCENARIO, ## While preparing the next Scenario
+  IN_HOTBAR_CUSTOMIZER ## When editing the Hotbar
 }
 
 const SCENARIO_LOADING_SCREEN := "res://Stages/UI/scenario_loading/scenario_loading.tscn"
-const DIALOG_BLOCKING_STATES := [GameState.IN_GAME_MENU, GameState.IN_TECH_TREE]
+const DIALOG_BLOCKING_STATES := [GameState.IN_GAME_MENU, GameState.IN_TECH_TREE, GameState.IN_HOTBAR_CUSTOMIZER]
 
 # Variables and signals for general game state.
 var current_state: GameState = GameState.MAIN_MENU
 var current_speed_multiplier: float = 1.0
 var _dialogic_paused_by_game_state := false
 var _paused_before_tech_tree := false
+var _paused_before_hotbar_customizer := false
 var _attempt_active := false
 var _attempt_start_tech: Dictionary = {}
 var _attempt_start_survivors: Dictionary = {}
@@ -110,6 +112,20 @@ func close_tech_tree() -> void:
   if current_state != GameState.IN_TECH_TREE:
     return
   if not _paused_before_tech_tree:
+    resume_game()
+  set_game_state(GameState.PLAYING)
+
+func open_hotbar_customizer() -> void:
+  if not is_playing():
+    return
+  _paused_before_hotbar_customizer = is_paused()
+  pause_game()
+  set_game_state(GameState.IN_HOTBAR_CUSTOMIZER)
+
+func close_hotbar_customizer() -> void:
+  if current_state != GameState.IN_HOTBAR_CUSTOMIZER:
+    return
+  if not _paused_before_hotbar_customizer:
     resume_game()
   set_game_state(GameState.PLAYING)
 

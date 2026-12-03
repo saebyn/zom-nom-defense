@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Common/UI/hotbar/hotbar_customizer.gd" id="1_customizer"]
+[ext_resource type="Theme" uid="uid://b8k2vgj8hxk5r" path="res://Config/ztd_ui_theme.tres" id="2_theme"]
+
+[node name="Customizer" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_behavior_recursive = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_customizer")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.06, 0.04, 0.025, 0.78)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 1
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Padding" type="MarginContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Center/Panel/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Center/Panel/Padding/Content"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/Padding/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "Customize Hotbar"
+
+[node name="Close" type="Button" parent="Center/Panel/Padding/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Done"
+
+[node name="Instructions" type="Label" parent="Center/Panel/Padding/Content"]
+layout_mode = 2
+text = "Click a slot, then choose a building. You can also drag to assign or rearrange."
+autowrap_mode = 2
+
+[node name="Picker" type="ScrollContainer" parent="Center/Panel/Padding/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Buildings" type="VBoxContainer" parent="Center/Panel/Padding/Content/Picker"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="EmptyPicker" type="Label" parent="Center/Panel/Padding/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "No buildings unlocked yet."
+
+[node name="SlotHint" type="Label" parent="Center/Panel/Padding/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.97, 0.78, 0.48, 1)
+
+[node name="SlotsHost" type="CenterContainer" parent="Center/Panel/Padding/Content"]
+unique_name_in_owner = true
+layout_mode = 2

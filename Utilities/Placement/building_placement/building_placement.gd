@@ -56,6 +56,8 @@ var _preview: Node3D = null
 var _last_placement_yaw: float = 0.0
 var _preview_bounds: AABB
 var _range_indicator: MeshInstance3D = null
+var _ignore_customizer_input_through_frame := -1
+var _customizer_was_open := false
 var _internal_placement_status: BuildingPlacementStatus = BuildingPlacementStatus.NONE
 var _last_placement_status: BuildingPlacementStatus:
   set(value):
@@ -71,6 +73,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+  if Engine.get_process_frames() <= _ignore_customizer_input_through_frame:
+    return
   if _preview:
     if Input.is_action_just_pressed("place_cancel"):
       # Handle building placement cancellation
@@ -323,6 +327,10 @@ func _play_construction_complete(world: Node3D, footprint: Rect2, ground_height:
 
 
 func _on_game_state_changed(state: GameManager.GameState) -> void:
+  if _customizer_was_open and state == GameManager.GameState.PLAYING:
+    # Input can still report a consumed Escape or click as just pressed after the modal closes.
+    _ignore_customizer_input_through_frame = Engine.get_process_frames() + 1
+  _customizer_was_open = state == GameManager.GameState.IN_HOTBAR_CUSTOMIZER
   if state == GameManager.GameState.GAME_OVER:
     for child in get_children():
       if child is Entity_BuildingBlueprint:

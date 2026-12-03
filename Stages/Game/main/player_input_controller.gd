@@ -63,7 +63,9 @@ func _input(event: InputEvent) -> void:
       if event.button_index == MOUSE_BUTTON_LEFT:
         _handle_enemy_click(event.position)
       elif event.button_index == MOUSE_BUTTON_RIGHT:
-        _handle_building_remove_click(event.position)
+        # World input runs before GUI input, which owns right-clicks on Hotbar slots.
+        if not ui or not ui.hotbar.has_slot_at(event.position):
+          _handle_building_remove_click(event.position)
   elif event is InputEventMouseMotion:
     _set_mouse_cursor()
 
