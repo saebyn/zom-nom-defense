@@ -31,26 +31,20 @@ var sfx_resource_extension: String = ".tres"
 
 func _ready() -> void:
   # load resources from config directory into sound_effect_configs
-  var dir = DirAccess.open(sfx_directory)
-  if not dir:
-    MyLogger.error("AudioManager", "Could not open sound effects directory: %s" % sfx_directory)
-    return
-  
-  dir.list_dir_begin()
-  var file_name = dir.get_next()
-  while file_name != "":
-    if file_name.ends_with(sfx_resource_extension):
-      var file_path = sfx_directory + file_name
-      var resource = ResourceLoader.load(file_path)
-      if resource and resource is Resource_SoundEffect:
-        sound_effect_configs[resource.get("sound_effect")] = resource
-        MyLogger.debug("AudioManager", "Loaded sound effect: %s" % str(resource.get("sound_effect")))
-      else:
-        MyLogger.warn("AudioManager", "Failed to load sound effect from: %s" % file_path)
+  for file_name in ResourceLoader.list_directory(sfx_directory):
+    if not file_name.ends_with(sfx_resource_extension):
+      continue
+    var file_path := sfx_directory.path_join(file_name)
+    var resource := ResourceLoader.load(file_path) as Resource_SoundEffect
+    if resource:
+      sound_effect_configs[resource.sound_effect] = resource
+      MyLogger.debug("AudioManager", "Loaded sound effect: %s" % str(resource.sound_effect))
+    else:
+      MyLogger.warn("AudioManager", "Failed to load sound effect from: %s" % file_path)
 
-    file_name = dir.get_next()
-  dir.list_dir_end()
-  
+  if sound_effect_configs.is_empty():
+    MyLogger.warn("AudioManager", "No sound effects found in %s" % sfx_directory)
+
   # Connect to scene tree to automatically handle UI sounds
   get_tree().node_added.connect(_on_node_added)
   

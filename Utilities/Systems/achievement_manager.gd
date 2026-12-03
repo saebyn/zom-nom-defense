@@ -62,39 +62,27 @@ func _ready():
 
 ## Load all achievement resources from the Config/Achievements/ folder
 func _load_achievements() -> void:
-  var achievements_dir = "res://Config/Achievements/"
-  var dir = DirAccess.open(achievements_dir)
-  
-  if not dir:
-    MyLogger.error("AchievementManager", "Failed to open achievements directory: %s" % achievements_dir)
-    return
-  
-  dir.list_dir_begin()
-  var file_name = dir.get_next()
-  var loaded_count = 0
-  
-  while file_name != "":
-    # Only load .tres resource files
-    if file_name.ends_with(".tres"):
-      var file_path = achievements_dir + file_name
-      var achievement = load(file_path) as Resource_Achievement
-      
-      if achievement and achievement.is_valid():
-        achievements[achievement.id] = achievement
-        
-        # Initialize state if not already present
-        if not achievement.id in achievement_states:
-          achievement_states[achievement.id] = AchievementState.new()
-        
-        loaded_count += 1
-        MyLogger.debug("AchievementManager", "Loaded achievement: %s" % achievement.name)
-      elif achievement:
-        MyLogger.warn("AchievementManager", "Invalid achievement resource: %s" % file_name)
-    
-    file_name = dir.get_next()
-  
-  dir.list_dir_end()
-  
+  var achievements_dir := "res://Config/Achievements/"
+  var loaded_count := 0
+
+  for file_name in ResourceLoader.list_directory(achievements_dir):
+    if not file_name.ends_with(".tres"):
+      continue
+    var file_path := achievements_dir.path_join(file_name)
+    var achievement := ResourceLoader.load(file_path) as Resource_Achievement
+
+    if achievement and achievement.is_valid():
+      achievements[achievement.id] = achievement
+
+      # Initialize state if not already present
+      if not achievement.id in achievement_states:
+        achievement_states[achievement.id] = AchievementState.new()
+
+      loaded_count += 1
+      MyLogger.debug("AchievementManager", "Loaded achievement: %s" % achievement.name)
+    else:
+      MyLogger.warn("AchievementManager", "Failed to load or invalid achievement: %s" % file_path)
+
   MyLogger.info("AchievementManager", "Loaded %d achievements" % loaded_count)
 
 ## Connect to game systems for tracking achievement progress
