@@ -32,23 +32,16 @@ func _ready() -> void:
 ## Load all building type resources from the buildings directory
 func _load_building_types() -> void:
   _building_types.clear()
-  var dir = DirAccess.open(building_types_directory)
-  if not dir:
-    MyLogger.error("BuildingRegistry", "Could not open buildings directory: %s" % building_types_directory)
-    return
-  
-  dir.list_dir_begin()
-  var file_name = dir.get_next()
-  while file_name != "":
-    if file_name.ends_with(building_type_resource_extension):
-      var file_path = building_types_directory + file_name
-      var resource = ResourceLoader.load(file_path)
-      if resource and resource is Resource_BuildingType:
-        _building_types.append(resource)
-        MyLogger.debug("BuildingRegistry", "Loaded building type: %s (%s)" % [resource.id, resource.name])
-      else:
-        MyLogger.warn("BuildingRegistry", "Failed to load building type from: %s" % file_path)
-    file_name = dir.get_next()
+  for file_name in ResourceLoader.list_directory(building_types_directory):
+    if not file_name.ends_with(building_type_resource_extension):
+      continue
+    var file_path := building_types_directory.path_join(file_name)
+    var resource := ResourceLoader.load(file_path) as Resource_BuildingType
+    if resource:
+      _building_types.append(resource)
+      MyLogger.debug("BuildingRegistry", "Loaded building type: %s (%s)" % [resource.id, resource.name])
+    else:
+      MyLogger.warn("BuildingRegistry", "Failed to load building type from: %s" % file_path)
 
 
 ## Update the list of available buildings based on tech tree state

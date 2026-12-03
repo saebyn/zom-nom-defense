@@ -27,29 +27,17 @@ func _ready() -> void:
 
 ## Load all tech node resources from Config/TechTree/
 func _load_tech_tree() -> void:
-  var dir = DirAccess.open(TECH_TREE_PATH)
-  if not dir:
-    MyLogger.warn("TechTreeManager", "Could not open tech tree directory: %s" % TECH_TREE_PATH)
-    return
-  
-  dir.list_dir_begin()
-  var file_name = dir.get_next()
-  
-  while file_name != "":
-    if not dir.current_is_dir() and file_name.ends_with(".tres"):
-      var resource_path = TECH_TREE_PATH + file_name
-      var tech_node = load(resource_path) as Resource_TechNode
-      
-      if tech_node and tech_node.is_valid():
-        tech_nodes[tech_node.id] = tech_node
-        MyLogger.debug("TechTreeManager", "Loaded tech node: %s (%s)" % [tech_node.id, tech_node.display_name])
-      else:
-        MyLogger.error("TechTreeManager", "Failed to load or invalid tech node: %s" % resource_path)
-    
-    file_name = dir.get_next()
-  
-  dir.list_dir_end()
-  
+  for file_name in ResourceLoader.list_directory(TECH_TREE_PATH):
+    if not file_name.ends_with(".tres"):
+      continue
+    var resource_path := TECH_TREE_PATH.path_join(file_name)
+    var tech_node := ResourceLoader.load(resource_path) as Resource_TechNode
+    if tech_node and tech_node.is_valid():
+      tech_nodes[tech_node.id] = tech_node
+      MyLogger.debug("TechTreeManager", "Loaded tech node: %s (%s)" % [tech_node.id, tech_node.display_name])
+    else:
+      MyLogger.error("TechTreeManager", "Failed to load or invalid tech node: %s" % resource_path)
+
   if tech_nodes.size() == 0:
     MyLogger.warn("TechTreeManager", "No tech nodes found in %s" % TECH_TREE_PATH)
 
