@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c6r6470xqv0mw" path="res://Stages/Scenarios/scenario_1.gd" id="1_ffud3"]
 [ext_resource type="Environment" uid="uid://b2cu0j1h4uw4a" path="res://Config/Environments/desert.tres" id="2_3f6pf"]
 [ext_resource type="PackedScene" uid="uid://b1yehhqyw2nfo" path="res://Entities/Survivors/Templates/base_survivor/survivor.tscn" id="2_xxlxc"]
+[ext_resource type="Script" uid="uid://cwlmpp53reghf" path="res://Config/Ambience/ambience.gd" id="3_0hmfh"]
 [ext_resource type="Resource" uid="uid://qq6fkgidu0js" path="res://Config/Ambience/scream.tres" id="3_8lne4"]
 [ext_resource type="Script" uid="uid://b7jdk6preu1s4" path="res://Common/Systems/spawner/wave.gd" id="4_gwcit"]
 [ext_resource type="Script" uid="uid://du3d1fs80prdm" path="res://Common/Systems/spawner/enemy_spawner.gd" id="4_vni6r"]
@@ -10,6 +11,7 @@
 [ext_resource type="Resource" uid="uid://conw8uteeyyuk" path="res://Config/Enemies/basic_zombie.tres" id="7_b7d5n"]
 [ext_resource type="Material" uid="uid://b80m8n51hna4r" path="res://Assets/Textures/survivorFemaleA.material" id="7_vi6mr"]
 [ext_resource type="PackedScene" uid="uid://ea13ckmsfnt3" path="res://Assets/Models/Muscle.fbx" id="9_5hngp"]
+[ext_resource type="Shader" uid="uid://brxhjybdsdnmj" path="res://Assets/Shaders/desert_floor.tres" id="9_d1ihk"]
 [ext_resource type="PackedScene" uid="uid://cxtvhj0yxxp2n" path="res://Common/Components/health/health.tscn" id="10_ffud3"]
 [ext_resource type="PackedScene" uid="uid://dmaheitw7drsh" path="res://Entities/Scrap/pile_of_boxes.tscn" id="12_ebqns"]
 [ext_resource type="Material" uid="uid://c5c5m4jh77v7l" path="res://Assets/Materials/Road.tres" id="13_0hmfh"]
@@ -31,13 +33,31 @@ albedo_color = Color(1, 0, 1, 1)
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.50795317, 0.87709045), -0.06488193, -0.06488193, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="BoxMesh" id="BoxMesh_ebqns"]
-size = Vector3(300, 0.1, 300)
+[sub_resource type="Gradient" id="Gradient_atwrv"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.19363007, 0.7666661, 0.89149123)
+colors = PackedColorArray(0.6392157, 0.60784316, 0.4509804, 1, 0.6784314, 0.61960787, 0.45882353, 1, 0.69411767, 0.6431373, 0.4862745, 1, 0.7058824, 0.64705884, 0.49019608, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m8tvj"]
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.54055595, 0.39825687, 0.19080138, 1)
-normal_enabled = true
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_u87h8"]
+noise_type = 2
+frequency = 0.28
+fractal_type = 0
+cellular_return_type = 0
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_cwxa0"]
+width = 1024
+height = 1024
+noise = SubResource("FastNoiseLite_u87h8")
+color_ramp = SubResource("Gradient_atwrv")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_j3pel"]
+render_priority = 0
+shader = ExtResource("9_d1ihk")
+shader_parameter/noise = SubResource("NoiseTexture2D_cwxa0")
+
+[sub_resource type="BoxMesh" id="BoxMesh_ebqns"]
+material = SubResource("ShaderMaterial_j3pel")
+size = Vector3(300, 0.1, 300)
 
 [sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ebqns"]
 data = PackedVector3Array(-150, 0.049999997, 150, 150, 0.049999997, 150, -150, -0.049999997, 150, 150, 0.049999997, 150, 150, -0.049999997, 150, -150, -0.049999997, 150, 150, 0.049999997, -150, -150, 0.049999997, -150, 150, -0.049999997, -150, -150, 0.049999997, -150, -150, -0.049999997, -150, 150, -0.049999997, -150, 150, 0.049999997, 150, 150, 0.049999997, -150, 150, -0.049999997, 150, 150, 0.049999997, -150, 150, -0.049999997, -150, 150, -0.049999997, 150, -150, 0.049999997, -150, -150, 0.049999997, 150, -150, -0.049999997, -150, -150, 0.049999997, 150, -150, -0.049999997, 150, -150, -0.049999997, -150, 150, 0.049999997, 150, -150, 0.049999997, 150, 150, 0.049999997, -150, -150, 0.049999997, 150, -150, 0.049999997, -150, 150, 0.049999997, -150, -150, -0.049999997, 150, 150, -0.049999997, 150, -150, -0.049999997, -150, 150, -0.049999997, 150, 150, -0.049999997, -150, -150, -0.049999997, -150)
@@ -74,12 +94,15 @@ script = ExtResource("1_ffud3")
 enemy_spawner = NodePath("System_EnemySpawner")
 scenario_environment = ExtResource("2_3f6pf")
 camera_max_size = 70.0
-ambience_sounds = Array[Resource]([ExtResource("3_8lne4")])
+ambience_sounds = Array[ExtResource("3_0hmfh")]([ExtResource("3_8lne4")])
 metadata/_custom_type_script = "uid://nv24k764rct"
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=638538789]
-transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, 0, 0, 0)
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, 1.8857851e-13, 49.348392, 2.1570868e-06)
 light_color = Color(0.9999984, 0.99647874, 0.5014268, 1)
+light_energy = 0.636
+light_indirect_energy = 0.0
+light_volumetric_fog_energy = 0.0
 shadow_enabled = true
 directional_shadow_max_distance = 1.0
 
@@ -118,7 +141,6 @@ metadata/_custom_type_script = "uid://b7jdk6preu1s4"
 [node name="Ground" type="MeshInstance3D" parent="." unique_id=2093188596]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0005264282, 0.011428069, 0.015777588)
 mesh = SubResource("BoxMesh_ebqns")
-surface_material_override/0 = SubResource("StandardMaterial3D_m8tvj")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=277694067 groups=["navigation_mesh_source_group"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
@@ -134,9 +156,9 @@ transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.81627
 skin_material = ExtResource("7_vi6mr")
 
 [node name="Skeleton3D" parent="Survivor1" index="1" unique_id=1418949546]
-bones/23/rotation = Quaternion(0.016877528, -0.00028507778, -0.001494632, 0.9998565)
-bones/29/rotation = Quaternion(0.017349124, 0.70486665, -0.010899644, 0.709044)
-bones/40/rotation = Quaternion(-0.0037590933, -0.6682145, 0.0037590933, 0.7439498)
+bones/23/rotation = Quaternion(0.014069843, -0.00023765457, -0.0012459963, 0.9999002)
+bones/29/rotation = Quaternion(0.014463178, 0.7052601, -0.009086543, 0.70874286)
+bones/40/rotation = Quaternion(-0.0031342953, -0.67482144, 0.0031342097, 0.73796767)
 
 [node name="Component_PanicBehavior" parent="Survivor1" index="4" unique_id=749990093]
 panic_move_radius = 0.0
