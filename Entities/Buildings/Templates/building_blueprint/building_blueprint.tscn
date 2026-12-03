@@ -14,10 +14,12 @@ shader_parameter/fill_height = 0.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uihl1"]
 cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.92, 0, 1)
 
 [sub_resource type="QuadMesh" id="QuadMesh_mx1id"]
 material = SubResource("StandardMaterial3D_uihl1")
-size = Vector2(0.028, 0.238)
+size = Vector2(0.048, 0.238)
 center_offset = Vector3(0, 0.119, 0)
 
 [node name="BuildingBlueprint" type="Node3D" unique_id=330368676]
@@ -33,5 +35,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0894127, 0)
 texture = ExtResource("3_vjttd")
 
 [node name="Hand" type="MeshInstance3D" parent="Stopwatch" unique_id=295711553]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0017540455, 0.00011187792)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.04)
+cast_shadow = 0
 mesh = SubResource("QuadMesh_mx1id")

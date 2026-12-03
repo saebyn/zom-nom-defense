@@ -2,6 +2,7 @@ extends GutTest
 
 const WALL_TYPE := preload("res://Config/Buildings/wall.tres")
 const TURRET_TYPE := preload("res://Config/Buildings/turret.tres")
+const COMPLETION_EFFECT_PATH := "res://Common/Effects/construction_complete/construction_complete.tscn"
 
 class TestBuildingPlacement extends Utility_BuildingPlacement:
   func _validate_placement(_target_position: Vector3) -> BuildingPlacementStatus:
@@ -49,7 +50,7 @@ func test_blueprint_becomes_a_building_at_the_preview_transform() -> void:
   watch_signals(placement)
   watch_signals(AudioManager)
   placement._on_building_spawn_requested(building_type)
-  placement._preview.global_position = Vector3(3.0, 0.0, -4.0)
+  placement._preview.global_position = Vector3(3.0, 2.0, -4.0)
   placement._preview.global_rotation = Vector3(0.0, PI / 2.0, 0.0)
   var expected_transform := placement._preview.global_transform
 
@@ -57,12 +58,15 @@ func test_blueprint_becomes_a_building_at_the_preview_transform() -> void:
 
   var blueprint := _get_blueprint(placement)
   assert_not_null(blueprint, "Confirmation should leave a Blueprint")
+  var footprint := Rect2()
   if blueprint:
+    footprint = blueprint.footprint
     assert_true(blueprint.global_transform.is_equal_approx(expected_transform))
     assert_true(blueprint.is_visible_in_tree())
   assert_false(placement.busy, "Confirmation should clear placement mode")
   assert_eq(CurrencyManager.current_scrap, 9, "Confirmation should spend Scrap immediately")
   assert_null(_get_placed_building(world), "No Building should be active yet")
+  assert_eq(_get_completion_effects(world).size(), 0, "A Blueprint should not play the completion puff yet")
   assert_signal_not_emitted(placement, "building_placed")
   assert_eq(StatsManager.buildings_placed_total, _initial_buildings_placed_total)
 
@@ -71,6 +75,15 @@ func test_blueprint_becomes_a_building_at_the_preview_transform() -> void:
   assert_eq(CurrencyManager.current_scrap, 9, "Completion should not charge Scrap again")
   assert_signal_emit_count(placement, "building_placed", 1)
   assert_signal_emitted_with_parameters(AudioManager, "sound_played", [Resource_SoundEffect.SoundEffect.BUILDING_COMPLETE])
+  var effects := _get_completion_effects(world)
+  assert_eq(effects.size(), 1, "Completion should play one puff in the world")
+  if not effects.is_empty():
+    var puff_position := effects[0].global_position
+    assert_true(
+      footprint.has_point(Vector2(puff_position.x, puff_position.z)),
+      "The puff should start within the Building footprint"
+    )
+    assert_almost_eq(puff_position.y, 2.0, 0.01, "The puff should start at the placement height")
   assert_eq(StatsManager.buildings_placed_total, _initial_buildings_placed_total + 1)
   var placed_building := _get_placed_building(world)
   assert_not_null(placed_building, "Placement should add the permanent building to the world")
@@ -83,6 +96,8 @@ func test_blueprint_becomes_a_building_at_the_preview_transform() -> void:
       placed_building.global_transform.basis.is_equal_approx(expected_transform.basis),
       "Placed building should keep the preview's global rotation"
     )
+  await wait_seconds(1.0)
+  assert_eq(_get_completion_effects(world).size(), 0, "The puff should clean itself up after playback")
 
 
 func test_next_building_starts_at_the_last_selected_rotation(
@@ -206,6 +221,7 @@ func test_game_over_discards_blueprints_without_refund() -> void:
   add_child_autofree(world)
   var placement := _make_placement(world)
   GameManager.set_game_state(GameManager.GameState.PLAYING)
+  watch_signals(world)
   CurrencyManager.current_scrap = TURRET_TYPE.cost
   placement._on_building_spawn_requested(TURRET_TYPE)
   placement._place_building()
@@ -216,6 +232,7 @@ func test_game_over_discards_blueprints_without_refund() -> void:
   await wait_process_frames(1)
   assert_false(is_instance_valid(blueprint))
   assert_null(_get_placed_building(world))
+  assert_signal_not_emitted(world, "child_entered_tree", "Discarding a Blueprint should not spawn a puff")
   assert_eq(CurrencyManager.current_scrap, 0)
 
 
@@ -283,6 +300,14 @@ func _get_placed_building(world: Node3D) -> Entity_PlaceableBuilding:
     if child is Entity_PlaceableBuilding:
       return child
   return null
+
+
+func _get_completion_effects(world: Node3D) -> Array[Node3D]:
+  var effects: Array[Node3D] = []
+  for node in world.find_children("*", "Node3D", true, false):
+    if node.scene_file_path == COMPLETION_EFFECT_PATH:
+      effects.append(node)
+  return effects
 
 
 func _get_blueprint(placement: TestBuildingPlacement) -> Entity_BuildingBlueprint:
