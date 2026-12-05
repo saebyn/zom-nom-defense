@@ -169,9 +169,9 @@ transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.81627
 skin_material = ExtResource("7_vi6mr")
 
 [node name="Skeleton3D" parent="Survivor1" index="1" unique_id=1418949546]
-bones/23/rotation = Quaternion(0.013136181, -0.00022188487, -0.0011633144, 0.9999131)
-bones/29/rotation = Quaternion(0.013500618, 0.7053895, -0.008481831, 0.7086407)
-bones/40/rotation = Quaternion(-0.0029264016, -0.67700684, 0.0029263536, 0.7359651)
+bones/23/rotation = Quaternion(0.016369727, -0.00027650033, -0.0014496681, 0.99986494)
+bones/29/rotation = Quaternion(0.01682717, 0.70493853, -0.010571717, 0.70899)
+bones/40/rotation = Quaternion(-0.0036461665, -0.66941303, 0.0036460813, 0.74287266)
 
 [node name="Component_PanicBehavior" parent="Survivor1" index="4" unique_id=749990093]
 panic_move_radius = 0.0
