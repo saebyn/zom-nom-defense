@@ -122,12 +122,14 @@ metadata/_custom_type_script = "uid://b7jdk6preu1s4"
 
 [node name="SpawnSurface1" type="MeshInstance3D" parent="System_EnemySpawner" unique_id=1680697042]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0.031, -43)
+visible = false
 mesh = SubResource("PlaneMesh_3f6pf")
 skeleton = NodePath("../..")
 surface_material_override/0 = SubResource("StandardMaterial3D_5hngp")
 
 [node name="SpawnSurface2" type="MeshInstance3D" parent="System_EnemySpawner" unique_id=906371729]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0.031, 38)
+visible = false
 mesh = SubResource("PlaneMesh_ffud3")
 skeleton = NodePath("../..")
 surface_material_override/0 = SubResource("StandardMaterial3D_pnunk")
@@ -210,6 +212,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2382793, 0.008174896, -14.
 
 [node name="Scrap2" parent="." unique_id=687780763 instance=ExtResource("12_ebqns")]
 transform = Transform3D(0.79272604, 0, 0.609578, 0, 1, 0, -0.609578, 0, 0.79272604, -7.5853558, 0.008174896, -15.2588)
+
+[node name="ScrapBoxCue" type="Label3D" parent="."]
+position = Vector3(-6.9, 2.7, -14.7)
+visible = false
+pixel_size = 0.035
+billboard = 1
+no_depth_test = true
+text = "Scrap boxes\n▼"
+font_size = 24
+outline_size = 8
 
 [node name="road" type="CSGBox3D" parent="." unique_id=1273153144]
 transform = Transform3D(0.8159401, 0, -0.5781365, 0, 1, 0, 0.5781365, 0, 0.8159401, 11.518364, 0.0047175884, -17.830647)

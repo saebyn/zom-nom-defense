@@ -30,10 +30,12 @@ if {SettingsManager.tutorial_enabled} == true:
 		if TechTreeManager.is_tech_unlocked("tur_scrap_shooter") == false:
 			if CurrencyManager.get_scrap() < 75:
 				do GameManager.pause_game()
+				[signal arg="show_scrap_boxes"]
 				Survivor1: I pulled a couple of boxes out of my trunk. See 'em by the car? Click them to salvage scrap.
 				system: Keep salvaging until you have [b]75 Scrap[/b]. Wave 2 starts after a short breather.
 				do GameManager.resume_game()
 				[zomnom_wait_main_signal signal="scrap_changed" scrap="75"]
+				[signal arg="hide_scrap_boxes"]
 			do GameManager.pause_game()
 			system: Press [b]Y[/b] or click the [b]Tech Tree[/b] button in the bottom-right corner.
 			system: Research the [b]Scrap Shooter[/b] for [b]75 Scrap[/b].
@@ -57,7 +59,7 @@ if {SettingsManager.tutorial_enabled} == true:
 		system: Use your scroll wheel or {SettingsManager.get_keybind('camera_zoom_in_key')}/{SettingsManager.get_keybind('camera_zoom_out_key')} to zoom.
 		system: And you can rotate the camera with {SettingsManager.get_keybind('camera_rotate_left')} and {SettingsManager.get_keybind('camera_rotate_right')}.
 		[style name="BaseStyle"]
-		Survivor1: Keep it up! That Scrap Shooter can keep firing while you fend off the others.
+		Survivor1: Let the Scrap Shooter take a few shots while you fend off the others.
 	- No thanks, I've got this.
 		set {SettingsManager.tutorial_enabled} = false
 		do SettingsManager.save_settings()

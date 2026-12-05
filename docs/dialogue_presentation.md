@@ -22,8 +22,12 @@ Dialogic style-switching code uses that list to apply overrides to existing node
 
 Car Defense switches to the side panel for the tutorial prompt and, if accepted,
 returns to the bottom textbox before the closing encouragement. Wait events
-hide the textbox until the required gameplay signal arrives. Tutorial text and
-Continue accept mouse input; clicks outside the panel do not advance it.
+hide the textbox until the required gameplay milestone or Scrap balance is reached.
+Wave 2 starts after a timed breather, whether or not the player researches the
+Scrap Shooter. When the Wave 3 Zombie enters view, the Survivor speaks once
+without pausing the encounter, even if the tutorial was declined or disabled.
+Tutorial text and Continue accept mouse input; clicks outside the panel do not
+advance it.
 Enter/Space retain Dialogic's input delays and menu/Tech Tree pause handling.
 
 ## Verification
@@ -35,6 +39,9 @@ input, menu blocking, style restoration, and panel bounds at 720p/1080p with
 
 For visual review, start Car Defense with the tutorial enabled, select **Yes**, and
 check the portrait and long instruction text in the side panel. Attack a Zombie,
-clear the first Wave, unlock the Scrap Shooter, and place it. Confirm the resource
-display and Hotbar remain usable while each wait is active, and the closing lines
-return to the bottom textbox. Repeat **No** and restart with tutorials disabled.
+clear the first Wave, harvest the boxes near the car, and unlock the Scrap Shooter
+at 75 Scrap. Earn 30 Scrap from the opening pair in Wave 2 and place the Blueprint
+for 20. Confirm the Resource Display and Hotbar remain usable, and the Scrap
+Shooter fires before Wave 3. Check for the Survivor's line when the final Zombie
+comes into view and verify that Victory unlocks Scenario 2. Repeat with early
+harvesting, with **No**, and after restarting with tutorials disabled.
