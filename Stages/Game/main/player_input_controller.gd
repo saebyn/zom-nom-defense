@@ -34,10 +34,10 @@ func _ready() -> void:
   if scrap_click_timer:
     scrap_click_timer.timeout.connect(_set_mouse_cursor)
 
-  # Enemies and Scrap Pickups share the attackable layer.
   _click_raycast = RayCast3D.new()
   _click_raycast.enabled = false
-  _click_raycast.collision_mask = 4 # Layer 3: attackable
+  # Scrap Pickups are clickable without blocking Enemies, which only collide with layers 1–3.
+  _click_raycast.collision_mask = 4 | 8 # Layers 3 (attackable) and 4 (Scrap Pickups).
   add_child(_click_raycast)
 
   # Create building detection raycast

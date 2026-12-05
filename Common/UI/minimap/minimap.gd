@@ -1,7 +1,7 @@
 ## Minimap
 ##
 ## A minimap UI component that shows an overhead view of the game area.
-## Displays enemy, Building, and Survivor markers over a live view of the Scenario.
+## Displays Enemy, Building, Scrap Pickup, and Survivor markers over a live view of the Scenario.
 ##
 ## The SubViewport inherits the game's World3D. The marker snapshot is drawn
 ## separately, so its refresh rate is independent of the overhead render.
@@ -108,10 +108,11 @@ func _refresh_snapshot() -> void:
       if enemy and is_instance_valid(enemy):
         _enemy_positions.append(_world_to_minimap(enemy.global_position))
 
-  # --- Buildings ---
-  for building in get_tree().get_nodes_in_group("buildings"):
-    if building is Node3D:
-      _building_positions.append(_world_to_minimap(building.global_position))
+  # Scrap Pickups use the same marker as Buildings without being attackable by Enemies.
+  for group in ["buildings", "scrap"]:
+    for entity in get_tree().get_nodes_in_group(group):
+      if entity is Node3D:
+        _building_positions.append(_world_to_minimap(entity.global_position))
 
   # --- Survivors ---
   for survivor in get_tree().get_nodes_in_group("survivors"):
