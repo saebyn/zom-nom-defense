@@ -1,0 +1,166 @@
+extends GutTest
+
+const MAIN_SCENE := preload("res://Stages/Game/main/main.tscn")
+const SCRAP_BOX_SCENE := preload("res://Entities/Scrap/pile_of_boxes.tscn")
+const HEALTH_SCENE := preload("res://Common/Components/health/health.tscn")
+
+var _viewport: SubViewport
+var _world: Node3D
+var _camera: Camera3D
+var _player_input: Main_PlayerInputController
+var _enemy: StaticBody3D
+var _scrap_box: Entity_Scrap
+var _previous_state: GameManager.GameState
+var _previous_pause: bool
+var _previous_speed: float
+var _previous_scrap: int
+var _previous_clicks: int
+var _previous_enemy_clicks: int
+var _previous_total_scrap: int
+var _previous_max_scrap: int
+
+
+func before_each() -> void:
+  _previous_state = GameManager.current_state
+  _previous_pause = GameManager.is_paused()
+  _previous_speed = GameManager.get_game_speed()
+  _previous_scrap = CurrencyManager.get_scrap()
+  _previous_clicks = StatsManager.clicks_performed
+  _previous_enemy_clicks = StatsManager.enemy_clicks
+  _previous_total_scrap = StatsManager.total_scrap_earned
+  _previous_max_scrap = StatsManager.max_scrap_held
+  GameManager.set_game_state(GameManager.GameState.PLAYING)
+  GameManager.set_game_speed(1.0)
+  GameManager.resume_game()
+
+  _viewport = add_child_autofree(SubViewport.new())
+  _viewport.size = Vector2i(960, 540)
+  _viewport.own_world_3d = true
+  # Keep the gameplay scene's camera, input, and attack wiring without starting a Scenario.
+  _world = MAIN_SCENE.instantiate()
+  _world.set_script(null)
+  _viewport.add_child(_world)
+  _camera = _viewport.get_camera_3d()
+  _player_input = _world.get_node("PlayerInputController")
+  watch_signals(_player_input)
+  _enemy = _add_enemy(Vector3(-8, 0, 0))
+  _scrap_box = _add_scrap_box(Vector3(8, 0, 0))
+  await wait_physics_frames(2)
+
+
+func after_each() -> void:
+  GameManager.set_game_speed(_previous_speed)
+  GameManager.set_game_state(_previous_state)
+  get_tree().paused = _previous_pause
+  CurrencyManager.current_scrap = _previous_scrap
+  StatsManager.clicks_performed = _previous_clicks
+  StatsManager.enemy_clicks = _previous_enemy_clicks
+  StatsManager.total_scrap_earned = _previous_total_scrap
+  StatsManager.max_scrap_held = _previous_max_scrap
+  Input.set_custom_mouse_cursor(null)
+
+
+func test_enemy_and_scrap_box_can_be_clicked_in_either_order(
+  first = use_parameters(["enemy", "scrap box"])
+) -> void:
+  if first == "enemy":
+    _click(_enemy)
+    _click(_scrap_box)
+  else:
+    _click(_scrap_box)
+    _click(_enemy)
+
+  assert_eq(_hitpoints(_enemy), 90, "Enemy clicks should still deal damage")
+  assert_eq(_hitpoints(_scrap_box), 2, "A scrap box should lose one hitpoint")
+  assert_eq(CurrencyManager.get_scrap(), _previous_scrap + 10)
+  assert_eq(StatsManager.enemy_clicks, _previous_enemy_clicks + 1)
+  assert_signal_emit_count(_player_input, "enemy_attacked", 1)
+
+
+func test_switching_targets_does_not_bypass_either_cooldown() -> void:
+  var other_enemy := _add_enemy(Vector3(-8, 0, 8))
+  var other_scrap_box := _add_scrap_box(Vector3(8, 0, 8))
+  await wait_physics_frames(2)
+  _click(_enemy)
+  _click(_scrap_box)
+
+  await wait_seconds(0.25)
+  _click(other_enemy)
+  _click(other_scrap_box)
+  assert_eq(_hitpoints(other_enemy), 100)
+  assert_eq(_hitpoints(other_scrap_box), 3)
+  assert_eq(CurrencyManager.get_scrap(), _previous_scrap + 10)
+
+  await wait_seconds(0.4)
+  _click(other_enemy)
+  _click(_scrap_box)
+  assert_eq(_hitpoints(other_enemy), 100, "The enemy cooldown should outlast the 0.5 s harvest cooldown")
+  assert_eq(_hitpoints(_scrap_box), 1)
+  assert_signal_emit_count(_player_input, "enemy_attacked", 1)
+
+  await wait_seconds(0.6)
+  _click(_scrap_box)
+  assert_eq(CurrencyManager.get_scrap(), _previous_scrap + 30)
+  await wait_physics_frames(2)
+  assert_false(is_instance_valid(_scrap_box), "Three harvests should empty the box")
+
+  await wait_seconds(1.0)
+  _click(other_enemy)
+  assert_eq(_hitpoints(other_enemy), 90, "The enemy cooldown should expire after 2 s")
+  assert_signal_emit_count(_player_input, "enemy_attacked", 2)
+
+
+func test_cooldowns_wait_for_gameplay_to_resume() -> void:
+  _click(_scrap_box)
+  _click(_enemy)
+  GameManager.pause_game()
+  await get_tree().create_timer(0.65, true, false, true).timeout
+  _click(_scrap_box)
+  _click(_enemy)
+  assert_eq(StatsManager.clicks_performed, _previous_clicks + 2, "Paused input should be ignored")
+
+  GameManager.resume_game()
+  _click(_scrap_box)
+  _click(_enemy)
+  assert_eq(_hitpoints(_scrap_box), 2, "Pausing should not advance the harvest cooldown")
+  assert_eq(_hitpoints(_enemy), 90)
+
+  await wait_seconds(0.65)
+  _click(_scrap_box)
+  assert_eq(_hitpoints(_scrap_box), 1, "The harvest cooldown should advance after resuming")
+
+
+func _add_enemy(at: Vector3) -> StaticBody3D:
+  var enemy := StaticBody3D.new()
+  enemy.position = at
+  enemy.collision_layer = 4
+  enemy.add_to_group("enemies")
+  var collider := CollisionShape3D.new()
+  collider.shape = BoxShape3D.new()
+  enemy.add_child(collider)
+  var health: Component_Health = HEALTH_SCENE.instantiate()
+  health.hitpoints = 100
+  enemy.add_child(health)
+  _world.add_child(enemy)
+  return enemy
+
+
+func _add_scrap_box(at: Vector3) -> Entity_Scrap:
+  var scrap_box: Entity_Scrap = SCRAP_BOX_SCENE.instantiate()
+  scrap_box.position = at
+  _world.add_child(scrap_box)
+  return scrap_box
+
+
+func _hitpoints(entity: Node3D) -> int:
+  return (entity.get_meta("health_component") as Component_Health).hitpoints
+
+
+func _click(entity: Node3D) -> void:
+  var point := _camera.unproject_position(entity.global_position + Vector3.UP * 0.25)
+  for pressed: bool in [true, false]:
+    var event := InputEventMouseButton.new()
+    event.position = point
+    event.button_index = MOUSE_BUTTON_LEFT
+    event.pressed = pressed
+    _viewport.push_input(event, true)

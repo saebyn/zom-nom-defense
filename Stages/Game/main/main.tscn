@@ -114,23 +114,26 @@ script = ExtResource("13_hover_ctrl")
 camera = NodePath("../CameraRig/YawPivot/PitchPivot/Camera3D")
 ui = NodePath("../UI")
 
-[node name="PlayerInputController" type="Node" parent="." unique_id=300000004 node_paths=PackedStringArray("camera", "attack", "building_placement", "hover_controller", "ui")]
+[node name="PlayerInputController" type="Node" parent="." unique_id=300000004 node_paths=PackedStringArray("camera", "attack", "scrap_click_timer", "building_placement", "hover_controller", "ui")]
 script = ExtResource("14_player_input")
 camera = NodePath("../CameraRig/YawPivot/PitchPivot/Camera3D")
 attack = NodePath("../Attack")
+scrap_click_timer = NodePath("ScrapClickTimer")
 building_placement = NodePath("../BuildingPlacement")
 hover_controller = NodePath("../HoverController")
 ui = NodePath("../UI")
 attack_cursor_image = ExtResource("12_qm00m")
 attack_waiting_cursor_image = ExtResource("2_wy7n0")
 
+[node name="ScrapClickTimer" type="Timer" parent="PlayerInputController"]
+wait_time = 0.5
+one_shot = true
+
 [node name="Debug" type="Node" parent="." unique_id=92549688 node_paths=PackedStringArray("camera")]
 script = ExtResource("14_qyy2v")
 enemy_type = ExtResource("15_qm00m")
 camera = NodePath("../CameraRig/YawPivot/PitchPivot/Camera3D")
 
-[connection signal="attack_accepted" from="Attack" to="PlayerInputController" method="_on_attack_cooldown_started"]
-[connection signal="cooldown_ended" from="Attack" to="PlayerInputController" method="_on_attack_cooldown_ended"]
 [connection signal="building_spawn_requested" from="UI" to="." method="_on_building_spawn_requested"]
 [connection signal="building_placement_status_changed" from="BuildingPlacement" to="UI" method="building_placement_status"]
 [connection signal="rebake_navigation_mesh" from="BuildingPlacement" to="NavigationController" method="rebake_navigation_mesh"]

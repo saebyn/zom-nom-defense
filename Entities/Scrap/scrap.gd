@@ -5,11 +5,20 @@ extends Node3D
 @export var scrap_reward: int = 10
 
 var damage_numbers: Component_DamageNumbers
+@onready var health: Component_Health = $Health
 
 
 func _ready() -> void:
   if has_meta("damage_numbers_component"):
     damage_numbers = get_meta("damage_numbers_component")
+
+
+func harvest() -> bool:
+  if health.dead or health.disabled:
+    return false
+
+  health.take_damage(1, "player")
+  return true
 
 
 func _on_health_died(_damage_source: String) -> void:
