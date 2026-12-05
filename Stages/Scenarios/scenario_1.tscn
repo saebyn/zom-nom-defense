@@ -214,9 +214,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2382793, 0.008174896, -14.
 transform = Transform3D(0.79272604, 0, 0.609578, 0, 1, 0, -0.609578, 0, 0.79272604, -7.5853558, 0.008174896, -15.2588)
 
 [node name="ScrapBoxCue" type="Label3D" parent="."]
-position = Vector3(-6.9, 2.7, -14.7)
+position = Vector3(-6.9, 6.7, -14.7)
 visible = false
-pixel_size = 0.035
+pixel_size = 0.05
+modulate = Color(1, 0.87, 0.52, 1)
 billboard = 1
 no_depth_test = true
 text = "Scrap boxes\n▼"
