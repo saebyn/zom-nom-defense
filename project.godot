@@ -53,6 +53,7 @@ directories/dch_directory={
 "system": "res://Dialogic/Characters/system.dch"
 }
 directories/dtl_directory={
+"scenario_1_final_wave": "res://Dialogic/Timelines/scenario_1_final_wave.dtl",
 "scenario_1_tut_welcome": "res://Dialogic/Timelines/scenario_1_tut_welcome.dtl"
 }
 layout/style_directory={
@@ -311,6 +312,7 @@ advance_background_music_track={
 
 3d_render/layer_2="Unit Frames"
 3d_physics/layer_3="attackable"
+3d_physics/layer_4="Scrap Pickups"
 3d_physics/layer_5="Ground"
 3d_physics/layer_6="Buildings"
 

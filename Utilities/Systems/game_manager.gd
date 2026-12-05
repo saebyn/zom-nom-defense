@@ -32,11 +32,13 @@ signal speed_changed(new_speed: float)
 var was_enemy_attacked: bool = false
 var has_enemy_appeared: bool = false
 var was_building_placed: bool = false
+var has_placed_scrap_shooter: bool = false
 var has_wave_cleared: bool = false
 
 signal enemy_attacked ## Emitted when the player clicks to attack an enemy; re-emitted from PlayerInputController
 signal enemy_appeared ## Emitted when an enemy is visible to the player for the first time
 signal building_placed ## Emitted when a Blueprint becomes a functional Building; re-emitted from BuildingPlacement
+signal scrap_shooter_placed ## Emitted when the player places a Scrap Shooter Blueprint
 signal wave_cleared ## Emitted when a wave is fully cleared; proxied from ScenarioManager.wave_changed
 
 
@@ -44,6 +46,7 @@ func _ready():
   enemy_attacked.connect(func(): was_enemy_attacked = true)
   enemy_appeared.connect(func(): has_enemy_appeared = true)
   building_placed.connect(func(): was_building_placed = true)
+  scrap_shooter_placed.connect(func(): has_placed_scrap_shooter = true)
   wave_cleared.connect(func(): has_wave_cleared = true)
 
 
@@ -227,5 +230,6 @@ func _return_to_menu(scene_path: String) -> void:
 func reset_tutorial_flags():
   was_enemy_attacked = false
   was_building_placed = false
+  has_placed_scrap_shooter = false
   has_enemy_appeared = false
   has_wave_cleared = false

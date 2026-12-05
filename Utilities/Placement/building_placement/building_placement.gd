@@ -20,6 +20,7 @@ enum BuildingPlacementStatus {
 signal rebake_navigation_mesh
 signal placement_mode_entered ## Emitted when entering building placement mode
 signal placement_mode_exited ## Emitted when exiting building placement mode
+signal blueprint_placed(building_type: Resource_BuildingType)
 signal building_placed ## Emitted when a Blueprint has become a functional Building
 signal building_placement_status_changed(status: BuildingPlacementStatus)
 
@@ -287,6 +288,7 @@ func _place_building() -> void:
   blueprint.construction_finished.connect(_complete_building.bind(blueprint), CONNECT_ONE_SHOT)
   add_child(blueprint)
   _clear_building_placement()
+  blueprint_placed.emit(blueprint.building_type)
 
 
 func _complete_building(blueprint: Entity_BuildingBlueprint) -> void:

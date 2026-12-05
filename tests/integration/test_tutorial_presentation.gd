@@ -1,9 +1,12 @@
 extends GutTest
 
 const TIMELINE := "res://Dialogic/Timelines/scenario_1_tut_welcome.dtl"
+const BYPASS_TECH := "zom_nom_defense/debug/bypass_tech_requirements"
 
 var initial_tutorial_enabled: bool
 var initial_unlocked_techs: Array[String]
+var initial_scrap: int
+var initial_bypass_tech: bool
 var settings_file_existed: bool
 var initial_settings_file: PackedByteArray
 var runner_gui: CanvasItem
@@ -22,8 +25,12 @@ func before_each() -> void:
   if settings_file_existed:
     initial_settings_file = FileAccess.get_file_as_bytes(SettingsManager.SETTINGS_FILE)
   initial_unlocked_techs = TechTreeManager.unlocked_tech_ids.duplicate()
+  initial_scrap = CurrencyManager.get_scrap()
+  initial_bypass_tech = TechTreeManager.are_requirements_bypassed()
+  ProjectSettings.set_setting(BYPASS_TECH, false)
   SettingsManager.tutorial_enabled = true
   TechTreeManager.unlocked_tech_ids.clear()
+  CurrencyManager.reset_scrap()
   GameManager.reset_tutorial_flags()
   GameManager.set_game_state(GameManager.GameState.PLAYING)
   GameManager.resume_game()
@@ -44,6 +51,8 @@ func after_each() -> void:
   else:
     DirAccess.remove_absolute(SettingsManager.SETTINGS_FILE)
   TechTreeManager.unlocked_tech_ids = initial_unlocked_techs
+  CurrencyManager.current_scrap = initial_scrap
+  ProjectSettings.set_setting(BYPASS_TECH, initial_bypass_tech)
   GameManager.reset_tutorial_flags()
   GameManager.resume_game()
   GameManager.set_game_state(GameManager.GameState.MAIN_MENU)
@@ -96,7 +105,8 @@ func _advance_until(condition: Callable) -> bool:
       await _advance()
     else:
       await wait_seconds(0.05)
-  fail_test("Tutorial did not reach the expected event; stopped at %s" % Dialogic.current_event_idx)
+  var event := _event()
+  fail_test("Tutorial stopped at event %s: %s" % [Dialogic.current_event_idx, event.event_node_as_text if event else "(none)"])
   return false
 
 
@@ -134,6 +144,21 @@ func test_scenario_one_styles_pauses_and_all_gameplay_waits() -> void:
     GameManager.emit_signal(signal_name)
     await _settle()
 
+  for camera_action in ["camera_move_left", "camera_rotate_left"]:
+    if not await _advance_until(func():
+      var event := _event()
+      return event is DialogicTextEvent and event.event_node_as_text.contains(camera_action)
+    ):
+      return
+
+  if not await _advance_until(func(): return _main_wait("scrap_changed")):
+    return
+  assert_false(GameManager.is_paused(), "Harvesting remains available")
+  CurrencyManager.earn_scrap(8 + 5 * 12) # First kill and five hits on the boxes.
+  await _settle()
+  assert_true(_main_wait("scrap_changed"), "Research costs 75 Scrap")
+  CurrencyManager.earn_scrap(12)
+
   if not await _advance_until(func(): return _event() is ZomNomWaitForTechUnlockedEvent):
     return
   assert_eq(Dialogic.Styles.get_current_style(), "Tutorial", "System speaker must not override the tutorial style")
@@ -142,14 +167,26 @@ func test_scenario_one_styles_pauses_and_all_gameplay_waits() -> void:
   TechTreeManager.tech_unlocked.emit("unrelated_tech")
   await _settle()
   assert_eq(Dialogic.current_event_idx, tech_wait_index)
-  TechTreeManager.tech_unlocked.emit("tur_scrap_shooter")
+  assert_true(TechTreeManager.unlock_tech("tur_scrap_shooter"))
+  assert_eq(CurrencyManager.get_scrap(), 5, "The player has 5 Scrap left after research")
   await _settle()
 
-  if not await _advance_until(func(): return _main_wait("building_placed")):
+  if not await _advance_until(func(): return _main_wait("scrap_changed")):
+    return
+  assert_false(GameManager.is_paused(), "The next enemies can arrive while the player waits for Scrap")
+  CurrencyManager.earn_scrap(8)
+  await _settle()
+  assert_true(_main_wait("scrap_changed"), "One kill doesn't pay for the Blueprint")
+  CurrencyManager.earn_scrap(8)
+
+  if not await _advance_until(func(): return _main_wait("scrap_shooter_placed")):
     return
   assert_false(GameManager.is_paused())
   assert_false(Dialogic.Text.is_textbox_visible())
   GameManager.building_placed.emit()
+  await _settle()
+  assert_true(_main_wait("scrap_shooter_placed"), "An unrelated Building does not advance the tutorial")
+  GameManager.scrap_shooter_placed.emit()
   await _settle()
   assert_true(GameManager.is_paused())
   if not await _advance_until(func(): return Dialogic.Styles.get_current_style() == "BaseStyle"):
@@ -159,7 +196,7 @@ func test_scenario_one_styles_pauses_and_all_gameplay_waits() -> void:
   assert_false(_textbox().get_node("Anchor/Panel/HBox").vertical)
   assert_eq(_textbox().box_size, Vector2(600, 160))
   await _advance_until(func(): return Dialogic.current_timeline == null)
-  assert_true(GameManager.is_paused(), "The existing final manual unpause is preserved")
+  assert_false(GameManager.is_paused(), "The encounter resumes after the closing message")
 
 
 func test_declining_keeps_tutorial_style_and_resumes_gameplay() -> void:
@@ -185,6 +222,7 @@ func test_disabled_tutorial_only_plays_the_existing_intro() -> void:
     assert_eq(Dialogic.Styles.get_current_style(), "BaseStyle")
     await _advance()
   assert_null(Dialogic.current_timeline)
+  assert_false(GameManager.is_paused(), "The encounter starts with tutorials disabled")
 
 
 func _click(position: Vector2) -> void:

@@ -92,7 +92,7 @@ func _on_enemy_spawned(enemy: Node3D) -> void:
 func _on_wave_started(wave: System_Wave) -> void:
   var wave_number = enemy_spawner.get_current_wave_number()
   if ui:
-    ui._on_wave_started(wave, wave_number)
+    ui._on_wave_started(wave, wave_number, enemy_spawner.get_total_waves())
   
   # Start timer on first wave
   if not timer_started:

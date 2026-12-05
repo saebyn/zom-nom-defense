@@ -4,15 +4,16 @@ class_name Main_PlayerInputController
 ## PlayerInputController
 ##
 ## Manages player mouse input in the game world:
-## - Enemy attack on left-click
+## - Enemy attacks and Scrap Pickup harvesting on left-click
 ## - Building removal on right-click
 ## - Hover state delegation to HoverController
-## - Attack cooldown cursor management
+## - Target-specific cooldown cursor management
 
 signal enemy_attacked ## Emitted when the player clicks to attack an enemy
 
 @export var camera: Camera3D
 @export var attack: Component_Attack
+@export var scrap_click_timer: Timer
 @export var building_placement: Utility_BuildingPlacement
 @export var hover_controller: Main_HoverController
 @export var ui: MainUI
@@ -21,21 +22,23 @@ signal enemy_attacked ## Emitted when the player clicks to attack an enemy
 @export var attack_waiting_cursor_image: Texture2D
 @export var raycast_length: float = 1000.0
 
-var _enemy_raycast: RayCast3D
+var _click_raycast: RayCast3D
 var _building_raycast: RayCast3D
-var _attack_cooldown: bool = false
 
 
 func _ready() -> void:
   # Ensure player attacks are attributed correctly
   if attack:
     attack.damage_source = "player"
+    attack.cooldown_ended.connect(_set_mouse_cursor)
+  if scrap_click_timer:
+    scrap_click_timer.timeout.connect(_set_mouse_cursor)
 
-  # Create enemy detection raycast
-  _enemy_raycast = RayCast3D.new()
-  _enemy_raycast.enabled = false
-  _enemy_raycast.collision_mask = 4 # Only detect enemies (layer 3: attackable)
-  add_child(_enemy_raycast)
+  _click_raycast = RayCast3D.new()
+  _click_raycast.enabled = false
+  # Scrap Pickups are clickable without blocking Enemies, which only collide with layers 1–3.
+  _click_raycast.collision_mask = 4 | 8 # Layers 3 (attackable) and 4 (Scrap Pickups).
+  add_child(_click_raycast)
 
   # Create building detection raycast
   _building_raycast = RayCast3D.new()
@@ -49,19 +52,15 @@ func _ready() -> void:
 
   TechTreeManager.tech_unlocked.connect(_on_tech_unlocked)
 
-  GameManager.game_state_changed.connect(func(new_state: GameManager.GameState):
-    if new_state == GameManager.GameState.PLAYING:
-      _set_mouse_cursor()
-    else:
-      Input.set_custom_mouse_cursor(null)
-  )
+  GameManager.game_state_changed.connect(func(_new_state: GameManager.GameState): _set_mouse_cursor())
+  GameManager.speed_changed.connect(func(_speed: float): _set_mouse_cursor())
 
 
 func _input(event: InputEvent) -> void:
   if event is InputEventMouseButton:
     if not building_placement.busy and event.pressed:
       if event.button_index == MOUSE_BUTTON_LEFT:
-        _handle_enemy_click(event.position)
+        _handle_world_click(event.position)
       elif event.button_index == MOUSE_BUTTON_RIGHT:
         # World input runs before GUI input, which owns right-clicks on Hotbar slots.
         if not ui or not ui.hotbar.has_slot_at(event.position):
@@ -74,56 +73,56 @@ func _input(event: InputEvent) -> void:
 
 
 func _set_mouse_cursor() -> void:
-  if not building_placement.busy:
-    if _can_attack(get_viewport().get_mouse_position()) and not _attack_cooldown:
-      Input.set_custom_mouse_cursor(attack_cursor_image, Input.CursorShape.CURSOR_ARROW, attack_cursor_hotspot)
-    elif _attack_cooldown:
-      Input.set_custom_mouse_cursor(attack_waiting_cursor_image)
-    else:
-      Input.set_custom_mouse_cursor(null)
+  if not GameManager.is_playing() or GameManager.is_paused() or building_placement.busy:
+    Input.set_custom_mouse_cursor(null)
+    return
+
+  var collider := _get_click_target(get_viewport().get_mouse_position())
+  var ready: bool
+  if collider is Entity_Scrap and scrap_click_timer:
+    ready = scrap_click_timer.is_stopped()
+  elif collider and collider.is_in_group("enemies") and attack:
+    ready = attack.is_ready
+  else:
+    Input.set_custom_mouse_cursor(null)
+    return
+
+  if ready:
+    Input.set_custom_mouse_cursor(attack_cursor_image, Input.CursorShape.CURSOR_ARROW, attack_cursor_hotspot)
+  else:
+    Input.set_custom_mouse_cursor(attack_waiting_cursor_image)
 
 
-func _can_attack(position: Vector2) -> bool:
-  # Create a raycast from the camera to detect what was clicked
-  var ray_origin := camera.project_ray_origin(position)
-  var ray_direction := camera.project_ray_normal(position)
-
-  # Use the dedicated enemy raycast
-  _enemy_raycast.enabled = true
-  _enemy_raycast.position = ray_origin
-  _enemy_raycast.target_position = ray_direction * raycast_length
-
-  # Force the raycast to update
-  _enemy_raycast.force_raycast_update()
-
-  var can_attack := _enemy_raycast.is_colliding()
-
-  # Disable the enemy raycast after use
-  _enemy_raycast.enabled = false
-
-  return can_attack
+func _get_click_target(position: Vector2) -> Node:
+  _click_raycast.position = camera.project_ray_origin(position)
+  _click_raycast.target_position = camera.project_ray_normal(position) * raycast_length
+  _click_raycast.force_raycast_update()
+  var collider := _click_raycast.get_collider() as Node
+  if collider and not collider.is_queued_for_deletion():
+    return collider
+  return null
 
 
-func _handle_enemy_click(click_position: Vector2) -> void:
+func _handle_world_click(click_position: Vector2) -> void:
   # Track every left-click for achievement purposes, regardless of what was hit
   StatsManager.track_click_performed()
 
-  if _can_attack(click_position):
-    var collider = _enemy_raycast.get_collider()
-    MyLogger.debug("PlayerInput", "Clicked on: %s" % collider.name)
+  var collider := _get_click_target(click_position)
+  if not collider:
+    return
 
-    var result = attack.perform_attack(collider)
-    if result == Component_Attack.AttackResult.SUCCESS:
+  MyLogger.debug("PlayerInput", "Clicked on: %s" % collider.name)
+  if collider is Entity_Scrap:
+    if scrap_click_timer and scrap_click_timer.is_stopped() and collider.harvest():
+      scrap_click_timer.start()
+      _set_mouse_cursor()
+  elif collider.is_in_group("enemies"):
+    StatsManager.track_enemy_click()
+    if attack and attack.perform_attack(collider) == Component_Attack.AttackResult.SUCCESS:
       attack.release_attack()
       attack.finish_attack()
-
-    # Only count as an enemy click if the collider is actually an enemy,
-    # not other attackable things like scrap pickups.
-    # We check the collider's group instead of class to allow for more flexible enemy implementations.
-    if collider.is_in_group("enemies"):
-      StatsManager.track_enemy_click()
-      if result == Component_Attack.AttackResult.SUCCESS:
-        enemy_attacked.emit()
+      enemy_attacked.emit()
+      _set_mouse_cursor()
 
 
 func _handle_building_remove_click(click_position: Vector2) -> void:
@@ -171,22 +170,11 @@ func _handle_building_remove_click(click_position: Vector2) -> void:
   _building_raycast.enabled = false
 
 
-func _on_attack_cooldown_started(_target: Node) -> void:
-  if attack_waiting_cursor_image:
-    _attack_cooldown = true
-    _set_mouse_cursor()
-
-
-func _on_attack_cooldown_ended() -> void:
-  _attack_cooldown = false
-  _set_mouse_cursor()
-
-
 func _on_tech_unlocked(tech_id: String) -> void:
   MyLogger.info("PlayerInput", "Tech unlocked: %s - Checking for attack effect" % tech_id)
   var tech_node = TechTreeManager.get_tech_node(tech_id)
   if tech_node == null:
     MyLogger.warning("PlayerInput", "Tech unlocked with unknown tech_id: %s" % tech_id)
     return
-  if tech_node.player_attack_effect:
+  if attack and tech_node.player_attack_effect:
     attack.attack_effect.stack_effect(tech_node.player_attack_effect)
