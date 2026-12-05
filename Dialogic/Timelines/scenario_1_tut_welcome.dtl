@@ -35,7 +35,7 @@ if {SettingsManager.tutorial_enabled} == true:
 			if CurrencyManager.get_scrap() < 75:
 				[signal arg="show_scrap_boxes"]
 				Survivor1: I pulled a couple of boxes out of my trunk. See 'em by the car? Click them to salvage scrap.
-				system: Keep salvaging until you have [b]75 Scrap[/b]. Wave 2 starts after a short breather.
+				system: Keep salvaging until you have at least [b]75 Scrap[/b]. Wave 2 starts after a short breather.
 				do GameManager.resume_game()
 				[zomnom_wait_main_signal signal="scrap_changed" scrap="75"]
 				[signal arg="hide_scrap_boxes"]
@@ -48,7 +48,7 @@ if {SettingsManager.tutorial_enabled} == true:
 			do GameManager.pause_game()
 			system: The [b]Scrap Shooter[/b] is unlocked. It's in the Hotbar, and placing its Blueprint costs another [b]20 Scrap[/b].
 			if CurrencyManager.get_scrap() < 20:
-				system: The next zombies drop [b]15 Scrap each[/b]. Take them down to pay for your first Blueprint.
+				system: The next zombies drop [b]8 Scrap each[/b]. Take them down to cover the rest.
 			do GameManager.resume_game()
 			[zomnom_wait_main_signal signal="scrap_changed" scrap="20"]
 			if GameManager.has_placed_scrap_shooter == false:

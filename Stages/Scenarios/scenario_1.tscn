@@ -209,9 +209,11 @@ bus = &"Sound Effects"
 
 [node name="Scrap" parent="." unique_id=1448749931 instance=ExtResource("12_ebqns")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2382793, 0.008174896, -14.148994)
+scrap_reward = 12
 
 [node name="Scrap2" parent="." unique_id=687780763 instance=ExtResource("12_ebqns")]
 transform = Transform3D(0.79272604, 0, 0.609578, 0, 1, 0, -0.609578, 0, 0.79272604, -7.5853558, 0.008174896, -15.2588)
+scrap_reward = 12
 
 [node name="ScrapBoxCue" type="Label3D" parent="."]
 position = Vector3(-6.9, 6.7, -14.7)

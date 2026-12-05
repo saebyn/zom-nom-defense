@@ -38,10 +38,11 @@ input, menu blocking, style restoration, and panel bounds at 720p/1080p with
 100%/200% UI scale.
 
 For visual review, start Car Defense with the tutorial enabled, select **Yes**, and
-check the portrait and long instruction text in the side panel. Attack a Zombie,
-clear the first Wave, harvest the boxes near the car, and unlock the Scrap Shooter
-at 75 Scrap. Earn 30 Scrap from the opening pair in Wave 2 and place the Blueprint
-for 20. Confirm the Resource Display and Hotbar remain usable, and the Scrap
+check the portrait and long instruction text in the side panel. Clear the first
+Wave and check that the camera tips come before the scrap-box cue. Salvage both
+boxes to bring the balance to 80 Scrap, then research the Scrap Shooter for 75.
+Earn 16 Scrap from the opening pair in Wave 2 and place the Blueprint for 20.
+Confirm the Resource Display and Hotbar remain usable, and the Scrap
 Shooter fires before Wave 3. Check for the Survivor's line when the final Zombie
 comes into view and verify that Victory unlocks Scenario 2. Repeat with early
 harvesting, with **No**, and after restarting with tutorials disabled.

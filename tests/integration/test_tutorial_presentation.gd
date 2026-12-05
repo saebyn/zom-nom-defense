@@ -154,10 +154,10 @@ func test_scenario_one_styles_pauses_and_all_gameplay_waits() -> void:
   if not await _advance_until(func(): return _main_wait("scrap_changed")):
     return
   assert_false(GameManager.is_paused(), "Harvesting remains available")
-  CurrencyManager.earn_scrap(65)
+  CurrencyManager.earn_scrap(8 + 5 * 12) # First kill and five hits on the boxes.
   await _settle()
   assert_true(_main_wait("scrap_changed"), "Research costs 75 Scrap")
-  CurrencyManager.earn_scrap(10)
+  CurrencyManager.earn_scrap(12)
 
   if not await _advance_until(func(): return _event() is ZomNomWaitForTechUnlockedEvent):
     return
@@ -168,15 +168,16 @@ func test_scenario_one_styles_pauses_and_all_gameplay_waits() -> void:
   await _settle()
   assert_eq(Dialogic.current_event_idx, tech_wait_index)
   assert_true(TechTreeManager.unlock_tech("tur_scrap_shooter"))
+  assert_eq(CurrencyManager.get_scrap(), 5, "The player has 5 Scrap left after research")
   await _settle()
 
   if not await _advance_until(func(): return _main_wait("scrap_changed")):
     return
   assert_false(GameManager.is_paused(), "The next enemies can arrive while the player waits for Scrap")
-  CurrencyManager.earn_scrap(15)
+  CurrencyManager.earn_scrap(8)
   await _settle()
   assert_true(_main_wait("scrap_changed"), "One kill doesn't pay for the Blueprint")
-  CurrencyManager.earn_scrap(15)
+  CurrencyManager.earn_scrap(8)
 
   if not await _advance_until(func(): return _main_wait("scrap_shooter_placed")):
     return
