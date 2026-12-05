@@ -144,6 +144,13 @@ func test_scenario_one_styles_pauses_and_all_gameplay_waits() -> void:
     GameManager.emit_signal(signal_name)
     await _settle()
 
+  for camera_action in ["camera_move_left", "camera_rotate_left"]:
+    if not await _advance_until(func():
+      var event := _event()
+      return event is DialogicTextEvent and event.event_node_as_text.contains(camera_action)
+    ):
+      return
+
   if not await _advance_until(func(): return _main_wait("scrap_changed")):
     return
   assert_false(GameManager.is_paused(), "Harvesting remains available")

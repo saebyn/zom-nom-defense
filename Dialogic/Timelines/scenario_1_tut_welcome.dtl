@@ -27,9 +27,12 @@ if {SettingsManager.tutorial_enabled} == true:
 		do GameManager.resume_game()
 		# Wait for the player to defeat the first wave here before moving on
 		[zomnom_wait_main_signal signal="wave_cleared"]
+		do GameManager.pause_game()
+		system: Use {SettingsManager.get_keybind('camera_move_left')} and {SettingsManager.get_keybind('camera_move_right')} to move the camera left and right, and {SettingsManager.get_keybind('camera_move_up')}/{SettingsManager.get_keybind('camera_move_down')} for up and down.
+		system: Use your scroll wheel or {SettingsManager.get_keybind('camera_zoom_in_key')}/{SettingsManager.get_keybind('camera_zoom_out_key')} to zoom.
+		system: And you can rotate the camera with {SettingsManager.get_keybind('camera_rotate_left')} and {SettingsManager.get_keybind('camera_rotate_right')}.
 		if TechTreeManager.is_tech_unlocked("tur_scrap_shooter") == false:
 			if CurrencyManager.get_scrap() < 75:
-				do GameManager.pause_game()
 				[signal arg="show_scrap_boxes"]
 				Survivor1: I pulled a couple of boxes out of my trunk. See 'em by the car? Click them to salvage scrap.
 				system: Keep salvaging until you have [b]75 Scrap[/b]. Wave 2 starts after a short breather.
@@ -55,9 +58,6 @@ if {SettingsManager.tutorial_enabled} == true:
 				do GameManager.resume_game()
 				[zomnom_wait_main_signal signal="scrap_shooter_placed"]
 		do GameManager.pause_game()
-		system: Use {SettingsManager.get_keybind('camera_move_left')} and {SettingsManager.get_keybind('camera_move_right')} to move the camera left and right, and {SettingsManager.get_keybind('camera_move_up')}/{SettingsManager.get_keybind('camera_move_down')} for up and down.
-		system: Use your scroll wheel or {SettingsManager.get_keybind('camera_zoom_in_key')}/{SettingsManager.get_keybind('camera_zoom_out_key')} to zoom.
-		system: And you can rotate the camera with {SettingsManager.get_keybind('camera_rotate_left')} and {SettingsManager.get_keybind('camera_rotate_right')}.
 		[style name="BaseStyle"]
 		Survivor1: Let the Scrap Shooter take a few shots while you fend off the others.
 	- No thanks, I've got this.
