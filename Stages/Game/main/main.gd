@@ -21,6 +21,10 @@ func _ready() -> void:
 
   # Re-emit building_placed from BuildingPlacement so scenarios can connect to it on main
   building_placement.building_placed.connect(func(): GameManager.building_placed.emit())
+  building_placement.blueprint_placed.connect(func(building_type: Resource_BuildingType):
+    if building_type.id == "turret":
+      GameManager.scrap_shooter_placed.emit()
+  )
 
   # Proxy wave_changed from ScenarioManager as wave_cleared
   ScenarioManager.wave_changed.connect(func(_scenario_id, _wave): GameManager.wave_cleared.emit())
