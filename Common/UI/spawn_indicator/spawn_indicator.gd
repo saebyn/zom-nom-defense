@@ -9,6 +9,7 @@ class_name UI_SpawnIndicator
 var notification_duration: float = 3.0 # Increased duration for more info
 var current_wave: System_Wave
 var wave_number: int = 0
+var total_waves: int = 0
 var is_showing_wave_info: bool = false
 
 func _ready() -> void:
@@ -22,6 +23,8 @@ func _process(_delta: float) -> void:
 
 ### Show a notification that an enemy has spawned (legacy support)
 func show_spawn_notification(_enemy: Node3D) -> void:
+  if is_showing_wave_info:
+    return
   if label:
     label.text = "⚠️ Enemy Spawning!"
   
@@ -33,13 +36,15 @@ func show_spawn_notification(_enemy: Node3D) -> void:
     _simple_fade_animation()
 
 ### Show wave start notification with detailed information
-func show_wave_started(wave: System_Wave, wave_num: int) -> void:
+func show_wave_started(wave: System_Wave, wave_num: int, wave_count: int) -> void:
   current_wave = wave
   wave_number = wave_num
+  total_waves = wave_count
   is_showing_wave_info = true
   _update_wave_display()
   
   # Show the indicator and keep it visible during the wave
+  animation_player.stop()
   modulate.a = 1.0
 
 ### Show wave completed notification
@@ -73,7 +78,7 @@ func _update_wave_display() -> void:
   var spawned = total_enemies - remaining
   
   # Create informative display text
-  var display_text = "🌊 Wave %d\n" % wave_number
+  var display_text = "🌊 Wave %d / %d\n" % [wave_number, total_waves]
   display_text += "Duration: %.1fs\n" % current_wave.duration
   display_text += "Progress: %d/%d enemies\n" % [spawned, total_enemies]
   display_text += "Remaining: %d" % remaining
