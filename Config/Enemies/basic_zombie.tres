@@ -7,7 +7,7 @@
 
 [resource]
 script = ExtResource("2_vm6s8")
-name = "Basic Zombie"
+name = "Zombie"
 enemy_type = "basic_zombie"
 description = "Just an ordinary zombie"
 scene = ExtResource("1_004w5")

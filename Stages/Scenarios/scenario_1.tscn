@@ -31,7 +31,7 @@ size = Vector2(10, 6)
 albedo_color = Color(1, 0, 1, 1)
 
 [sub_resource type="Curve" id="Curve_ebqns"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.016666667, 1), 0.0, 0.0, 0, 0, Vector2(0.017, 0.05), 0.0, 0.0, 0, 0, Vector2(0.65, 0.05), 0.0, 0.0, 0, 0, Vector2(0.6666667, 0.25), 0.0, 0.0, 0, 0, Vector2(1, 0.25), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.016666668, 1), 0.0, 0.0, 0, 0, Vector2(0.017, 0.05), 0.0, 0.0, 0, 0, Vector2(0.65, 0.05), 0.0, 0.0, 0, 0, Vector2(0.6666667, 0.25), 0.0, 0.0, 0, 0, Vector2(1, 0.25), 0.0, 0.0, 0, 0]
 point_count = 6
 
 [sub_resource type="Gradient" id="Gradient_atwrv"]
@@ -137,13 +137,13 @@ surface_material_override/0 = SubResource("StandardMaterial3D_pnunk")
 [node name="Wave2" type="Node3D" parent="System_EnemySpawner" unique_id=602578287]
 script = ExtResource("4_gwcit")
 duration = 60.0
-start_delay = 28.0
+start_delay = 5.0
 enemy_types = Array[ExtResource("6_b7d5n")]([ExtResource("8_d1ihk")])
 enemy_counts = Array[int]([6])
 spawn_rate_curve = SubResource("Curve_ebqns")
 metadata/_custom_type_script = "uid://b7jdk6preu1s4"
 
-[node name="Wave3" type="Node3D" parent="System_EnemySpawner"]
+[node name="Wave3" type="Node3D" parent="System_EnemySpawner" unique_id=1688230551]
 script = ExtResource("4_gwcit")
 duration = 3.0
 enemy_types = Array[ExtResource("6_b7d5n")]([ExtResource("7_b7d5n")])
@@ -169,9 +169,9 @@ transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.81627
 skin_material = ExtResource("7_vi6mr")
 
 [node name="Skeleton3D" parent="Survivor1" index="1" unique_id=1418949546]
-bones/23/rotation = Quaternion(4.9123588e-05, -8.327675e-07, -4.3508203e-06, 1)
-bones/29/rotation = Quaternion(0.0001017188, 0.7070945, -6.393199e-05, 0.70711905)
-bones/40/rotation = Quaternion(-1.09060875e-05, -0.70699644, 1.094825e-05, 0.7072172)
+bones/23/rotation = Quaternion(0.013136181, -0.00022188487, -0.0011633144, 0.9999131)
+bones/29/rotation = Quaternion(0.013500618, 0.7053895, -0.008481831, 0.7086407)
+bones/40/rotation = Quaternion(-0.0029264016, -0.67700684, 0.0029263536, 0.7359651)
 
 [node name="Component_PanicBehavior" parent="Survivor1" index="4" unique_id=749990093]
 panic_move_radius = 0.0
@@ -215,14 +215,15 @@ scrap_reward = 12
 transform = Transform3D(0.79272604, 0, 0.609578, 0, 1, 0, -0.609578, 0, 0.79272604, -7.5853558, 0.008174896, -15.2588)
 scrap_reward = 12
 
-[node name="ScrapBoxCue" type="Label3D" parent="."]
-position = Vector3(-6.9, 6.7, -14.7)
+[node name="ScrapBoxCue" type="Label3D" parent="." unique_id=1792211938]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.9, 6.7, -14.7)
 visible = false
 pixel_size = 0.05
-modulate = Color(1, 0.87, 0.52, 1)
 billboard = 1
 no_depth_test = true
-text = "Scrap boxes\n▼"
+modulate = Color(1, 0.87, 0.52, 1)
+text = "Scrap boxes
+▼"
 font_size = 24
 outline_size = 8
 

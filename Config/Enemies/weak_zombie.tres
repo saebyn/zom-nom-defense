@@ -7,9 +7,9 @@
 
 [resource]
 script = ExtResource("3_vgsax")
-name = "Weak Zombie"
+name = "Frail Zombie"
 enemy_type = "weak_zombie"
-description = "Just an ordinary zombie but weaker"
+description = "A frail zombie"
 scene = ExtResource("2_j5o7q")
 hitpoints = 30
 damage_amount = 40.0
