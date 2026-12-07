@@ -176,11 +176,6 @@ data = PackedVector3Array(-90, 0.049999997, 90, 90, 0.049999997, 90, -90, -0.049
 material = ExtResource("31_ese2c")
 size = Vector2(180, 180)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0dvov"]
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.173887, 0.202016, 0.0856823, 1)
-normal_enabled = true
-
 [node name="scenario_2" type="Node3D" unique_id=2014309785 node_paths=PackedStringArray("enemy_spawner")]
 script = ExtResource("1_bm4tj")
 enemy_spawner = NodePath("System_EnemySpawner")
@@ -314,6 +309,7 @@ collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=2010182778]
 shape = SubResource("ConcavePolygonShape3D_3mp6f")
+debug_fill = false
 
 [node name="Survivor1" parent="." unique_id=1650114792 instance=ExtResource("5_o7r5u")]
 transform = Transform3D(0.685158, 0, -0.728396, 0, 1, 0, 0.728396, 0, 0.685158, 3.86399, 0, -3.75701)
@@ -329,7 +325,6 @@ skin_material = ExtResource("27_3mp6f")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
 mesh = SubResource("PlaneMesh_x8tsu")
 skeleton = NodePath("../..")
-surface_material_override/0 = SubResource("StandardMaterial3D_0dvov")
 
 [node name="Rocks_MultiMeshInstance3D_1" type="MultiMeshInstance3D" parent="landscape" unique_id=27319461]
 multimesh = ExtResource("32_uceal")
