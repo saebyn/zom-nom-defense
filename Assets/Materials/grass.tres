@@ -6,8 +6,14 @@
 colors = PackedColorArray(0.28967994, 0.48, 0.1872, 1, 0.30620995, 0.59, 0.15339999, 1)
 
 [sub_resource type="FastNoiseLite" id="FastNoiseLite_vnw6o"]
+noise_type = 2
 seed = 1913
-frequency = 0.2837
+frequency = 0.0408
+fractal_lacunarity = 2.925
+fractal_gain = 0.864
+fractal_weighted_strength = 0.06
+cellular_jitter = 1.992
+cellular_return_type = 0
 
 [sub_resource type="NoiseTexture2D" id="NoiseTexture2D_18mdp"]
 noise = SubResource("FastNoiseLite_vnw6o")
