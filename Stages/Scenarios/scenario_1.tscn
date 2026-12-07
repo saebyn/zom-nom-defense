@@ -20,6 +20,7 @@
 [ext_resource type="Material" uid="uid://kmnjrkkp6p1s" path="res://Assets/Materials/Leaf.material" id="18_pkdi2"]
 [ext_resource type="Material" uid="uid://dkb3gbfsbxmcy" path="res://Assets/Materials/Dry wood.material" id="19_g72o7"]
 [ext_resource type="Material" uid="uid://brwwiuryr3c85" path="res://Assets/Materials/DesertFloor.tres" id="20_pkdi2"]
+[ext_resource type="PackedScene" uid="uid://bre0namuuoa3d" path="res://Assets/Models/RoadSign.glb" id="21_g72o7"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_3f6pf"]
 size = Vector2(10, 6)
@@ -186,6 +187,18 @@ instance_count = 32
 mesh = SubResource("ArrayMesh_tyv8b")
 buffer = PackedFloat32Array(0.8154514, 0, -0.5805516, 154.27306, 0, 1.001, 0, 0.011428069, 0.5805517, 0, 0.8154513, -65.09563, -0.5805526, 0, -0.8154507, 15.903116, 0, 1.0010002, 0, 0.01142807, 0.8154507, 0, -0.5805526, 167.94653, 0.8154465, 0, -0.58055854, 100.72504, 0, 1.0010002, 0, 0.011428069, 0.58055854, 0, 0.8154465, 56.154152, -0.5805535, 0, -0.81545013, 38.332436, 0, 1.0010002, 0, 0.01142807, 0.81545013, 0, -0.5805535, 148.32541, 0.8154478, 0, -0.58055675, 103.357025, 0, 1.0010002, 0, 0.011428069, 0.58055675, 0, 0.8154478, -87.7416, -0.580556, 0, -0.8154483, 43.860836, 0, 1.001, 0, 0.011428069, 0.8154483, 0, -0.580556, 41.588066, 0.8154478, 0, -0.58055675, 90.91656, 0, 1.0010002, 0, 0.011428069, 0.58055675, 0, 0.8154478, 88.20625, 0.8154465, 0, -0.58055854, 86.03845, 0, 1.0010002, 0, 0.011428069, 0.58055854, 0, 0.8154465, 56.52125, -0.5805555, 0, -0.8154486, -15.815277, 0, 1.001, 0, 0.011428069, 0.8154486, 0, -0.5805555, 39.379345, 0.8154465, 0, -0.58055854, 122.125824, 0, 1.0010002, 0, 0.011428069, 0.58055854, 0, 0.8154465, -49.294075, -0.58055806, 0, -0.8154468, -13.24168, 0, 1.001, 0, 0.011428069, 0.8154468, 0, -0.58055806, 70.827545, -0.580556, 0, -0.8154483, 58.394062, 0, 1.001, 0, 0.011428069, 0.8154483, 0, -0.580556, -34.92099, -0.58055633, 0, -0.81544805, 49.575287, 0, 1.001, 0, 0.011428069, 0.81544805, 0, -0.58055633, -7.8665314, -0.58055854, 0, -0.8154465, 57.22312, 0, 1.0010002, 0, 0.011428069, 0.8154465, 0, -0.58055854, 76.00578, -0.58055764, 0, -0.81544715, -20.963993, 0, 1.0010002, 0, 0.011428069, 0.81544715, 0, -0.58055764, 68.363815, 0.8154507, 0, -0.5805526, 136.24992, 0, 1.0010002, 0, 0.011428069, 0.5805526, 0, 0.8154507, 19.214775, -0.5805526, 0, -0.8154507, 25.405651, 0, 1.0010002, 0, 0.011428069, 0.8154507, 0, -0.5805526, 187.2724, -0.5805553, 0, -0.81544876, 5.9691963, 0, 1.001, 0, 0.011428069, 0.81544876, 0, -0.5805553, 24.68636, 0.8154465, 0, -0.58055854, 109.53999, 0, 1.0010002, 0, 0.011428069, 0.58055854, 0, 0.8154465, -58.546856, 0.815447, 0, -0.5805578, 102.281586, 0, 1.001, 0, 0.011428069, 0.5805578, 0, 0.815447, -4.383095, -0.58055806, 0, -0.8154468, 8.120087, 0, 1.001, 0, 0.011428069, 0.8154468, 0, -0.58055806, 115.87158, -0.5805551, 0, -0.8154489, 24.377542, 0, 1.001, 0, 0.011428069, 0.8154489, 0, -0.5805551, 55.245895, -0.58055854, 0, -0.8154465, -64.47204, 0, 1.0010002, 0, 0.011428069, 0.8154465, 0, -0.58055854, 108.443695, -0.58055854, 0, -0.8154465, -52.32368, 0, 1.0010002, 0, 0.011428069, 0.8154465, 0, -0.58055854, 115.07192, 0.8154507, 0, -0.5805526, 159.67152, 0, 1.0010002, 0, 0.011428069, 0.5805526, 0, 0.8154507, -26.155888, 0.8154468, 0, -0.58055806, 112.47392, 0, 1.001, 0, 0.011428069, 0.58055806, 0, 0.8154468, -14.431763, -0.5805555, 0, -0.8154486, 13.327143, 0, 1.001, 0, 0.011428069, 0.8154486, 0, -0.5805555, 21.509964, 0.81544715, 0, -0.58055764, 103.14832, 0, 1.0010002, 0, 0.011428069, 0.58055764, 0, 0.81544715, -23.051785, 0.8154514, 0, -0.5805516, 138.57457, 0, 1.001, 0, 0.011428069, 0.5805517, 0, 0.8154513, -73.35513, 0.8154478, 0, -0.58055675, 68.68109, 0, 1.0010002, 0, 0.011428069, 0.58055675, 0, 0.8154478, 117.22029, 0.8154478, 0, -0.58055675, 100.54507, 0, 1.0010002, 0, 0.011428069, 0.58055675, 0, 0.8154478, 111.41419, 0.8154478, 0, -0.58055675, 117.387436, 0, 1.0010002, 0, 0.011428069, 0.58055675, 0, 0.8154478, 85.54571)
 
+[sub_resource type="ArrayMesh" id="ArrayMesh_fckyc"]
+_surfaces = [{
+"aabb": AABB(-9.5535, -0.1115, -222.0145, 19.107, 0.223, 444.029),
+"attribute_data": PackedByteArray("AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/"),
+"format": 34359738391,
+"material": ExtResource("13_0hmfh"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("I9sYwR1a5L22A15DI9sYwR1a5L22A17DI9sYwR1a5D22A17DI9sYQR1a5L22A17DI9sYwR1a5L22A17DI9sYwR1a5L22A15DI9sYwR1a5D22A17DI9sYwR1a5L22A17DI9sYQR1a5L22A17DI9sYwR1a5D22A17DI9sYwR1a5D22A15DI9sYwR1a5L22A15DI9sYwR1a5L22A15DI9sYwR1a5D22A15DI9sYQR1a5D22A15DI9sYQR1a5D22A15DI9sYwR1a5D22A15DI9sYwR1a5D22A17DI9sYwR1a5L22A15DI9sYQR1a5L22A15DI9sYQR1a5L22A17DI9sYQR1a5D22A15DI9sYQR1a5L22A15DI9sYwR1a5L22A15DI9sYQR1a5L22A17DI9sYQR1a5L22A15DI9sYQR1a5D22A15DI9sYQR1a5L22A17DI9sYQR1a5D22A17DI9sYwR1a5D22A17DI9sYwR1a5D22A17DI9sYQR1a5D22A17DI9sYQR1a5D22A15DI9sYQR1a5D22A15DI9sYQR1a5D22A17DI9sYQR1a5L22A17DAAD/f/9//n8AAP9//3/+fwAA/3//f/5//38AAP//AAD/fwAA//8AAP9/AAD//wAA/////wAA/z//////AAD/P/////8AAP8/AAD/f/9//n8AAP9//3/+fwAA/3//f/5//3//fwAA/z//f/9/AAD/P/9//38AAP8//3//////AAD/f/////8AAP9//////wAA/38AAP//AAD/fwAA//8AAP9/AAD//wAA/3//fwAA/z//f/9/AAD/P/9//38AAP8/////f/9//n////9//3/+f////3//f/5//////wAA/z//////AAD/P/////8AAP8//3//////AAD/f/////8AAP9//////wAA////f/9//n////9//3/+f////3//f/5/")
+}]
+
 [node name="Stage_Scenario" type="Node3D" unique_id=673340366 node_paths=PackedStringArray("enemy_spawner")]
 script = ExtResource("1_ffud3")
 enemy_spawner = NodePath("System_EnemySpawner")
@@ -261,12 +274,12 @@ transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.81627
 skin_material = ExtResource("7_vi6mr")
 
 [node name="Skeleton3D" parent="Survivor1" index="1" unique_id=1418949546]
-bones/23/rotation = Quaternion(0.014200193, -0.0002398564, -0.0012575398, 0.9998984)
+bones/23/rotation = Quaternion(0.017112935, -0.00028905264, -0.0015154835, 0.9998524)
 bones/26/scale = Vector3(1, 1, 1)
 bones/28/scale = Vector3(1, 1, 1)
-bones/29/rotation = Quaternion(0.014597118, 0.70524204, -0.009170756, 0.7087571)
+bones/29/rotation = Quaternion(0.017591089, 0.7048332, -0.011051666, 0.70906883)
 bones/38/scale = Vector3(1, 0.9999999, 0.9999999)
-bones/40/rotation = Quaternion(-0.003163262, -0.67451584, 0.0031632853, 0.7382468)
+bones/40/rotation = Quaternion(-0.0038114702, -0.6676582, 0.0038114437, 0.7444484)
 bones/49/scale = Vector3(1, 1, 1)
 bones/54/scale = Vector3(1, 1, 1)
 
@@ -324,14 +337,6 @@ text = "Scrap boxes
 font_size = 24
 outline_size = 8
 
-[node name="road" type="CSGBox3D" parent="." unique_id=1273153144]
-transform = Transform3D(0.8159401, 0, -0.5781365, 0, 1, 0, 0.5781365, 0, 0.8159401, 11.518364, 0.0047175884, -17.830647)
-size = Vector3(19.107, 0.223, 444.029)
-material = ExtResource("13_0hmfh")
-
-[node name="objects" parent="." unique_id=822970622 instance=ExtResource("17_dkvp4")]
-visible = false
-
 [node name="Landscape" type="Node3D" parent="." unique_id=281852768]
 
 [node name="LeafyShrubs1" type="MultiMeshInstance3D" parent="Landscape" unique_id=1472596101]
@@ -356,10 +361,26 @@ multimesh = SubResource("MultiMesh_fckyc")
 [node name="Shrubs2" type="MultiMeshInstance3D" parent="Landscape" unique_id=56944025]
 multimesh = SubResource("MultiMesh_ntnm5")
 
+[node name="plants" parent="Landscape" unique_id=822970622 instance=ExtResource("17_dkvp4")]
+visible = false
+
+[node name="road" type="MeshInstance3D" parent="Landscape" unique_id=1760472289]
+transform = Transform3D(0.8159401, 0, -0.5781365, 0, 1, 0, 0.5781365, 0, 0.8159401, 11.518364, 0.0047175884, -17.830647)
+mesh = SubResource("ArrayMesh_fckyc")
+skeleton = NodePath("../..")
+
+[node name="RoadSign2" parent="Landscape" unique_id=1744728007 instance=ExtResource("21_g72o7")]
+transform = Transform3D(-0.8117516, 0, 0.5840028, 0, 1, 0, -0.5840028, 0, -0.8117516, -60.659874, 1.2516975, 61.968548)
+
+[node name="RoadSign3" parent="Landscape" unique_id=1172338909 instance=ExtResource("21_g72o7")]
+transform = Transform3D(0.81175166, 0, -0.58400273, 0, 1, 0, 0.58400273, 0, 0.81175166, 46.88115, 1.2516975, -43.81204)
+
 [connection signal="damaged" from="MuscleCar/Health" to="." method="car_damaged"]
 [connection signal="died" from="MuscleCar/Health" to="." method="car_destroyed"]
 [connection signal="died" from="MuscleCar/Health" to="MuscleCar/DestructionEffect" method="destroyed"]
 
 [editable path="Survivor1"]
 [editable path="MuscleCar"]
-[editable path="objects"]
+[editable path="Landscape/plants"]
+[editable path="Landscape/RoadSign2"]
+[editable path="Landscape/RoadSign3"]
