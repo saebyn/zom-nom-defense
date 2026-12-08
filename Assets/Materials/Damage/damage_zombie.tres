@@ -8,6 +8,11 @@
 shader = ExtResource("1_shader")
 shader_parameter/placement_noise = ExtResource("2_placement")
 shader_parameter/detail_noise = ExtResource("3_detail")
-shader_parameter/max_coverage = 0.48
 shader_parameter/wound_color = Color(0.25098, 0.145098, 0.133333, 0.88)
 shader_parameter/stain_color = Color(0.458824, 0.239216, 0.192157, 0.48)
+shader_parameter/placement_scale = 1.8
+shader_parameter/detail_scale = 1.5
+shader_parameter/detail_strength = 0.18
+shader_parameter/max_coverage = 0.48
+shader_parameter/wound_inset = 0.1
+shader_parameter/edge_softness = 0.03

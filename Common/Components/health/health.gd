@@ -22,6 +22,8 @@ const COLOR_DEFAULT: Color = Color(0.349, 0.431, 0.286, 1.0) # zombie_flesh from
 ## Lerp weight toward white when tinting the name label (0 = bar color, 1 = pure white)
 const NAME_LABEL_LIGHTEN_WEIGHT: float = 0.55
 
+const CHARACTER_DAMAGE_SHADER := preload("res://Assets/Shaders/damage_character.gdshader")
+const DAMAGE_OFFSET_PARAMETER: StringName = &"damage_offset"
 const DAMAGE_AMOUNT_PARAMETER: StringName = &"damage_amount"
 
 @export_group("Health Settings")
@@ -90,6 +92,8 @@ var damage_numbers: Component_DamageNumbers
 
 ## StyleBoxFlat used to apply fill color to the health bar (created once in _ready)
 var _bar_fill_style: StyleBoxFlat
+
+var _damage_offset := Vector2.ZERO
 
 ## Model mesh instance IDs mapped to the overlays to restore when disabled.
 ## Instance IDs let us skip meshes that are freed after setup.
@@ -175,11 +179,19 @@ func _apply_damage_overlay() -> void:
   if not damage_overlay_material or _damage_meshes.is_empty():
     return
   _active_damage_overlay = damage_overlay_material
+  var is_character := _active_damage_overlay.shader == CHARACTER_DAMAGE_SHADER
+  if is_character and _damage_offset == Vector2.ZERO:
+    # Keep cosmetic variation independent of the gameplay RNG.
+    var rng := RandomNumberGenerator.new()
+    rng.seed = get_instance_id()
+    _damage_offset = Vector2(rng.randf(), rng.randf())
   for mesh_id in _damage_meshes:
     var mesh := instance_from_id(mesh_id) as MeshInstance3D
     if mesh:
       _damage_meshes[mesh_id] = mesh.material_overlay
       mesh.material_overlay = _active_damage_overlay
+      if is_character:
+        mesh.set_instance_shader_parameter(DAMAGE_OFFSET_PARAMETER, _damage_offset)
   _update_damage_amount()
 
 func _remove_damage_overlay() -> void:
@@ -189,6 +201,8 @@ func _remove_damage_overlay() -> void:
     var mesh := instance_from_id(mesh_id) as MeshInstance3D
     if mesh and mesh.material_overlay == _active_damage_overlay:
       mesh.set_instance_shader_parameter(DAMAGE_AMOUNT_PARAMETER, null)
+      if _active_damage_overlay.shader == CHARACTER_DAMAGE_SHADER:
+        mesh.set_instance_shader_parameter(DAMAGE_OFFSET_PARAMETER, null)
       mesh.material_overlay = _damage_meshes[mesh_id]
   _active_damage_overlay = null
 
