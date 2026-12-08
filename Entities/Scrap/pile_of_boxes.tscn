@@ -1,15 +1,33 @@
 [gd_scene format=3 uid="uid://dmaheitw7drsh"]
 
 [ext_resource type="PackedScene" uid="uid://bw7eli0bw14jj" path="res://Entities/Scrap/scrap.tscn" id="1_gn6o2"]
-[ext_resource type="PackedScene" uid="uid://m02e40wp2uxm" path="res://Assets/Models/PileOfBoxes.blend" id="3_iryuc"]
+[ext_resource type="Material" uid="uid://c30fny1ww3h6d" path="res://Assets/Materials/CardbordBox.tres" id="2_gn6o2"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_83go7"]
-size = Vector3(1.20068, 1.03424, 1.17242)
+size = Vector3(1.0832502, 1.03424, 1.1286905)
+
+[sub_resource type="BoxMesh" id="BoxMesh_eoxg0"]
+material = ExtResource("2_gn6o2")
+size = Vector3(0.47557068, 0.50146484, 0.4892273)
 
 [node name="Scrap" unique_id=59139454 instance=ExtResource("1_gn6o2")]
 
-[node name="model" parent="." index="1" unique_id=606914385 instance=ExtResource("3_iryuc")]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." index="2" unique_id=638447752]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.158022, 0.489661, 0.00558281)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." index="1" unique_id=638447752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21673693, 0.489661, 0.027447581)
 shape = SubResource("BoxShape3D_83go7")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." index="4" unique_id=482708788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.012676656, 0.24633789, 0.25038147)
+mesh = SubResource("BoxMesh_eoxg0")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="." index="5" unique_id=1435624215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29746515, 0.24325287, -0.24460322)
+mesh = SubResource("BoxMesh_eoxg0")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="." index="6" unique_id=1086289923]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47740585, 0.24633789, 0.22876137)
+mesh = SubResource("BoxMesh_eoxg0")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="." index="7" unique_id=680474318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.26665205, 0.7395165, -0.032199204)
+mesh = SubResource("BoxMesh_eoxg0")

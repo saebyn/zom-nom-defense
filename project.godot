@@ -126,7 +126,6 @@ scene={
 &"blender/nodes/cameras": false,
 &"blender/nodes/punctual_lights": false,
 &"blender/nodes/visible": 1,
-&"import_script/path": "uid://c0fbmhxkeyso0",
 &"materials/extract": 1,
 &"materials/extract_format": 2,
 &"materials/extract_path": "res://Assets/Materials"
