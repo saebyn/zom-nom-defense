@@ -11,9 +11,9 @@
 [ext_resource type="Resource" uid="uid://conw8uteeyyuk" path="res://Config/Enemies/basic_zombie.tres" id="7_b7d5n"]
 [ext_resource type="Material" uid="uid://b80m8n51hna4r" path="res://Assets/Textures/survivorFemaleA.material" id="7_vi6mr"]
 [ext_resource type="Resource" uid="uid://b0ftbte5tm07i" path="res://Config/Enemies/weak_zombie.tres" id="8_d1ihk"]
-[ext_resource type="PackedScene" uid="uid://ea13ckmsfnt3" path="res://Assets/Models/Muscle.fbx" id="9_5hngp"]
 [ext_resource type="PackedScene" uid="uid://cxtvhj0yxxp2n" path="res://Common/Components/health/health.tscn" id="10_ffud3"]
 [ext_resource type="PackedScene" uid="uid://dmaheitw7drsh" path="res://Entities/Scrap/pile_of_boxes.tscn" id="12_ebqns"]
+[ext_resource type="PackedScene" uid="uid://c8lb6chj3iwc" path="res://Assets/Models/car.glb" id="12_fckyc"]
 [ext_resource type="Material" uid="uid://c5c5m4jh77v7l" path="res://Assets/Materials/Road.tres" id="13_0hmfh"]
 [ext_resource type="PackedScene" path="res://Common/Effects/destruction_effect/destruction_effect.tscn" id="13_destruction"]
 [ext_resource type="PackedScene" uid="uid://cmjldkua5glv8" path="res://Assets/Models/plants.glb" id="17_dkvp4"]
@@ -40,6 +40,22 @@ point_count = 6
 
 [sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ebqns"]
 data = PackedVector3Array(-150, 0.049999997, 150, 150, 0.049999997, 150, -150, -0.049999997, 150, 150, 0.049999997, 150, 150, -0.049999997, 150, -150, -0.049999997, 150, 150, 0.049999997, -150, -150, 0.049999997, -150, 150, -0.049999997, -150, -150, 0.049999997, -150, -150, -0.049999997, -150, 150, -0.049999997, -150, 150, 0.049999997, 150, 150, 0.049999997, -150, 150, -0.049999997, 150, 150, 0.049999997, -150, 150, -0.049999997, -150, 150, -0.049999997, 150, -150, 0.049999997, -150, -150, 0.049999997, 150, -150, -0.049999997, -150, -150, 0.049999997, 150, -150, -0.049999997, 150, -150, -0.049999997, -150, 150, 0.049999997, 150, -150, 0.049999997, 150, 150, 0.049999997, -150, -150, 0.049999997, 150, -150, 0.049999997, -150, 150, 0.049999997, -150, -150, -0.049999997, 150, 150, -0.049999997, 150, -150, -0.049999997, -150, 150, -0.049999997, 150, 150, -0.049999997, -150, -150, -0.049999997, -150)
+
+[sub_resource type="Gradient" id="Gradient_ntnm5"]
+offsets = PackedFloat32Array(0.41163728, 1)
+colors = PackedColorArray(0.2819497, 0.2819497, 0.28194967, 1, 1, 1, 1, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_fckyc"]
+frequency = 0.0116
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_g72o7"]
+noise = SubResource("FastNoiseLite_fckyc")
+color_ramp = SubResource("Gradient_ntnm5")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j3pel"]
+transparency = 1
+blend_mode = 2
+albedo_texture = SubResource("NoiseTexture2D_g72o7")
 
 [sub_resource type="Animation" id="Animation_m8tvj"]
 length = 0.001
@@ -270,16 +286,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0005264282, 0.06142807, 0.
 shape = SubResource("ConcavePolygonShape3D_ebqns")
 
 [node name="Survivor1" parent="." unique_id=49640128 instance=ExtResource("2_xxlxc")]
-transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.8162794, -9.937922, 3.2032154, -9.683429)
+transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.8162794, -9.937922, 3.2757185, -9.683429)
 skin_material = ExtResource("7_vi6mr")
 
 [node name="Skeleton3D" parent="Survivor1" index="1" unique_id=1418949546]
-bones/23/rotation = Quaternion(0.017112935, -0.00028905264, -0.0015154835, 0.9998524)
+bones/23/rotation = Quaternion(0.014481771, -0.00024461208, -0.0012824753, 0.9998944)
 bones/26/scale = Vector3(1, 1, 1)
 bones/28/scale = Vector3(1, 1, 1)
-bones/29/rotation = Quaternion(0.017591089, 0.7048332, -0.011051666, 0.70906883)
+bones/29/rotation = Quaternion(0.014886575, 0.70520294, -0.009352534, 0.70878756)
 bones/38/scale = Vector3(1, 0.9999999, 0.9999999)
-bones/40/rotation = Quaternion(-0.0038114702, -0.6676582, 0.0038114437, 0.7444484)
+bones/40/rotation = Quaternion(-0.0032260085, -0.67385536, 0.0032259056, 0.7388492)
 bones/49/scale = Vector3(1, 1, 1)
 bones/54/scale = Vector3(1, 1, 1)
 
@@ -289,28 +305,28 @@ panic_move_radius = 0.0
 [node name="Marker3D" type="Marker3D" parent="Survivor1" unique_id=1285030783]
 transform = Transform3D(0.8162775, 0, 0.5776578, 0, 1, 0, -0.5776578, 0, 0.8162775, 2.3039732, 2.741463, 3.7111845)
 
-[node name="MuscleCar" parent="." unique_id=1065602798 groups=["buildings"] instance=ExtResource("9_5hngp")]
-transform = Transform3D(1.4573488, 0, -0.84759146, 0, 1.7350003, 0, 0.9414668, 0, 1.3120339, -9.960177, 0, -9.729578)
+[node name="MuscleCar" parent="." unique_id=914317349 instance=ExtResource("12_fckyc")]
+transform = Transform3D(0.8335947, 0, -0.5523765, 0, 1, 0, 0.5523765, 0, 0.8335947, -9.35722, 0.13847971, -10.306868)
 
-[node name="Muscle" parent="MuscleCar" index="0" unique_id=1254183138]
-transform = Transform3D(100, 0, 0, 0, -4.3711384e-06, 99.99999, 0, -99.99999, -4.3711384e-06, 0, 0.6, 0)
+[node name="Muscle" parent="MuscleCar/Car" parent_id_path=PackedInt32Array(914317349, 1186902485) index="0" unique_id=506661931]
+material_overlay = SubResource("StandardMaterial3D_j3pel")
 
-[node name="StaticBody3D" parent="MuscleCar/Muscle" index="0" unique_id=415324209]
-collision_layer = 17
-collision_mask = 0
-
-[node name="Trunk" parent="MuscleCar" index="5" unique_id=1866742032]
-transform = Transform3D(100, 0, 0, 0, 64.28409, 76.59997, 0, -76.59997, 64.28409, 0.0023932643, 1.1999701, -2.0580146)
+[node name="Trunk" parent="MuscleCar/Car" parent_id_path=PackedInt32Array(914317349, 1186902485) index="5" unique_id=1096932979]
+transform = Transform3D(1, 0, 0, 0, 0.7199976, -0.6939766, 0, 0.6939766, 0.7199976, 0.0034370422, 2.0616002, -2.954703)
+material_overlay = SubResource("StandardMaterial3D_j3pel")
 
 [node name="Health" parent="MuscleCar" unique_id=1701891090 node_paths=PackedStringArray("audio_player") instance=ExtResource("10_ffud3")]
+transform = Transform3D(1.7348826, 0, 0.018188834, 0, 1.7350003, 0, -0.020203471, 0, 1.5618942, 0, 1.7278328, 0)
 hitpoints = 5000
 hit_sound = 16
 death_sound = 17
 audio_player = NodePath("../../CarAudio")
 
 [node name="DestructionEffect" parent="MuscleCar" unique_id=289155805 instance=ExtResource("13_destruction")]
+transform = Transform3D(1.7348826, 0, 0.018188834, 0, 1.7350003, 0, -0.020203471, 0, 1.5618942, 0, 0.82165, 0)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="MuscleCar" unique_id=867638814]
+root_node = NodePath("")
 libraries/ = SubResource("AnimationLibrary_wnwmd")
 
 [node name="CarAudio" type="AudioStreamPlayer3D" parent="." unique_id=2009202380]
