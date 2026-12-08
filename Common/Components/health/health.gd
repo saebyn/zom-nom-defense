@@ -22,8 +22,14 @@ const COLOR_DEFAULT: Color = Color(0.349, 0.431, 0.286, 1.0) # zombie_flesh from
 ## Lerp weight toward white when tinting the name label (0 = bar color, 1 = pure white)
 const NAME_LABEL_LIGHTEN_WEIGHT: float = 0.55
 
+const DAMAGE_AMOUNT_PARAMETER: StringName = &"damage_amount"
+
 @export_group("Health Settings")
-@export var hitpoints: int = 1000
+@export var hitpoints: int = 1000:
+  set(value):
+    if hitpoints != value:
+      hitpoints = value
+      _update_damage_amount()
 @export var max_damage_per_hit: float = INF
 @export var disabled: bool:  ## Prevents the entity from taking damage or dying. When true, the unit frame is hidden and hitpoints are not tracked.
   get:
@@ -31,6 +37,21 @@ const NAME_LABEL_LIGHTEN_WEIGHT: float = 0.55
   set(value):
     disabled = value
     _update_display()
+
+@export_group("Damage Visualization")
+@export var damage_overlay_enabled: bool = true:
+  set(value):
+    if damage_overlay_enabled == value:
+      return
+    damage_overlay_enabled = value
+    if value:
+      _apply_damage_overlay()
+    else:
+      _remove_damage_overlay()
+## Custom overlays must declare an instance uniform float named damage_amount.
+@export var damage_overlay_material: ShaderMaterial = preload("res://Assets/Materials/damage_overlay.tres")
+## Model subtrees to cache at startup. An empty array uses the parent entity.
+@export var damage_model_roots: Array[Node3D] = []
 
 @export_group("Visual Settings")
 ## When false the unit frame sprite is hidden entirely (health is still tracked).
@@ -53,7 +74,11 @@ const NAME_LABEL_LIGHTEN_WEIGHT: float = 0.55
 @onready var subviewport := $SubViewportContainer/SubViewport
 @onready var sprite := $Sprite3D
 
-var max_hitpoints: int
+var max_hitpoints: int:
+  set(value):
+    if max_hitpoints != value:
+      max_hitpoints = value
+      _update_damage_amount()
 var dead: bool = false
 
 ## Whether the player is currently hovering over the parent entity
@@ -65,6 +90,11 @@ var damage_numbers: Component_DamageNumbers
 
 ## StyleBoxFlat used to apply fill color to the health bar (created once in _ready)
 var _bar_fill_style: StyleBoxFlat
+
+## Model mesh instance IDs mapped to the overlays to restore when disabled.
+## Instance IDs let us skip meshes that are freed after setup.
+var _damage_meshes: Dictionary[int, Material] = {}
+var _active_damage_overlay: ShaderMaterial
 
 signal died(damage_source: String)
 signal damaged(amount: float, hitpoints: int, damage_source: String)
@@ -122,7 +152,83 @@ func _ready():
   subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
   _update_display()
 
+  # Enemy variants replace their model from the parent's ready signal.
+  if parent and not parent.is_node_ready():
+    parent.ready.connect(_setup_damage_visualization, CONNECT_ONE_SHOT)
+  else:
+    _setup_damage_visualization()
+
   GameManager.speed_changed.connect(_on_game_speed_changed)
+
+func _setup_damage_visualization() -> void:
+  var entity := get_parent()
+  if damage_model_roots.is_empty():
+    _collect_damage_meshes(entity)
+  else:
+    for model_root in damage_model_roots:
+      if is_instance_valid(model_root) and _is_damage_model_root_allowed(model_root, entity):
+        _collect_damage_meshes(model_root)
+  if damage_overlay_enabled:
+    _apply_damage_overlay()
+
+func _apply_damage_overlay() -> void:
+  if not damage_overlay_material or _damage_meshes.is_empty():
+    return
+  _active_damage_overlay = damage_overlay_material
+  for mesh_id in _damage_meshes:
+    var mesh := instance_from_id(mesh_id) as MeshInstance3D
+    if mesh:
+      _damage_meshes[mesh_id] = mesh.material_overlay
+      mesh.material_overlay = _active_damage_overlay
+  _update_damage_amount()
+
+func _remove_damage_overlay() -> void:
+  if not _active_damage_overlay:
+    return
+  for mesh_id in _damage_meshes:
+    var mesh := instance_from_id(mesh_id) as MeshInstance3D
+    if mesh and mesh.material_overlay == _active_damage_overlay:
+      mesh.set_instance_shader_parameter(DAMAGE_AMOUNT_PARAMETER, null)
+      mesh.material_overlay = _damage_meshes[mesh_id]
+  _active_damage_overlay = null
+
+func _update_damage_amount() -> void:
+  if not _active_damage_overlay:
+    return
+  var damage_amount := 0.0
+  if max_hitpoints > 0:
+    damage_amount = 1.0 - clampf(float(hitpoints) / float(max_hitpoints), 0.0, 1.0)
+  for mesh_id in _damage_meshes:
+    var mesh := instance_from_id(mesh_id) as MeshInstance3D
+    if mesh and mesh.material_overlay == _active_damage_overlay:
+      mesh.set_instance_shader_parameter(DAMAGE_AMOUNT_PARAMETER, damage_amount)
+
+func _collect_damage_meshes(node: Node) -> void:
+  if not is_instance_valid(node) or _is_damage_model_boundary(node):
+    return
+  if node is MeshInstance3D:
+    var mesh_id := node.get_instance_id()
+    if _damage_meshes.has(mesh_id):
+      return
+    _damage_meshes[mesh_id] = null
+  for child in node.get_children(true):
+    _collect_damage_meshes(child)
+
+func _is_damage_model_root_allowed(model_root: Node, entity: Node) -> bool:
+  # An explicit root cannot start partway into an excluded subtree.
+  var ancestor := model_root
+  while ancestor and ancestor != entity:
+    if _is_damage_model_boundary(ancestor):
+      return false
+    ancestor = ancestor.get_parent()
+  return true
+
+func _is_damage_model_boundary(node: Node) -> bool:
+  return node is Component_Health or (
+    node != get_parent()
+    and node.has_meta("health_component")
+    and node.get_meta("health_component") is Component_Health
+  )
 
 func _on_game_speed_changed(new_speed: float):
   if new_speed <= 0:

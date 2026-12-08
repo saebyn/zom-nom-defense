@@ -1,5 +1,7 @@
 extends GutTest
 
+const HEALTH_SCENE: PackedScene = preload("res://Common/Components/health/health.tscn")
+
 ## Unit tests for Component_Health visual improvements:
 ## - Dynamic transparency based on HP ratio
 ## - Entity-type-based bar color selection
@@ -8,10 +10,13 @@ extends GutTest
 func _make_health(parent: Node = null) -> Component_Health:
   if not parent:
     parent = Node3D.new()
-  var health_scene = load("res://Common/Components/health/health.tscn")
-  var health: Component_Health = health_scene.instantiate()
-  parent.add_child(health)
+  var health := _attach_health(parent)
   add_child_autofree(parent)
+  return health
+
+func _attach_health(parent: Node) -> Component_Health:
+  var health: Component_Health = HEALTH_SCENE.instantiate()
+  parent.add_child(health)
   return health
 
 ## Helper: create a Node3D with an enemy_type property via an inline script.
@@ -368,3 +373,158 @@ func test_name_label_font_color_override_applied():
 
   assert_true(health.name_label.has_theme_color_override("font_color"),
     "Name label should have a font_color theme override after display update")
+
+
+func _add_mesh(parent: Node, internal_mode := Node.INTERNAL_MODE_DISABLED) -> MeshInstance3D:
+  var mesh := MeshInstance3D.new()
+  mesh.mesh = BoxMesh.new()
+  parent.add_child(mesh, false, internal_mode)
+  return mesh
+
+
+func test_default_damage_overlay_covers_nested_meshes_without_changing_base_materials():
+  var entity := Node3D.new()
+  var mesh := _add_mesh(entity)
+  var model_branch := Node3D.new()
+  entity.add_child(model_branch)
+  var nested_mesh := _add_mesh(model_branch, Node.INTERNAL_MODE_BACK)
+  var surface_material := StandardMaterial3D.new()
+  var override_material := StandardMaterial3D.new()
+  mesh.set_surface_override_material(0, surface_material)
+  nested_mesh.material_override = override_material
+
+  _make_health(entity)
+
+  assert_is(mesh.material_overlay, ShaderMaterial, "No configured roots should use the entity")
+  assert_same(nested_mesh.material_overlay, mesh.material_overlay, "Both meshes should share the overlay")
+  assert_same(mesh.get_surface_override_material(0), surface_material)
+  assert_same(nested_mesh.material_override, override_material)
+
+
+func test_damage_updates_each_mesh_immediately_with_unit_frame_disabled():
+  var first_entity := Node3D.new()
+  var first_mesh := _add_mesh(first_entity)
+  var second_mesh := _add_mesh(first_entity)
+  var health := _make_health(first_entity)
+  health.unit_frame_enabled = false
+
+  var other_entity := Node3D.new()
+  var other_mesh := _add_mesh(other_entity)
+  _make_health(other_entity)
+
+  assert_same(first_mesh.material_overlay, other_mesh.material_overlay)
+  assert_eq(first_mesh.get_instance_shader_parameter(&"damage_amount"), 0.0)
+  health.take_damage(250)
+
+  assert_false(health.sprite.visible, "Model damage should not reveal a disabled unit frame")
+  assert_eq(first_mesh.get_instance_shader_parameter(&"damage_amount"), 0.25)
+  assert_eq(second_mesh.get_instance_shader_parameter(&"damage_amount"), 0.25)
+  assert_eq(other_mesh.get_instance_shader_parameter(&"damage_amount"), 0.0)
+
+
+func test_configured_damage_roots_exclude_unrelated_meshes_and_health_subtrees():
+  var entity := Node3D.new()
+  var body := _add_mesh(entity)
+  var accessory := _add_mesh(body)
+  var unselected_mesh := _add_mesh(entity)
+  var health := _attach_health(entity)
+  var unit_frame_mesh := _add_mesh(health)
+
+  var custom_overlay := ShaderMaterial.new()
+  custom_overlay.shader = load("res://Assets/Shaders/damage_overlay.gdshader")
+  health.damage_overlay_material = custom_overlay
+  health.damage_model_roots.assign([body, accessory, unit_frame_mesh, null])
+  add_child_autofree(entity)
+
+  assert_same(body.material_overlay, custom_overlay, "A root that is a mesh should receive the overlay")
+  assert_same(accessory.material_overlay, custom_overlay)
+  assert_null(unselected_mesh.material_overlay)
+  assert_null(unit_frame_mesh.material_overlay, "Explicit roots must not bypass subtree exclusions")
+
+
+func test_nested_damageable_entity_keeps_its_own_damage_amount():
+  var entity := Node3D.new()
+  var mesh := _add_mesh(entity)
+  var health := _attach_health(entity)
+  var nested_entity := Node3D.new()
+  entity.add_child(nested_entity)
+  var nested_mesh := _add_mesh(nested_entity)
+  var nested_health := _attach_health(nested_entity)
+  health.damage_model_roots.assign([entity, nested_mesh])
+  add_child_autofree(entity)
+
+  nested_health.take_damage(750)
+  health.take_damage(250)
+
+  assert_eq(mesh.get_instance_shader_parameter(&"damage_amount"), 0.25)
+  assert_eq(nested_mesh.get_instance_shader_parameter(&"damage_amount"), 0.75,
+    "Neither recursive traversal nor a root inside the nested entity should claim its mesh")
+
+
+func test_damage_overlay_can_be_disabled_without_losing_an_existing_overlay():
+  var entity := Node3D.new()
+  var mesh := _add_mesh(entity)
+  var existing_overlay := StandardMaterial3D.new()
+  mesh.material_overlay = existing_overlay
+  var health := _attach_health(entity)
+  health.damage_overlay_enabled = false
+  add_child_autofree(entity)
+
+  health.take_damage(250)
+  assert_same(mesh.material_overlay, existing_overlay)
+  assert_null(mesh.get_instance_shader_parameter(&"damage_amount"))
+
+  health.damage_overlay_enabled = true
+  assert_is(mesh.material_overlay, ShaderMaterial)
+  assert_eq(mesh.get_instance_shader_parameter(&"damage_amount"), 0.25)
+
+  health.damage_overlay_enabled = false
+  health.take_damage(250)
+  assert_same(mesh.material_overlay, existing_overlay, "Disabling should restore the original overlay")
+  assert_null(mesh.get_instance_shader_parameter(&"damage_amount"))
+
+
+func test_damage_amount_tracks_direct_health_changes_and_stays_in_range():
+  var entity := Node3D.new()
+  var mesh := _add_mesh(entity)
+  var health := _make_health(entity)
+
+  health.hitpoints = 750
+  assert_eq(mesh.get_instance_shader_parameter(&"damage_amount"), 0.25)
+  health.max_hitpoints = 1500
+  assert_eq(mesh.get_instance_shader_parameter(&"damage_amount"), 0.5)
+  health.hitpoints = 1750
+  assert_eq(mesh.get_instance_shader_parameter(&"damage_amount"), 0.0)
+  health.take_damage(2000)
+  assert_eq(mesh.get_instance_shader_parameter(&"damage_amount"), 1.0)
+  health.max_hitpoints = 0
+  assert_eq(mesh.get_instance_shader_parameter(&"damage_amount"), 0.0)
+
+
+func test_damage_overlay_uses_the_model_installed_during_entity_ready():
+  var entity := Node3D.new()
+  var placeholder := _add_mesh(entity)
+  var replacement := MeshInstance3D.new()
+  replacement.mesh = BoxMesh.new()
+  entity.ready.connect(func() -> void:
+    entity.remove_child(placeholder)
+    placeholder.free()
+    entity.add_child(replacement)
+  , CONNECT_ONE_SHOT)
+  var health := _make_health(entity)
+
+  health.take_damage(250)
+  assert_is(replacement.material_overlay, ShaderMaterial)
+  assert_eq(replacement.get_instance_shader_parameter(&"damage_amount"), 0.25)
+
+
+func test_damage_updates_continue_after_a_cached_mesh_is_freed():
+  var entity := Node3D.new()
+  var removed_mesh := _add_mesh(entity)
+  var remaining_mesh := _add_mesh(entity)
+  var health := _make_health(entity)
+
+  removed_mesh.free()
+  health.take_damage(250)
+
+  assert_eq(remaining_mesh.get_instance_shader_parameter(&"damage_amount"), 0.25)

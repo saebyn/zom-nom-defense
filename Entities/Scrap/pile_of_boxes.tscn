@@ -12,6 +12,9 @@ size = Vector3(0.47557068, 0.50146484, 0.4892273)
 
 [node name="Scrap" unique_id=59139454 instance=ExtResource("1_gn6o2")]
 
+[node name="Health" parent="." index="0" unique_id=1689318852]
+damage_overlay_enabled = false
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." index="1" unique_id=638447752]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.21673693, 0.489661, 0.027447581)
 shape = SubResource("BoxShape3D_83go7")

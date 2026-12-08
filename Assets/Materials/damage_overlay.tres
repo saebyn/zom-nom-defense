@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dkl8uwosg0rdc"]
+
+[ext_resource type="Shader" uid="uid://cf4qpgk5r6h4a" path="res://Assets/Shaders/damage_overlay.gdshader" id="1_shader"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_damage"]
+frequency = 0.055
+fractal_octaves = 3
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_damage"]
+width = 128
+height = 128
+noise = SubResource("FastNoiseLite_damage")
+seamless = true
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/damage_noise = SubResource("NoiseTexture2D_damage")
+shader_parameter/damage_color = Color(0.07, 0.05, 0.04, 0.75)
