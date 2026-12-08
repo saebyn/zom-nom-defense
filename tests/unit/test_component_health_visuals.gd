@@ -431,7 +431,7 @@ func test_configured_damage_roots_exclude_unrelated_meshes_and_health_subtrees()
   var unit_frame_mesh := _add_mesh(health)
 
   var custom_overlay := ShaderMaterial.new()
-  custom_overlay.shader = load("res://Assets/Shaders/damage_overlay.gdshader")
+  custom_overlay.shader = load("res://Assets/Shaders/damage_character.gdshader")
   health.damage_overlay_material = custom_overlay
   health.damage_model_roots.assign([body, accessory, unit_frame_mesh, null])
   add_child_autofree(entity)
@@ -528,3 +528,26 @@ func test_damage_updates_continue_after_a_cached_mesh_is_freed():
   health.take_damage(250)
 
   assert_eq(remaining_mesh.get_instance_shader_parameter(&"damage_amount"), 0.25)
+
+
+func test_character_damage_offset_is_shared_stable_and_unique_per_entity():
+  var material := preload("res://Assets/Materials/Damage/damage_survivor.tres")
+  var offsets: Array[Vector2] = []
+  for i in range(2):
+    var entity := Node3D.new()
+    var body := _add_mesh(entity)
+    var head := _add_mesh(entity)
+    var health := _attach_health(entity)
+    health.damage_overlay_material = material
+    add_child_autofree(entity)
+
+    var offset: Vector2 = body.get_instance_shader_parameter(&"damage_offset")
+    offsets.append(offset)
+    assert_eq(head.get_instance_shader_parameter(&"damage_offset"), offset)
+    health.hitpoints /= 2
+    assert_eq(body.get_instance_shader_parameter(&"damage_offset"), offset)
+    health.damage_overlay_enabled = false
+    assert_null(body.get_instance_shader_parameter(&"damage_offset"))
+    health.damage_overlay_enabled = true
+    assert_eq(body.get_instance_shader_parameter(&"damage_offset"), offset)
+  assert_ne(offsets[0], offsets[1])

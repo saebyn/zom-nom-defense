@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dkl8uwosg0rdc"]
+
+[ext_resource type="Shader" uid="uid://cf4qpgk5r6h4a" path="res://Assets/Shaders/damage_structural.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://cf6wcgrk8glxu" path="res://Assets/Textures/Noise/damage_placement.tres" id="2_placement"]
+[ext_resource type="Texture2D" uid="uid://cv7giryn0t70s" path="res://Assets/Textures/Noise/damage_fracture.tres" id="3_fracture"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/placement_noise = ExtResource("2_placement")
+shader_parameter/fracture_noise = ExtResource("3_fracture")
+shader_parameter/placement_scale = 1.0
+shader_parameter/fracture_scale = 1.0
+shader_parameter/fracture_color = Color(0.223529, 0.211765, 0.2, 0.9)
+shader_parameter/initial_fracture_width = 0.03
+shader_parameter/max_fracture_width = 0.115
+shader_parameter/fracture_softness = 0.022
+shader_parameter/placement_softness = 0.06
+shader_parameter/exposed_color = Color(0.7637902, 0.65796006, 0.6435337, 0.81960785)
+shader_parameter/exposure_start = 0.45
+shader_parameter/exposure_full = 0.85
+shader_parameter/chip_width = 0.17

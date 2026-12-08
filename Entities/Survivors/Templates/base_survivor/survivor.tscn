@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ef5o7bdag8pq" path="res://Entities/Survivors/Templates/base_survivor/survivor.gd" id="1_e1yvt"]
 [ext_resource type="PackedScene" uid="uid://cxtvhj0yxxp2n" path="res://Common/Components/health/health.tscn" id="2_5ebp1"]
+[ext_resource type="ShaderMaterial" path="res://Assets/Materials/Damage/damage_survivor.tres" id="3_damage"]
 [ext_resource type="Material" uid="uid://e2ebugibvdmg" path="res://Assets/Textures/survivorMaleB.material" id="4_cn6ui"]
 [ext_resource type="Script" uid="uid://b81o4afla2kvg" path="res://Common/Components/panic_behavior/panic_behavior.gd" id="4_jt1q2"]
 
@@ -1194,6 +1195,7 @@ script = ExtResource("1_e1yvt")
 [node name="Health" parent="." unique_id=850190797 node_paths=PackedStringArray("audio_player") instance=ExtResource("2_5ebp1")]
 visible = false
 hitpoints = 50
+damage_overlay_material = ExtResource("3_damage")
 hit_sound = 19
 death_sound = 5
 audio_player = NodePath("../AudioStreamPlayer3D")

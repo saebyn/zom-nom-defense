@@ -12,6 +12,7 @@
 [ext_resource type="Material" uid="uid://b80m8n51hna4r" path="res://Assets/Textures/survivorFemaleA.material" id="7_vi6mr"]
 [ext_resource type="Resource" uid="uid://b0ftbte5tm07i" path="res://Config/Enemies/weak_zombie.tres" id="8_d1ihk"]
 [ext_resource type="PackedScene" uid="uid://cxtvhj0yxxp2n" path="res://Common/Components/health/health.tscn" id="10_ffud3"]
+[ext_resource type="ShaderMaterial" path="res://Assets/Materials/Damage/damage_metal.tres" id="11_damage"]
 [ext_resource type="PackedScene" uid="uid://dmaheitw7drsh" path="res://Entities/Scrap/pile_of_boxes.tscn" id="12_ebqns"]
 [ext_resource type="PackedScene" uid="uid://c8lb6chj3iwc" path="res://Assets/Models/car.glb" id="12_fckyc"]
 [ext_resource type="Material" uid="uid://c5c5m4jh77v7l" path="res://Assets/Materials/Road.tres" id="13_0hmfh"]
@@ -305,6 +306,7 @@ transform = Transform3D(1, 0, 0, 0, 0.7199976, -0.6939766, 0, 0.6939766, 0.71999
 [node name="Health" parent="MuscleCar" unique_id=1701891090 node_paths=PackedStringArray("damage_model_roots", "audio_player") instance=ExtResource("10_ffud3")]
 transform = Transform3D(1.7348826, 0, 0.018188834, 0, 1.7350003, 0, -0.020203471, 0, 1.5618942, 0, 1.7278328, 0)
 hitpoints = 5000
+damage_overlay_material = ExtResource("11_damage")
 damage_model_roots = [NodePath("../Car")]
 hit_sound = 16
 death_sound = 17

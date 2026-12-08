@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://bjlvdmndqn0hw" path="res://Entities/Buildings/Templates/buff_building/buff_building.tscn" id="1_a8xu0"]
 [ext_resource type="Script" uid="uid://dxpmn7q530akc" path="res://Common/Effects/buff_line_effect/buff_line_effect.gd" id="1_buff_line"]
 [ext_resource type="PackedScene" uid="uid://coxcwxv0883sd" path="res://Entities/Buildings/Concrete/overcharger_inner.tscn" id="3_rfeoa"]
+[ext_resource type="ShaderMaterial" path="res://Assets/Materials/Damage/damage_metal.tres" id="4_damage"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_j4x72"]
 points = PackedVector3Array(-0.67283964, 0.007586498, -0.70823133, -0.67283964, 0.007586498, 0.69626725, -0.67283964, 0.12620868, -0.70823133, 0.73165894, 0.007586498, -0.70823133, -0.67283964, 0.12620868, 0.69626725, 0.73165894, 0.007586498, 0.69626725, -0.45051226, 0.94049186, -0.48590395, 0.73165894, 0.12620868, -0.70823133, -0.45051226, 0.94049186, 0.4739399, 0.73165894, 0.12620868, 0.69626725, 0.5093316, 0.94049186, -0.48590395, 0.5093316, 0.94049186, 0.4739399)
@@ -14,6 +15,9 @@ points = PackedVector3Array(-0.37381542, 0.8720087, 0, -0.34542066, 0.8720087, -
 buff_type = 1
 buff_amount = 0.3999999999999999
 mesh_instances = [NodePath("Overcharger/Base_Overcharger"), NodePath("Overcharger/Cylinder"), NodePath("Overcharger/Cylinder_001"), NodePath("Overcharger/LanternPost")]
+
+[node name="Health" parent="." index="0" unique_id=1834854437]
+damage_overlay_material = ExtResource("4_damage")
 
 [node name="BuffLineEffect" type="Node3D" parent="." index="4" unique_id=613513737]
 script = ExtResource("1_buff_line")

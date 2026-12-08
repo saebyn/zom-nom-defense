@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Assets/Shaders/damage_structural.gdshader" id="1_shader"]
+[ext_resource type="NoiseTexture2D" path="res://Assets/Textures/Noise/damage_placement.tres" id="2_placement"]
+[ext_resource type="NoiseTexture2D" path="res://Assets/Textures/Noise/damage_fracture.tres" id="3_fracture"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/placement_noise = ExtResource("2_placement")
+shader_parameter/fracture_noise = ExtResource("3_fracture")
+shader_parameter/fracture_scale = 0.9
+shader_parameter/max_fracture_width = 0.095
+shader_parameter/chip_width = 0.14
+shader_parameter/fracture_color = Color(0.160784, 0.105882, 0.070588, 0.9)
+shader_parameter/exposed_color = Color(0.858824, 0.705882, 0.482353, 0.82)

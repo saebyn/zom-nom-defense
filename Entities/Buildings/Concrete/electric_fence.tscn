@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://c4a2vg4id0rom" path="res://Common/Components/dot_effect/dot_effect.gd" id="3_oxi2c"]
 [ext_resource type="Script" uid="uid://c7bdetuss8stb" path="res://Common/Components/idle_sounds/idle_sounds.gd" id="4_bm5ut"]
 [ext_resource type="PackedScene" uid="uid://djngqa31swb2b" path="res://Entities/Buildings/Concrete/electric_fence_inner.tscn" id="5_glp0e"]
+[ext_resource type="ShaderMaterial" path="res://Assets/Materials/Damage/damage_metal.tres" id="6_damage"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_oxi2c"]
 size = Vector3(2.45456, 1.86517, 0.288818)
@@ -24,6 +25,7 @@ metadata/dot_effect_component = Object(Area3D,"unique_name_in_owner":false,"proc
 
 [node name="Health" parent="." unique_id=1774050846 node_paths=PackedStringArray("audio_player") instance=ExtResource("2_svflr")]
 hitpoints = 300
+damage_overlay_material = ExtResource("6_damage")
 hit_sound = 16
 death_sound = 17
 audio_player = NodePath("../AudioStreamPlayer3D")

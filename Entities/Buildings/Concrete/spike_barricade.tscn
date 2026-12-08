@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bdo7p56suq8gm" path="res://Common/Components/passive_damage/passive_damage.gd" id="2_vxr3d"]
 [ext_resource type="PackedScene" uid="uid://cxtvhj0yxxp2n" path="res://Common/Components/health/health.tscn" id="3_wobsg"]
 [ext_resource type="PackedScene" uid="uid://ce6dcua43thub" path="res://Entities/Buildings/Concrete/spike_barricade_inner.tscn" id="4_kn7bl"]
+[ext_resource type="ShaderMaterial" path="res://Assets/Materials/Damage/damage_wood.tres" id="5_damage"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vxr3d"]
 size = Vector3(1.15808, 1.9043, 3.12)
@@ -44,6 +45,7 @@ bus = &"Sound Effects"
 
 [node name="Health" parent="." unique_id=1245556674 node_paths=PackedStringArray("audio_player") instance=ExtResource("3_wobsg")]
 hitpoints = 300
+damage_overlay_material = ExtResource("5_damage")
 hit_sound = 16
 death_sound = 17
 audio_player = NodePath("../AudioStreamPlayer3D")
