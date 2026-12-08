@@ -158,7 +158,11 @@ script = ExtResource("2_6y5ob")
 rotation_speed = 360.0
 aim_margin = 0.1
 attack_particle_system = NodePath("turret/TurretYaw/Top/Barrel/GPUParticles3D")
+effect_range = 15.0
 mesh_instances = [NodePath("turret/TurretBase/Leg_000"), NodePath("turret/TurretBase/Leg_001"), NodePath("turret/TurretBase/Leg_002"), NodePath("turret/TurretBase/Screw"), NodePath("turret/TurretBase/Table"), NodePath("turret/TurretYaw/Top/Barrel"), NodePath("turret/TurretYaw/Top/BarrelStraps"), NodePath("turret/TurretBase/ScrewBase")]
+
+[node name="Health" parent="." index="0" unique_id=1834854437 node_paths=PackedStringArray("damage_model_roots")]
+damage_model_roots = [NodePath("../turret")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." index="1" unique_id=765644085]
 transform = Transform3D(1.74, 0, 0, 0, 1.74, 0, 0, 0, 1.74, 0.234956, 1.8958529, 0.0292969)
@@ -173,7 +177,7 @@ crit_sound = 2
 
 [node name="turret" parent="." index="3" unique_id=612672850 instance=ExtResource("5_ktni2")]
 
-[node name="Barrel" parent="turret/TurretYaw/Top" parent_id_path=PackedInt32Array(612672850, 757271399) index="0" unique_id=817625150]
+[node name="Barrel" parent="turret/TurretYaw/Top" parent_id_path=PackedInt32Array(612672850, 2134451430) index="0" unique_id=1097877971]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.274, 0)
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="turret/TurretYaw/Top/Barrel" index="0" unique_id=1721422763]

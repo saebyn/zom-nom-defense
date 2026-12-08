@@ -281,12 +281,12 @@ transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.81627
 skin_material = ExtResource("7_vi6mr")
 
 [node name="Skeleton3D" parent="Survivor1" index="1" unique_id=1418949546]
-bones/23/rotation = Quaternion(0.016010031, -0.00027042677, -0.0014178146, 0.99987084)
+bones/23/rotation = Quaternion(0.018046653, -0.00030482266, -0.001598167, 0.9998359)
 bones/26/scale = Vector3(1, 1, 1)
 bones/28/scale = Vector3(1, 1, 1)
-bones/29/rotation = Quaternion(0.016457448, 0.7049892, -0.010339455, 0.7089517)
+bones/29/rotation = Quaternion(0.018777607, 0.7046683, -0.011797105, 0.70919037)
 bones/38/scale = Vector3(1, 0.9999999, 0.9999999)
-bones/40/rotation = Quaternion(-0.0035660872, -0.6702611, 0.0035660956, 0.74210817)
+bones/40/rotation = Quaternion(-0.004159191, -0.66395384, 0.004159191, 0.74775046)
 bones/49/scale = Vector3(1, 1, 1)
 bones/54/scale = Vector3(1, 1, 1)
 
