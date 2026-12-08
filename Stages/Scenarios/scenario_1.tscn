@@ -311,7 +311,6 @@ death_sound = 17
 audio_player = NodePath("../../CarAudio")
 
 [node name="DestructionEffect" parent="MuscleCar" unique_id=289155805 instance=ExtResource("13_destruction")]
-transform = Transform3D(1.7348826, 0, 0.018188834, 0, 1.7350003, 0, -0.020203471, 0, 1.5618942, 0, 0.82165, 0)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="MuscleCar" unique_id=867638814]
 libraries/ = SubResource("AnimationLibrary_wnwmd")
