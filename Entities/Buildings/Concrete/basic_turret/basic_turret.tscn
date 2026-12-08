@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://got2ohkr26cd" path="res://Assets/Textures/fire_particle.png" id="4_2a5gv"]
 [ext_resource type="Script" uid="uid://c7bdetuss8stb" path="res://Common/Components/idle_sounds/idle_sounds.gd" id="4_cvjpm"]
 [ext_resource type="PackedScene" uid="uid://qr22cm7a0sct" path="res://Entities/Buildings/Concrete/basic_turret/basic_turret_inner.tscn" id="5_ktni2"]
+[ext_resource type="Material" path="res://Assets/Materials/Damage/damage_metal.tres" id="6_damage"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sl1jc"]
 size = Vector3(1.26466, 1.16345, 1.03418)
@@ -162,6 +163,7 @@ effect_range = 15.0
 mesh_instances = [NodePath("turret/TurretBase/Leg_000"), NodePath("turret/TurretBase/Leg_001"), NodePath("turret/TurretBase/Leg_002"), NodePath("turret/TurretBase/Screw"), NodePath("turret/TurretBase/Table"), NodePath("turret/TurretYaw/Top/Barrel"), NodePath("turret/TurretYaw/Top/BarrelStraps"), NodePath("turret/TurretBase/ScrewBase")]
 
 [node name="Health" parent="." index="0" unique_id=1834854437 node_paths=PackedStringArray("damage_model_roots")]
+damage_overlay_material = ExtResource("6_damage")
 damage_model_roots = [NodePath("../turret")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." index="1" unique_id=765644085]
@@ -176,6 +178,9 @@ hit_sound = 2
 crit_sound = 2
 
 [node name="turret" parent="." index="3" unique_id=612672850 instance=ExtResource("5_ktni2")]
+
+[node name="TurretYaw" parent="turret" index="1" unique_id=852370576]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.052419107, 1.0306797, 0)
 
 [node name="Barrel" parent="turret/TurretYaw/Top" parent_id_path=PackedInt32Array(612672850, 2134451430) index="0" unique_id=1097877971]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.274, 0)
