@@ -643,7 +643,7 @@ This architecture provides:
 
 ## Camera & Ground Boundaries
 
-Each scenario defines its playable boundary (`scenario.gd` exports):
+Each Scenario defines its gameplay camera pan limits (`scenario.gd` exports):
 
 | Export | Default | Meaning |
 |---|---|---|
@@ -652,10 +652,9 @@ Each scenario defines its playable boundary (`scenario.gd` exports):
 | `boundary_min_z` | `-50` | North edge |
 | `boundary_max_z` | `50` | South edge |
 
-`camera.gd` clamps its **orbit centre** (the ground-level point the camera looks at) to these bounds after every movement or rotation, then adjusts the camera position to maintain the same offset. This prevents the camera from revealing void areas without causing jarring jumps.
+`camera.gd` clamps its **orbit centre** (the ground-level point the camera looks at) to these bounds. The gameplay camera can still see terrain past those limits, depending on its heading and zoom.
 
-This orbit-centre clamping is currently the only enforcement of the playable area: the camera can never pan the view outside the configured scenario boundaries, even if the ground mesh or other geometry extends further.
-When a scenario loads, `main.gd` calls `_configure_boundaries_from_scenario()` to push the scenario's boundary values to `camera.gd`.
+The live Minimap uses the Scenario's `minimap_ground_regions` instead. Assign a rectangular ground collider, or separate rectangular ground meshes if the collider doesn't match the visible terrain. A hidden mesh can describe a region that covers only part of the visible mesh, such as the road between the ground tiles in Car Defense. The Minimap follows the gameplay camera heading, fits all regions, and masks the live view outside them. Without ground regions it shows only markers.
 
 ---
 

@@ -13,10 +13,10 @@
 extends Control
 class_name UI_Minimap
 
-const DEFAULT_WORLD_BOUNDS := AABB(Vector3(-200, 0, -200), Vector3(400, 10, 400))
+const DEFAULT_VIEW_SIZE := 400.0
 const CAMERA_CLEARANCE := 50.0
 
-@export var background_color: Color = Color(0.1, 0.1, 0.1) ## Fill where the overhead view has no geometry
+@export var background_color: Color = Color(0.1, 0.1, 0.1) ## Fill outside the ground footprint
 @export var enemy_color: Color = Color.RED ## Color for enemy dots
 @export var building_color: Color = Color.GRAY ## Color for building markers
 @export var survivor_color: Color = Color.GREEN ## Color for survivor markers
@@ -29,7 +29,8 @@ const CAMERA_CLEARANCE := 50.0
 @onready var world_viewport: SubViewport = $WorldViewport
 @onready var overhead_camera: Camera3D = $WorldViewport/OverheadCamera
 
-var world_bounds: AABB = DEFAULT_WORLD_BOUNDS
+var _ground_regions: Array[PackedVector3Array] = []
+var _ground_masks: Array[PackedVector2Array] = [] # Polygons in normalized viewport coordinates
 var _camera_right := Vector3.RIGHT
 
 # Cached references (lazily refreshed when null/invalid)
@@ -58,10 +59,9 @@ func _process(_delta: float) -> void:
     _on_timer_timeout()
 
 
-## Called by the Scenario/Stage to set the visible world area.
-func update_world_bounds(new_bounds: AABB) -> void:
-  MyLogger.info("Minimap", "Updating world bounds: position=%s, size=%s" % [new_bounds.position, new_bounds.size])
-  world_bounds = new_bounds if new_bounds.size.x > 0.0 and new_bounds.size.z > 0.0 else DEFAULT_WORLD_BOUNDS
+## Set the Scenario's ground regions in world space.
+func update_ground_regions(regions: Array[PackedVector3Array]) -> void:
+  _ground_regions = regions
   _camera_right = _get_gameplay_camera_right()
   _frame_camera()
   _on_timer_timeout()
@@ -79,13 +79,35 @@ func _get_gameplay_camera_right() -> Vector3:
 
 
 func _frame_camera() -> void:
-  var center := world_bounds.get_center()
-  var camera_position := Vector3(center.x, world_bounds.end.y + CAMERA_CLEARANCE, center.z)
   var map_up := Vector3.UP.cross(_camera_right)
+  # Fit all ground in camera-aligned space. Its third axis is world elevation.
+  var basis := Basis(_camera_right, map_up, Vector3.UP)
+  var to_view := basis.transposed()
+  var bounds := AABB()
+  if not _ground_regions.is_empty():
+    bounds.position = to_view * _ground_regions[0][0]
+    for region in _ground_regions:
+      for point in region:
+        bounds = bounds.expand(to_view * point)
+
+  var center := basis * bounds.get_center()
+  var camera_position := center + Vector3.UP * (bounds.size.z * 0.5 + CAMERA_CLEARANCE)
   overhead_camera.look_at_from_position(camera_position, center, map_up)
-  # Fit both projected spans so turning cannot cut off the Scenario corners.
-  var ground_size := Vector3(world_bounds.size.x, 0.0, world_bounds.size.z)
-  overhead_camera.size = maxf(ground_size.dot(_camera_right.abs()), ground_size.dot(map_up.abs()))
+  var span := maxf(bounds.size.x, bounds.size.y)
+  overhead_camera.size = span if span > 0.0 else DEFAULT_VIEW_SIZE
+  _project_ground_masks()
+
+
+func _project_ground_masks() -> void:
+  _ground_masks.clear()
+  for region in _ground_regions:
+    var points := PackedVector2Array()
+    for point in region:
+      points.append(overhead_camera.unproject_position(point) / Vector2(world_viewport.size))
+    var mask := Geometry2D.convex_hull(points)
+    if mask.size() > 3:
+      mask.resize(mask.size() - 1) # The hull repeats its first vertex at the end.
+      _ground_masks.append(mask)
 
 
 ## Timer callback: refresh data snapshot then request a redraw.
@@ -124,7 +146,12 @@ func _refresh_snapshot() -> void:
 func _draw() -> void:
   var rect := Rect2(Vector2.ZERO, size)
   draw_rect(rect, background_color)
-  draw_texture_rect(world_viewport.get_texture(), rect, false)
+  var texture := world_viewport.get_texture()
+  for mask in _ground_masks:
+    var polygon := PackedVector2Array()
+    for uv in mask:
+      polygon.append(uv * size)
+    draw_polygon(polygon, PackedColorArray([Color.WHITE]), mask, texture)
 
   # Buildings (filled rectangles)
   for pos in _building_positions:

@@ -4,6 +4,7 @@ extends Node3D
 @export_category("References")
 @export var enemy_spawner: System_EnemySpawner
 @export var ui: Control
+@export var minimap_ground_regions: Array[Node3D] = [] ## Ground box colliders or rectangular ground meshes that bound the live Minimap.
 
 @export_category("Scenario Settings")
 @export var scenario_environment: Environment ## Custom environment for this scenario (optional)
@@ -63,17 +64,24 @@ func _ready() -> void:
   survivor_count = get_tree().get_nodes_in_group("survivors").size()
   MyLogger.info("Scenario", "Scenario started with %d survivors" % survivor_count)
 
-func get_transformed_aabb() -> AABB:
-  # Get the scenario's local AABB and transform it to world space
-  var aabb := AABB(Vector3.ZERO, Vector3.ZERO)
 
-  for node in get_children():
-    if node is MeshInstance3D:
-      var mesh_aabb: AABB = node.get_mesh().get_aabb()
-      var transformed_aabb = AABB(mesh_aabb.position + node.global_transform.origin, mesh_aabb.size)
-      aabb = aabb.merge(transformed_aabb)
+## Return each ground region's corners in world space so the Minimap can mask them separately.
+func get_minimap_ground_regions() -> Array[PackedVector3Array]:
+  var regions: Array[PackedVector3Array] = []
+  for source in minimap_ground_regions:
+    var bounds: AABB
+    if source is CollisionShape3D and source.shape:
+      bounds = source.shape.get_debug_mesh().get_aabb()
+    elif source is MeshInstance3D and source.mesh:
+      bounds = source.get_aabb()
+    else:
+      continue
+    var corners := PackedVector3Array()
+    for index in 8:
+      corners.append(source.global_transform * bounds.get_endpoint(index))
+    regions.append(corners)
+  return regions
 
-  return aabb
 
 func _process(delta: float) -> void:
   # Update timer if it's running and game is not paused
