@@ -15,15 +15,14 @@ enemy_color = Color(0.8, 0.2, 0.2, 1)
 building_color = Color(0.5, 0.5, 0.5, 1)
 survivor_color = Color(0.2, 0.8, 0.2, 1)
 
-[node name="WorldViewport" type="SubViewport" parent="."]
+[node name="WorldViewport" type="SubViewport" parent="." unique_id=1626720577]
 transparent_bg = true
 size = Vector2i(150, 150)
-render_target_update_mode = 2
 
-[node name="OverheadCamera" type="Camera3D" parent="WorldViewport"]
+[node name="OverheadCamera" type="Camera3D" parent="WorldViewport" unique_id=2083036006]
 cull_mask = 1048573
-current = true
 projection = 1
+current = true
 
 [node name="Timer" type="Timer" parent="." unique_id=965625144]
 autostart = true

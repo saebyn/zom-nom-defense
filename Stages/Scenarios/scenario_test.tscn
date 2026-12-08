@@ -24,9 +24,10 @@ normal_enabled = true
 [sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_7i27l"]
 data = PackedVector3Array(-500, 0.05, 500, 500, 0.05, 500, -500, -0.05, 500, 500, 0.05, 500, 500, -0.05, 500, -500, -0.05, 500, 500, 0.05, -500, -500, 0.05, -500, 500, -0.05, -500, -500, 0.05, -500, -500, -0.05, -500, 500, -0.05, -500, 500, 0.05, 500, 500, 0.05, -500, 500, -0.05, 500, 500, 0.05, -500, 500, -0.05, -500, 500, -0.05, 500, -500, 0.05, -500, -500, 0.05, 500, -500, -0.05, -500, -500, 0.05, 500, -500, -0.05, 500, -500, -0.05, -500, 500, 0.05, 500, -500, 0.05, 500, 500, 0.05, -500, -500, 0.05, 500, -500, 0.05, -500, 500, 0.05, -500, -500, -0.05, 500, 500, -0.05, 500, -500, -0.05, -500, 500, -0.05, 500, 500, -0.05, -500, -500, -0.05, -500)
 
-[node name="scenario_test" type="Node3D" unique_id=1876264623 node_paths=PackedStringArray("enemy_spawner")]
+[node name="scenario_test" type="Node3D" unique_id=1876264623 node_paths=PackedStringArray("enemy_spawner", "minimap_ground_regions")]
 script = ExtResource("1_rircw")
 enemy_spawner = NodePath("System_EnemySpawner")
+minimap_ground_regions = [NodePath("StaticBody3D/CollisionShape3D")]
 scenario_environment = ExtResource("2_7i27l")
 boundary_min_x = -200.0
 boundary_max_x = 200.0

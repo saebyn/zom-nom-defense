@@ -72,11 +72,9 @@ func _load_scenario() -> void:
   GameManager.begin_scenario_attempt()
   add_child(current_scenario)
 
-  # Frame the Minimap with bounds derived from the Scenario's direct MeshInstance3D children.
-  ui.updated_bounding_box.emit(current_scenario.get_transformed_aabb())
-
   # Configure the scenario with the UI reference
   current_scenario.ui = ui
+  ui.minimap_ground_updated.emit(current_scenario.get_minimap_ground_regions())
 
   # Configure boundaries based on scenario settings
   _configure_boundaries_from_scenario()

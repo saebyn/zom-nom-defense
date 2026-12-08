@@ -176,9 +176,10 @@ data = PackedVector3Array(-90, 0.049999997, 90, 90, 0.049999997, 90, -90, -0.049
 material = ExtResource("31_ese2c")
 size = Vector2(180, 180)
 
-[node name="scenario_2" type="Node3D" unique_id=2014309785 node_paths=PackedStringArray("enemy_spawner")]
+[node name="scenario_2" type="Node3D" unique_id=2014309785 node_paths=PackedStringArray("enemy_spawner", "minimap_ground_regions")]
 script = ExtResource("1_bm4tj")
 enemy_spawner = NodePath("System_EnemySpawner")
+minimap_ground_regions = [NodePath("StaticBody3D/CollisionShape3D")]
 scenario_environment = ExtResource("2_vvsim")
 camera_max_size = 70.0
 completion_bonus_xp = 100

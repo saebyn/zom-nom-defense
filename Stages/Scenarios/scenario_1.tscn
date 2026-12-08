@@ -202,9 +202,13 @@ _surfaces = [{
 "vertex_data": PackedByteArray("I9sYwR1a5L22A15DI9sYwR1a5L22A17DI9sYwR1a5D22A17DI9sYQR1a5L22A17DI9sYwR1a5L22A17DI9sYwR1a5L22A15DI9sYwR1a5D22A17DI9sYwR1a5L22A17DI9sYQR1a5L22A17DI9sYwR1a5D22A17DI9sYwR1a5D22A15DI9sYwR1a5L22A15DI9sYwR1a5L22A15DI9sYwR1a5D22A15DI9sYQR1a5D22A15DI9sYQR1a5D22A15DI9sYwR1a5D22A15DI9sYwR1a5D22A17DI9sYwR1a5L22A15DI9sYQR1a5L22A15DI9sYQR1a5L22A17DI9sYQR1a5D22A15DI9sYQR1a5L22A15DI9sYwR1a5L22A15DI9sYQR1a5L22A17DI9sYQR1a5L22A15DI9sYQR1a5D22A15DI9sYQR1a5L22A17DI9sYQR1a5D22A17DI9sYwR1a5D22A17DI9sYwR1a5D22A17DI9sYQR1a5D22A17DI9sYQR1a5D22A15DI9sYQR1a5D22A15DI9sYQR1a5D22A17DI9sYQR1a5L22A17DAAD/f/9//n8AAP9//3/+fwAA/3//f/5//38AAP//AAD/fwAA//8AAP9/AAD//wAA/////wAA/z//////AAD/P/////8AAP8/AAD/f/9//n8AAP9//3/+fwAA/3//f/5//3//fwAA/z//f/9/AAD/P/9//38AAP8//3//////AAD/f/////8AAP9//////wAA/38AAP//AAD/fwAA//8AAP9/AAD//wAA/3//fwAA/z//f/9/AAD/P/9//38AAP8/////f/9//n////9//3/+f////3//f/5//////wAA/z//////AAD/P/////8AAP8//3//////AAD/f/////8AAP9//////wAA////f/9//n////9//3/+f////3//f/5/")
 }]
 
-[node name="Stage_Scenario" type="Node3D" unique_id=673340366 node_paths=PackedStringArray("enemy_spawner")]
+[sub_resource type="PlaneMesh" id="PlaneMesh_minimap_road"]
+size = Vector2(19.107, 300)
+
+[node name="Stage_Scenario" type="Node3D" unique_id=673340366 node_paths=PackedStringArray("enemy_spawner", "minimap_ground_regions")]
 script = ExtResource("1_ffud3")
 enemy_spawner = NodePath("System_EnemySpawner")
+minimap_ground_regions = [NodePath("Landscape/Ground1"), NodePath("Landscape/Ground2"), NodePath("Landscape/road/RoadMinimapRegion")]
 scenario_environment = ExtResource("2_3f6pf")
 camera_max_size = 70.0
 ambience_sounds = Array[ExtResource("3_0hmfh")]([ExtResource("3_8lne4")])
@@ -277,12 +281,12 @@ transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.81627
 skin_material = ExtResource("7_vi6mr")
 
 [node name="Skeleton3D" parent="Survivor1" index="1" unique_id=1418949546]
-bones/23/rotation = Quaternion(0.013722838, -0.00023179324, -0.0012152669, 0.9999051)
+bones/23/rotation = Quaternion(0.016010031, -0.00027042677, -0.0014178146, 0.99987084)
 bones/26/scale = Vector3(1, 1, 1)
 bones/28/scale = Vector3(1, 1, 1)
-bones/29/rotation = Quaternion(0.014106439, 0.70530814, -0.00886248, 0.7087051)
+bones/29/rotation = Quaternion(0.016457448, 0.7049892, -0.010339455, 0.7089517)
 bones/38/scale = Vector3(1, 0.9999999, 0.9999999)
-bones/40/rotation = Quaternion(-0.0030569953, -0.6756344, 0.003057007, 0.7372242)
+bones/40/rotation = Quaternion(-0.0035660872, -0.6702611, 0.0035660956, 0.74210817)
 bones/49/scale = Vector3(1, 1, 1)
 bones/54/scale = Vector3(1, 1, 1)
 
@@ -373,6 +377,11 @@ visible = false
 transform = Transform3D(0.8159401, 0, -0.5781365, 0, 1, 0, 0.5781365, 0, 0.8159401, 11.518364, -0.043682814, -17.830647)
 mesh = SubResource("ArrayMesh_fckyc")
 skeleton = NodePath("../..")
+
+[node name="RoadMinimapRegion" type="MeshInstance3D" parent="Landscape/road" unique_id=755614324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 21.2)
+visible = false
+mesh = SubResource("PlaneMesh_minimap_road")
 
 [node name="RoadSign2" parent="Landscape" unique_id=1744728007 instance=ExtResource("21_g72o7")]
 transform = Transform3D(-0.8117516, 0, 0.5840028, 0, 1, 0, -0.5840028, 0, -0.8117516, -60.659874, 1.2516975, 61.968548)
