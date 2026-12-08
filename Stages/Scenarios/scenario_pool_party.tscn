@@ -16,7 +16,10 @@
 [ext_resource type="PackedScene" uid="uid://dmaheitw7drsh" path="res://Entities/Scrap/pile_of_boxes.tscn" id="10_1rvch"]
 [ext_resource type="PackedScene" uid="uid://gqxp74x4y5rt" path="res://Entities/Buildings/Concrete/picket_fence.tscn" id="11_5e4fb"]
 [ext_resource type="PackedScene" uid="uid://bvjcfug6l2g2w" path="res://Entities/Buildings/Concrete/picket_fence_gate.tscn" id="12_33d01"]
+[ext_resource type="PackedScene" uid="uid://cui2d7wqn08w2" path="res://Assets/Models/pool_lounger.glb" id="13_giv7h"]
 [ext_resource type="Material" uid="uid://c5c5m4jh77v7l" path="res://Assets/Materials/Road.tres" id="14_6mlwk"]
+[ext_resource type="PackedScene" uid="uid://1u42w1qylu4a" path="res://Assets/Models/pooltube.glb" id="14_qoceq"]
+[ext_resource type="PackedScene" uid="uid://65dgngcm1tf" path="res://Assets/Models/mailbox.glb" id="18_sm1os"]
 [ext_resource type="PackedScene" uid="uid://cmjldkua5glv8" path="res://Assets/Models/plants.glb" id="18_tk1oa"]
 [ext_resource type="Material" uid="uid://du28wsvpium8e" path="res://Assets/Materials/Leaves.material" id="19_giv7h"]
 
@@ -295,13 +298,17 @@ size = Vector3(2.053711, 1.4904747, 1.2061653)
 transform = Transform3D(0.9998127, 0, 0.019354492, 0, 1, 0, -0.019354492, 0, 0.9998127, -0.04790353, 0.5613146, -16.437143)
 size = Vector3(2.053711, 0.6817608, 1.2061653)
 
-[node name="sunlounger1" type="CSGBox3D" parent="MainHouseArea" unique_id=2122143595]
-transform = Transform3D(0.98303795, -0.18340234, 0, 0.18340234, 0.98303795, 0, 0, 0, 1, 27.682587, 1.2405117, 20.539825)
-size = Vector3(5.6416016, 0.4857788, 2.505371)
+[node name="PoolLounger" parent="MainHouseArea" unique_id=691474756 instance=ExtResource("13_giv7h")]
+transform = Transform3D(0.17247258, 0, 0.9850143, 0, 1, 0, -0.9850143, 0, 0.17247258, 28.014215, 0.064997315, 28.733921)
 
-[node name="sunlounger2" type="CSGBox3D" parent="MainHouseArea" unique_id=1158168144]
-transform = Transform3D(0.9821771, -0.18324174, -0.041840777, 0.18340234, 0.98303795, 0, 0.04113107, -0.0076736966, 0.9991243, 27.682587, 1.2405117, 25.05405)
-size = Vector3(5.6416016, 0.4857788, 2.505371)
+[node name="PoolLounger2" parent="MainHouseArea" unique_id=793543925 instance=ExtResource("13_giv7h")]
+transform = Transform3D(-0.08750431, 0, 0.9961642, 0, 1, 0, -0.9961642, 0, -0.08750431, 29.28965, 0.064997315, 21.694866)
+
+[node name="PoolTube2" parent="MainHouseArea" unique_id=1019510918 instance=ExtResource("14_qoceq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8404646, 2.8645935, 6.105603)
+
+[node name="PoolTube3" parent="MainHouseArea" unique_id=280598987 instance=ExtResource("14_qoceq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9648714, 2.8645935, 0.66595507)
 
 [node name="Scrap" parent="MainHouseArea" unique_id=59139454 instance=ExtResource("10_1rvch")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 32.275223)
@@ -564,6 +571,39 @@ size = Vector3(157.9979, 1.8688946, 0.5118294)
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 127.74538, 1.1088214, 20.422194)
 size = Vector3(47.98681, 1.8688946, 0.5118294)
 
+[node name="Mailbox2" parent="NeighborhoodArea" unique_id=736039017 instance=ExtResource("18_sm1os")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 93.79709, 1.298536, -18.83403)
+
+[node name="Mailbox4" parent="NeighborhoodArea" unique_id=1935340143 instance=ExtResource("18_sm1os")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 93.79709, 1.298536, 200.45741)
+
+[node name="Mailbox3" parent="NeighborhoodArea" unique_id=2146253508 instance=ExtResource("18_sm1os")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 93.79709, 1.298536, -156.83403)
+
+[node name="Mailbox10" parent="NeighborhoodArea" unique_id=488118044 instance=ExtResource("18_sm1os")]
+transform = Transform3D(1.3113416e-07, 0, -1, 0, 1, 0, 1, 0, 1.3113416e-07, 121.80107, 1.298536, -121.983154)
+
+[node name="Mailbox11" parent="NeighborhoodArea" unique_id=750754987 instance=ExtResource("18_sm1os")]
+transform = Transform3D(1.3113416e-07, 0, -1, 0, 1, 0, 1, 0, 1.3113416e-07, 121.80107, 1.298536, -15.565338)
+
+[node name="Mailbox12" parent="NeighborhoodArea" unique_id=520231471 instance=ExtResource("18_sm1os")]
+transform = Transform3D(1.3113416e-07, 0, -1, 0, 1, 0, 1, 0, 1.3113416e-07, 121.80107, 1.298536, 93.45834)
+
+[node name="Mailbox5" parent="NeighborhoodArea" unique_id=293856921 instance=ExtResource("18_sm1os")]
+transform = Transform3D(1.3113416e-07, 0, -1, 0, 1, 0, 1, 0, 1.3113416e-07, -27.412025, 1.298536, -112.559425)
+
+[node name="Mailbox6" parent="NeighborhoodArea" unique_id=1589696740 instance=ExtResource("18_sm1os")]
+transform = Transform3D(1.3113416e-07, 0, -1, 0, 1, 0, 1, 0, 1.3113416e-07, -27.412025, 1.298536, 118.19155)
+
+[node name="Mailbox7" parent="NeighborhoodArea" unique_id=251789199 instance=ExtResource("18_sm1os")]
+transform = Transform3D(-2.1855693e-07, 0, 1, 0, 1, 0, -1, 0, -2.1855693e-07, -67.4019, 1.298536, 118.19155)
+
+[node name="Mailbox8" parent="NeighborhoodArea" unique_id=575736378 instance=ExtResource("18_sm1os")]
+transform = Transform3D(-2.1855693e-07, 0, 1, 0, 1, 0, -1, 0, -2.1855693e-07, -67.4019, 1.298536, 12.440163)
+
+[node name="Mailbox9" parent="NeighborhoodArea" unique_id=1151640671 instance=ExtResource("18_sm1os")]
+transform = Transform3D(-2.1855693e-07, 0, 1, 0, 1, 0, -1, 0, -2.1855693e-07, -67.4019, 1.298536, -157.48917)
+
 [node name="fence13" type="CSGBox3D" parent="." unique_id=77081508]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1418324, 1.1088214, 174.14694)
 size = Vector3(61.654137, 1.8688946, 0.5118294)
@@ -580,7 +620,7 @@ mesh = SubResource("PlaneMesh_eoxg0")
 skeleton = NodePath("../..")
 
 [node name="Ground2" type="MeshInstance3D" parent="landscape" unique_id=443753598]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.589687, 0, 0.254)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.591305, -1.5258789e-05, 0.09365302)
 mesh = SubResource("PlaneMesh_eoxg0")
 skeleton = NodePath("../..")
 
@@ -598,6 +638,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.27697, 0.01, 0.13690186)
 mesh = SubResource("ArrayMesh_alrwc")
 
 [node name="plants" parent="landscape" unique_id=850478899 instance=ExtResource("18_tk1oa")]
+visible = false
 
 [node name="Grass2" type="MultiMeshInstance3D" parent="landscape" unique_id=554806555]
 multimesh = SubResource("MultiMesh_d1ref")
