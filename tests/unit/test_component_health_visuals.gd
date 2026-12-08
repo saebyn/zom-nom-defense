@@ -431,7 +431,7 @@ func test_configured_damage_roots_exclude_unrelated_meshes_and_health_subtrees()
   var unit_frame_mesh := _add_mesh(health)
 
   var custom_overlay := ShaderMaterial.new()
-  custom_overlay.shader = load("res://Assets/Shaders/damage_overlay.gdshader")
+  custom_overlay.shader = load("res://Assets/Shaders/damage_character.gdshader")
   health.damage_overlay_material = custom_overlay
   health.damage_model_roots.assign([body, accessory, unit_frame_mesh, null])
   add_child_autofree(entity)

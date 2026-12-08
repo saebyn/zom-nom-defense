@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://b27ylmcumxx2r" path="res://Entities/Buildings/Templates/placeable_building/building.tscn" id="1_da0gv"]
 [ext_resource type="PackedScene" uid="uid://csnjo5di1qf5w" path="res://Entities/Buildings/Concrete/crates_inner.tscn" id="2_qaamv"]
+[ext_resource type="ShaderMaterial" path="res://Assets/Materials/Damage/damage_wood.tres" id="3_damage"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5dfv8"]
 size = Vector3(3.673515, 2.3709712, 1.3316269)
@@ -12,6 +13,7 @@ mesh_instances = [NodePath("StackOfCrates/Cube_002")]
 [node name="Health" parent="." index="0" unique_id=1834854437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0152402, 0.4258511, 0)
 hitpoints = 100
+damage_overlay_material = ExtResource("3_damage")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." index="1" unique_id=846593028]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08204496, 1.1953217, 0.19985569)

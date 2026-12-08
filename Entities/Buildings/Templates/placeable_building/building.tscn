@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://xilsmnlbxoyk" path="res://Entities/Buildings/Templates/placeable_building/building.gd" id="1_sl1jc"]
 [ext_resource type="PackedScene" uid="uid://cxtvhj0yxxp2n" path="res://Common/Components/health/health.tscn" id="2_aubd6"]
+[ext_resource type="ShaderMaterial" uid="uid://dkl8uwosg0rdc" path="res://Assets/Materials/Damage/damage_concrete.tres" id="3_damage"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_sl1jc"]
 friction = 0.0
@@ -13,6 +14,7 @@ physics_material_override = SubResource("PhysicsMaterial_sl1jc")
 script = ExtResource("1_sl1jc")
 
 [node name="Health" parent="." unique_id=1834854437 node_paths=PackedStringArray("audio_player") instance=ExtResource("2_aubd6")]
+damage_overlay_material = ExtResource("3_damage")
 hit_sound = 16
 death_sound = 17
 audio_player = NodePath("../AudioStreamPlayer3D")

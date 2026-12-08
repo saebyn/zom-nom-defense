@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cgtng2d2viqh" path="res://Entities/Buildings/Templates/building.gd" id="1_xbvdu"]
 [ext_resource type="PackedScene" uid="uid://cxtvhj0yxxp2n" path="res://Common/Components/health/health.tscn" id="2_5u5g2"]
 [ext_resource type="PackedScene" uid="uid://cnggbul5btmo2" path="res://Assets/Models/picket_fence_gate.glb" id="2_8e1by"]
+[ext_resource type="ShaderMaterial" path="res://Assets/Materials/Damage/damage_wood.tres" id="3_damage"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_sl1jc"]
 friction = 0.0
@@ -20,6 +21,7 @@ metadata/_custom_type_script = "uid://cgtng2d2viqh"
 [node name="Health" parent="." unique_id=1834854437 node_paths=PackedStringArray("audio_player") groups=["navigation_mesh_source_group"] instance=ExtResource("2_5u5g2")]
 visible = false
 hitpoints = 100
+damage_overlay_material = ExtResource("3_damage")
 hit_sound = 16
 death_sound = 17
 audio_player = NodePath("../AudioStreamPlayer3D")

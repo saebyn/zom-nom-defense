@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Assets/Shaders/damage_character.gdshader" id="1_shader"]
+[ext_resource type="NoiseTexture2D" path="res://Assets/Textures/Noise/damage_placement.tres" id="2_placement"]
+[ext_resource type="NoiseTexture2D" path="res://Assets/Textures/Noise/damage_detail.tres" id="3_detail"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/placement_noise = ExtResource("2_placement")
+shader_parameter/detail_noise = ExtResource("3_detail")
+shader_parameter/max_coverage = 0.48
+shader_parameter/wound_color = Color(0.25098, 0.145098, 0.133333, 0.88)
+shader_parameter/stain_color = Color(0.458824, 0.239216, 0.192157, 0.48)

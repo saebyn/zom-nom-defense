@@ -49,7 +49,7 @@ const DAMAGE_AMOUNT_PARAMETER: StringName = &"damage_amount"
     else:
       _remove_damage_overlay()
 ## Custom overlays must declare an instance uniform float named damage_amount.
-@export var damage_overlay_material: ShaderMaterial = preload("res://Assets/Materials/damage_overlay.tres")
+@export var damage_overlay_material: ShaderMaterial = preload("res://Assets/Materials/Damage/damage_concrete.tres")
 ## Model subtrees to cache at startup. An empty array uses the parent entity.
 @export var damage_model_roots: Array[Node3D] = []
 
