@@ -46,29 +46,31 @@ func _add_survivor(hitpoints_override: int = -1) -> Node3D:
   add_child_autofree(survivor)
   return survivor
 
-func test_panic_behavior_initializes():
+func _bone_rotations(skeleton: Skeleton3D) -> Array[Quaternion]:
+  var rotations: Array[Quaternion] = []
+  for bone in skeleton.get_bone_count():
+    rotations.append(skeleton.get_bone_pose_rotation(bone))
+  return rotations
+
+func test_idle_survivor_reacts_only_to_positive_damage():
   var survivor := _add_survivor(2)
-  var panic := survivor.get_node("Component_PanicBehavior") as Component_PanicBehavior
   var health := survivor.get_node("Health") as Component_Health
-  var skeleton := survivor.get_node("Skeleton3D") as Skeleton3D
-  var spine := skeleton.find_bone("Spine")
-  var starting_pose := skeleton.get_bone_pose_rotation(spine)
+  var animation_tree := survivor.get_node("AnimationTree") as AnimationTree
+  var mesh := survivor.mesh as MeshInstance3D
+  var skeleton := mesh.get_node(mesh.skeleton) as Skeleton3D
+  await wait_process_frames(2)
+  var starting_pose := _bone_rotations(skeleton)
+  await wait_until(func(): return _bone_rotations(skeleton) != starting_pose, 0.5)
+  assert_ne(_bone_rotations(skeleton), starting_pose, "The Survivor should animate at idle")
 
-  assert_eq(panic.survivor, survivor, "Survivor should be the parent node")
-  assert_false(panic.is_panicking, "Should not be panicking initially")
-  await wait_until(func(): return skeleton.get_bone_pose_rotation(spine).angle_to(starting_pose) > 0.01, 0.75)
-  assert_gt(skeleton.get_bone_pose_rotation(spine).angle_to(starting_pose), 0.01,
-    "A Survivor should animate at idle before panicking or taking damage")
-
+  watch_signals(animation_tree)
   health.take_damage(0, "test")
-  await wait_until(func(): return not skeleton.position.is_zero_approx(), 0.15)
-  assert_true(skeleton.position.is_zero_approx(), "Zero damage should not shake the Survivor")
+  await wait_process_frames(5)
+  assert_signal_not_emitted(animation_tree.animation_started, "Zero damage should not interrupt idle")
 
   health.take_damage(1, "test")
-  await wait_until(func(): return not skeleton.position.is_zero_approx(), 0.5)
-  assert_false(skeleton.position.is_zero_approx(), "A hit should shake an idle Survivor, even at 1 HP")
-  await wait_until(func(): return skeleton.position.is_zero_approx(), 0.5)
-  assert_true(skeleton.position.is_zero_approx(), "A Survivor should not remain offset after the shake")
+  assert_true(await wait_for_signal(animation_tree.animation_started, 0.5))
+  assert_signal_emitted_with_parameters(animation_tree.animation_started, [&"survivor_hit_reaction"])
 
 func test_panic_detection_radius():
   # Arrange - place enemy far away
@@ -83,51 +85,38 @@ func test_panic_detection_radius():
   # Act & Assert
   assert_true(panic_behavior._check_for_nearby_enemies(), "Should detect enemy within radius")
 
-func test_panic_starts_when_enemy_nearby():
+func test_hit_stops_panic_until_the_hit_reaction_finishes():
   var survivor := _add_survivor()
   var panic := survivor.get_node("Component_PanicBehavior") as Component_PanicBehavior
   var health := survivor.get_node("Health") as Component_Health
-  var skeleton := survivor.get_node("Skeleton3D") as Skeleton3D
-  var leg := skeleton.find_bone("LeftUpperLeg")
-  await wait_process_frames(2)
-  var idle_pose := skeleton.get_bone_pose_rotation(leg)
+  var animation_tree := survivor.get_node("AnimationTree") as AnimationTree
+  # Retry quickly if a random destination happens to be too close to move toward.
+  panic.panic_move_interval = 0.2
 
   enemy_node.global_position = Vector3(5, 0, 0)
-  await wait_until(func(): return panic.is_panicking, 0.5)
-  assert_true(panic.is_panicking, "Should start panicking when enemy nearby")
-  # Keep the Survivor moving long enough to see a full shake, regardless of the random destination.
-  panic.current_panic_destination = Vector3(panic.panic_move_radius, 0, 0)
-  panic.panic_move_speed = 1.0
-  panic.panic_move_interval = 5.0
-  await wait_until(func(): return skeleton.get_bone_pose_rotation(leg).angle_to(idle_pose) > 0.25, 0.5)
-  assert_gt(skeleton.get_bone_pose_rotation(leg).angle_to(idle_pose), 0.25,
-    "A moving Survivor should switch from the idle pose to a running stride")
-
-  var position_before_hit := survivor.position
-  health.take_damage(1, "test")
-  await wait_until(func(): return not skeleton.position.is_zero_approx(), 0.5)
-  assert_false(skeleton.position.is_zero_approx(), "A hit should shake a running Survivor")
-  var leg_pose_during_shake := skeleton.get_bone_pose_rotation(leg)
-  var still_striding := func() -> bool:
-    return not skeleton.position.is_zero_approx() \
-      and skeleton.get_bone_pose_rotation(leg).angle_to(leg_pose_during_shake) > 0.15
-  await wait_until(still_striding, 0.3)
-  assert_true(still_striding.call(), "The running stride should keep animating during the shake")
-
-  await wait_seconds(0.35)
-  assert_true(skeleton.position.is_zero_approx(), "The shake should clear while the Survivor runs")
-  var movement := survivor.position - position_before_hit
-  assert_gt(movement.length(), 0.25,
-    "Panic movement should continue during and after the shake")
+  var spawn := survivor.position
+  await wait_until(func(): return not survivor.position.is_equal_approx(spawn), 1.0)
+  var movement := survivor.position - spawn
+  assert_gt(movement.length(), 0.0, "The Survivor should flee from a nearby Enemy")
   assert_gt(survivor.basis.z.normalized().dot(movement.normalized()), 0.99,
     "The Survivor should face the direction of travel")
 
-  # Reaching a destination stops the run even though the enemy still triggers panic.
-  panic.current_panic_destination = survivor.position
-  await wait_seconds(0.15)
-  assert_true(panic.is_panicking)
-  assert_lt(skeleton.get_bone_pose_rotation(leg).angle_to(idle_pose), 0.15,
-    "A Survivor who stops moving should return to the idle pose")
+  var position_before_hit := survivor.position
+  watch_signals(panic)
+  # Sample at the signal: the Survivor may already be moving again when GUT resumes.
+  var positions_at_reaction_end: Array[Vector3] = []
+  animation_tree.animation_finished.connect(func(clip: StringName):
+    if clip == &"survivor_hit_reaction":
+      positions_at_reaction_end.append(survivor.position)
+  , CONNECT_ONE_SHOT)
+  health.take_damage(1, "test")
+  assert_signal_emitted_with_parameters(panic.movement_changed, [false])
+  assert_true(await wait_for_signal(animation_tree.animation_finished, 2.0), "The hit reaction should finish")
+  assert_eq(positions_at_reaction_end, [position_before_hit], "The Survivor should stay put during the hit reaction")
+
+  await wait_until(func(): return survivor.position.distance_to(position_before_hit) > 0.05, 1.0)
+  assert_gt(survivor.position.distance_to(position_before_hit), 0.05,
+    "An Enemy still nearby should trigger a fresh panic after the hit reaction")
 
 func test_panic_stops_when_enemy_leaves():
   watch_signals(panic_behavior)

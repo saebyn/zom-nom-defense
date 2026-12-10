@@ -29,6 +29,7 @@ var panic_timer: float = 0.0
 var survivor: Node3D # Reference to the parent survivor node
 
 var _is_moving := false
+var _suspended := false
 
 func _ready() -> void:
   # Get reference to parent survivor
@@ -44,7 +45,18 @@ func _ready() -> void:
   
   MyLogger.debug("PanicBehavior", "PanicBehavior initialized successfully for survivor: %s" % survivor.name)
 
+## Cancel the current panic and prevent another until the Survivor can move again.
+func set_suspended(suspended: bool) -> void:
+  _suspended = suspended
+  if _suspended and is_panicking:
+    is_panicking = false
+    _stop_panic()
+
+
 func _process(delta: float) -> void:
+  if _suspended:
+    return
+
   # Check for nearby enemies
   var should_panic = _check_for_nearby_enemies()
   

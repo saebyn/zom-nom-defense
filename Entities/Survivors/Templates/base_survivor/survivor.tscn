@@ -14,7 +14,6 @@ height = 3.724055
 animation = &"survivor_hit_reaction"
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_hit_reaction"]
-filters = ["Skeleton3D"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_idle"]
 animation = &"survivor_idle"
@@ -97,5 +96,6 @@ parameters/HitReaction/request = 0
 [connection signal="damaged" from="Health" to="." method="_on_health_damaged"]
 [connection signal="died" from="Health" to="." method="_on_died"]
 [connection signal="movement_changed" from="Component_PanicBehavior" to="." method="_on_panic_movement_changed"]
+[connection signal="animation_finished" from="AnimationTree" to="." method="_on_animation_tree_animation_finished"]
 
 [editable path="Survivor"]
