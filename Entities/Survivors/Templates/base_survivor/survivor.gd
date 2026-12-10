@@ -1,6 +1,7 @@
 extends Node3D
 
 const HIT_REACTION_REQUEST := &"parameters/HitReaction/request"
+const HIT_REACTION_ANIMATION := &"survivor_hit_reaction"
 const LOCOMOTION_REQUEST := &"parameters/Locomotion/transition_request"
 
 @export var skin_material: StandardMaterial3D
@@ -11,9 +12,10 @@ var health: Component_Health
 var survivor_name: String = "" ## Name of this survivor (from their persistent profile)
 var profile_id: String = "" ## Persistent profile id assigned by SurvivorNameManager
 
-@onready var mesh: MeshInstance3D = $Skeleton3D/characterMedium
+@onready var mesh: MeshInstance3D = $Survivor/Root/Skeleton3D/Mesh
 @onready var animation_tree: AnimationTree = $AnimationTree
 @onready var audio_player: AudioStreamPlayer3D = $AudioStreamPlayer3D
+@onready var panic_behavior: Component_PanicBehavior = $Component_PanicBehavior
 
 func _ready():
   # Assign (or create) a persistent survivor profile.
@@ -64,7 +66,13 @@ func _on_died(damage_source: String = "unknown") -> void:
 func _on_health_damaged(amount: float, hitpoints: int, damage_source: String = "unknown") -> void:
   MyLogger.debug("Survivor.Combat", "Survivor '%s' took %d damage from %s. Remaining HP: %d" % [survivor_name, amount, damage_source, hitpoints])
   if amount > 0.0 and hitpoints > 0:
+    panic_behavior.set_suspended(true)
     animation_tree.set(HIT_REACTION_REQUEST, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+
+
+func _on_animation_tree_animation_finished(animation: StringName) -> void:
+  if animation == HIT_REACTION_ANIMATION:
+    panic_behavior.set_suspended(false)
 
 
 func _on_panic_movement_changed(is_moving: bool) -> void:
