@@ -11,7 +11,7 @@ var health: Component_Health
 var survivor_name: String = "" ## Name of this survivor (from their persistent profile)
 var profile_id: String = "" ## Persistent profile id assigned by SurvivorNameManager
 
-@onready var mesh: MeshInstance3D = $Skeleton3D/characterMedium
+@onready var mesh: MeshInstance3D = $Survivor/Root/Skeleton3D/Mesh
 @onready var animation_tree: AnimationTree = $AnimationTree
 @onready var audio_player: AudioStreamPlayer3D = $AudioStreamPlayer3D
 
