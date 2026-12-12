@@ -31,6 +31,7 @@ func test_pool_party_roof_opens_where_the_gameplay_camera_is_focused() -> void:
   roof.get_parent().remove_child(roof)
   scenario.free()
   viewport.add_child(roof)
+  await wait_process_frames(2)
 
   var visible_roof := _find_roof_surface(roof, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
   var shadow_roof := _find_roof_surface(roof, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
@@ -42,6 +43,14 @@ func test_pool_party_roof_opens_where_the_gameplay_camera_is_focused() -> void:
   rig.global_position = POOL_CENTER
   await wait_process_frames(2)
   assert_true(visible_roof.is_visible_in_tree(), "Looking at the pool leaves the roof on")
+  assert_eq(visible_roof.transparency, 0.0, "The roof is opaque well outside the house")
+
+  # The east roof edge is at X = 81.485. Approach it from the yard.
+  rig.global_position = Vector3(82.985, 0, 0)
+  await wait_process_frames(2)
+  assert_true(visible_roof.is_visible_in_tree(), "The roof is visible within the fade band")
+  assert_almost_eq(visible_roof.transparency, 0.5, 0.01, "Halfway through the fade band, the roof is partly transparent")
+  assert_true(shadow_roof.is_visible_in_tree(), "Fading the roof keeps its shadow active")
 
   rig.global_position = HOUSE_CENTER
   await wait_process_frames(2)
@@ -63,43 +72,72 @@ func test_pool_party_roof_opens_where_the_gameplay_camera_is_focused() -> void:
   rig.global_position = Vector3(29, 0, 10)
   await wait_process_frames(2)
   assert_true(visible_roof.is_visible_in_tree(), "The yard beside the side wing is outside the footprint")
+  assert_eq(visible_roof.transparency, 0.0, "The yard stays outside the fade band too")
 
   rig.global_position = HOUSE_CENTER
   await wait_process_frames(2)
+  rig.global_position = Vector3(82.985, 0, 0)
+  await wait_process_frames(2)
+  assert_almost_eq(visible_roof.transparency, 0.5, 0.01, "Panning out reverses the fade")
   rig.global_position = POOL_CENTER
   await wait_process_frames(2)
   assert_true(visible_roof.is_visible_in_tree(), "Panning away puts the roof back")
   assert_true(shadow_roof.is_visible_in_tree(), "The same caster remains active after the roof closes")
 
 
-func test_cutaway_accepts_an_authored_mesh_and_a_rotated_footprint() -> void:
+func test_cutaway_derives_its_reveal_area_from_a_rotated_mesh_child() -> void:
+  var box := BoxMesh.new()
+  box.size = Vector3(4, 0.5, 2)
   var mesh := MeshInstance3D.new()
-  mesh.mesh = BoxMesh.new()
-  var custom_geometry := PackedScene.new()
-  assert_eq(custom_geometry.pack(mesh), OK)
-  mesh.free()
+  mesh.mesh = box
+  mesh.position.y = 5.0
 
   var roof := CUTAWAY_ROOF.instantiate()
-  roof.roof_geometry = custom_geometry
-  roof.footprint = PackedVector2Array([
-    Vector2(-2, -1), Vector2(2, -1), Vector2(2, 1), Vector2(-2, 1),
-  ])
+  roof.add_child(mesh)
   roof.position = Vector3(4, 0, 6)
   roof.rotation.y = PI / 2.0
   viewport.add_child(roof)
 
-  var visible_roof := _find_roof_surface(roof, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-  assert_is(visible_roof, MeshInstance3D)
-  if not visible_roof:
-    return
-
   rig.global_position = Vector3(4, 0, 7.5)
   await wait_process_frames(2)
-  assert_false(visible_roof.is_visible_in_tree(), "The cutaway follows the longer side of the rotated roof")
+  assert_false(mesh.is_visible_in_tree(), "The cutaway follows the longer side of the rotated roof")
 
   rig.global_position = Vector3(5.5, 0, 6)
   await wait_process_frames(2)
-  assert_true(visible_roof.is_visible_in_tree(), "The cutaway stops beyond the shorter side")
+  assert_true(mesh.is_visible_in_tree(), "The cutaway stops beyond the shorter side")
+
+
+func test_single_l_shaped_mesh_preserves_its_notch_and_uses_both_fade_distances() -> void:
+  var main_section := BoxMesh.new()
+  main_section.size = Vector3(4, 0.5, 10)
+  var wing := BoxMesh.new()
+  wing.size = Vector3(8, 0.5, 5)
+  var builder := SurfaceTool.new()
+  builder.begin(Mesh.PRIMITIVE_TRIANGLES)
+  builder.append_from(main_section, 0, Transform3D.IDENTITY)
+  builder.append_from(wing, 0, Transform3D(Basis.IDENTITY, Vector3(-6, 0, -2.5)))
+  var mesh := MeshInstance3D.new()
+  mesh.mesh = builder.commit()
+  mesh.position.y = 5.0
+
+  var roof := CUTAWAY_ROOF.instantiate() as Effect_CutawayRoof
+  roof.fade_start_distance = 4.0
+  roof.fade_end_distance = 1.0
+  roof.add_child(mesh)
+  viewport.add_child(roof)
+
+  rig.global_position = Vector3(-7, 0, 4.5)
+  await wait_process_frames(2)
+  assert_true(mesh.is_visible_in_tree(), "The notch is outside an L-shaped roof even when authored as one mesh")
+  assert_eq(mesh.transparency, 0.0, "Outside the start distance the roof is opaque")
+
+  rig.global_position = Vector3(-7, 0, 2.5)
+  await wait_process_frames(2)
+  assert_almost_eq(mesh.transparency, 0.5, 0.01, "The configured distances set the fade band")
+
+  rig.global_position = Vector3(-7, 0, 0.75)
+  await wait_process_frames(2)
+  assert_false(mesh.is_visible_in_tree(), "The end distance can hide the roof just outside its edge")
 
 
 func _find_roof_surface(roof: Node3D, casting: GeometryInstance3D.ShadowCastingSetting) -> GeometryInstance3D:

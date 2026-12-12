@@ -1,28 +1,100 @@
-@tool
 class_name Effect_CutawayRoof
 extends Node3D
 
-## A visual-only Node3D scene, such as CSG shapes or imported roof meshes.
-## Use opaque geometry so the shadow copy blocks direct light.
-@export var roof_geometry: PackedScene:
-  set(value):
-    roof_geometry = value
-    if Engine.is_editor_hint() and is_node_ready():
-      _refresh_visible_roof.call_deferred()
+## World-space distance outside the roof where it starts fading.
+@export_range(0.0, 50.0, 0.1, "or_greater", "suffix:m") var fade_start_distance := 3.0
+## Distance outside the roof where it becomes fully hidden. Zero means at the edge.
+@export_range(0.0, 50.0, 0.1, "or_greater", "suffix:m") var fade_end_distance := 0.0
 
-## An outline of the interior on the ground, in this node's local X/Z coordinates.
-@export var footprint: PackedVector2Array
-
-var _visible_roof: Node3D
+var _surfaces: Array[GeometryInstance3D] = []
+var _ground_triangles := PackedVector2Array()
+var _ground_bounds := Rect2()
+var _transparency := 0.0
+var _default_material: StandardMaterial3D
+var _fade_materials: Dictionary[BaseMaterial3D, BaseMaterial3D] = {}
 
 
 func _ready() -> void:
-  _refresh_visible_roof()
-  if Engine.is_editor_hint() or not _visible_roof:
-    set_process(false)
+  set_process(false)
+  # Root CSG shapes finish building their combined mesh on a deferred call.
+  _prepare_roof.call_deferred()
+
+
+func _prepare_roof() -> void:
+  # GeometryInstance3D.transparency only affects rendering in Forward+.
+  var needs_material_fade := RenderingServer.get_current_rendering_method() != "forward_plus"
+  for surface: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+    if not surface.is_visible_in_tree():
+      continue
+    var mesh: Mesh
+    if surface is MeshInstance3D:
+      mesh = surface.mesh
+    elif surface is CSGShape3D and surface.is_root_shape():
+      mesh = surface.bake_static_mesh()
+    if not mesh:
+      continue
+    _project_faces(mesh, surface.global_transform)
+    var caster := _make_mesh_instance(mesh, surface)
+    caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+    var visual := surface
+    if needs_material_fade:
+      if surface is CSGShape3D:
+        # Leave the authored CSG intact in the editor. Fade its combined mesh at runtime.
+        visual = _make_mesh_instance(mesh, surface)
+        visual.material_override = surface.material_override
+        surface.hide()
+      _prepare_fade_materials(visual as MeshInstance3D)
+    visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    _surfaces.append(visual)
+
+  if not _ground_triangles.is_empty():
+    _update_cutaway()
+    set_process(true)
+
+
+func _make_mesh_instance(mesh: Mesh, surface: GeometryInstance3D) -> MeshInstance3D:
+  var instance := MeshInstance3D.new()
+  instance.mesh = mesh
+  instance.layers = surface.layers
+  add_child(instance)
+  instance.global_transform = surface.global_transform
+  return instance
+
+
+func _prepare_fade_materials(surface: MeshInstance3D) -> void:
+  if surface.material_override:
+    surface.material_override = _get_fade_material(surface.material_override)
     return
-  _add_roof_geometry(GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
-  _update_cutaway()
+  for i in surface.mesh.get_surface_count():
+    surface.set_surface_override_material(i, _get_fade_material(surface.get_active_material(i)))
+
+
+func _get_fade_material(material: Material) -> Material:
+  if not material:
+    if not _default_material:
+      _default_material = StandardMaterial3D.new()
+    material = _default_material
+  if not material is BaseMaterial3D:
+    return material
+  var source := material as BaseMaterial3D
+  if not _fade_materials.has(source):
+    _fade_materials[source] = source.duplicate()
+  return _fade_materials[source]
+
+
+func _project_faces(mesh: Mesh, world_transform: Transform3D) -> void:
+  var faces := mesh.get_faces()
+  for i in range(0, faces.size(), 3):
+    var a := _ground_point(world_transform * faces[i])
+    var b := _ground_point(world_transform * faces[i + 1])
+    var c := _ground_point(world_transform * faces[i + 2])
+    if not is_zero_approx((b - a).cross(c - a)):
+      if _ground_triangles.is_empty():
+        _ground_bounds.position = a
+      _ground_bounds = _ground_bounds.expand(a).expand(b).expand(c)
+      _ground_triangles.append(a)
+      _ground_triangles.append(b)
+      _ground_triangles.append(c)
 
 
 func _process(_delta: float) -> void:
@@ -32,42 +104,54 @@ func _process(_delta: float) -> void:
 func _update_cutaway() -> void:
   var viewport := get_viewport()
   var camera := viewport.get_camera_3d()
-  if not camera or footprint.size() < 3:
-    _visible_roof.show()
+  var transparency := 0.0
+  if camera:
+    var focus: Variant = Main_CameraController.project_ground_position(camera, viewport.get_visible_rect().get_center())
+    if focus is Vector3:
+      transparency = _transparency_at(_ground_point(focus))
+  if transparency == _transparency:
     return
-
-  var focus: Variant = Main_CameraController.project_ground_position(
-    camera, viewport.get_visible_rect().get_center()
-  )
-  if focus is Vector3:
-    var local_focus := to_local(focus)
-    _visible_roof.visible = not Geometry2D.is_point_in_polygon(Vector2(local_focus.x, local_focus.z), footprint)
-  else:
-    _visible_roof.show()
-
-
-func _refresh_visible_roof() -> void:
-  if is_instance_valid(_visible_roof):
-    remove_child(_visible_roof)
-    _visible_roof.queue_free()
-  _visible_roof = _add_roof_geometry(GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+  _transparency = transparency
+  for surface in _surfaces:
+    surface.transparency = transparency
+    surface.visible = transparency < 1.0
+  for source in _fade_materials:
+    var material := _fade_materials[source]
+    material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if transparency > 0.0 else source.transparency
+    var color := source.albedo_color
+    color.a *= 1.0 - transparency
+    material.albedo_color = color
 
 
-func _add_roof_geometry(casting: GeometryInstance3D.ShadowCastingSetting) -> Node3D:
-  if not roof_geometry:
-    return null
-  var instance := roof_geometry.instantiate()
-  if not instance is Node3D:
-    instance.free()
-    push_warning("CutawayRoof requires a roof geometry scene with a Node3D root.")
-    return null
-  _set_shadow_casting(instance, casting)
-  add_child(instance)
-  return instance
+func _transparency_at(point: Vector2) -> float:
+  var start := maxf(fade_start_distance, 0.0)
+  var end := clampf(fade_end_distance, 0.0, start)
+  var nearest_bound := point.clamp(_ground_bounds.position, _ground_bounds.end)
+  if point.distance_squared_to(nearest_bound) > start * start:
+    return 0.0
+  var distance := _distance_to_roof(point)
+  if distance <= end:
+    return 1.0
+  if distance >= start:
+    return 0.0
+  return 1.0 - smoothstep(end, start, distance)
 
 
-func _set_shadow_casting(node: Node, casting: GeometryInstance3D.ShadowCastingSetting) -> void:
-  if node is GeometryInstance3D:
-    node.cast_shadow = casting
-  for child in node.get_children():
-    _set_shadow_casting(child, casting)
+func _distance_to_roof(point: Vector2) -> float:
+  # The projection is the union of all triangles, not their bounding box.
+  # A point outside all triangles is nearest to one of their edges.
+  var nearest_squared := INF
+  for i in range(0, _ground_triangles.size(), 3):
+    var a := _ground_triangles[i]
+    var b := _ground_triangles[i + 1]
+    var c := _ground_triangles[i + 2]
+    if Geometry2D.point_is_inside_triangle(point, a, b, c):
+      return 0.0
+    nearest_squared = minf(nearest_squared, point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point, a, b)))
+    nearest_squared = minf(nearest_squared, point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point, b, c)))
+    nearest_squared = minf(nearest_squared, point.distance_squared_to(Geometry2D.get_closest_point_to_segment(point, c, a)))
+  return sqrt(nearest_squared)
+
+
+func _ground_point(point: Vector3) -> Vector2:
+  return Vector2(point.x, point.z)
