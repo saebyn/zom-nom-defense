@@ -10,7 +10,7 @@
 [ext_resource type="Resource" uid="uid://qq6fkgidu0js" path="res://Config/Ambience/scream.tres" id="5_tk1oa"]
 [ext_resource type="Resource" uid="uid://conw8uteeyyuk" path="res://Config/Enemies/basic_zombie.tres" id="5_x75pt"]
 [ext_resource type="PackedScene" uid="uid://b1yehhqyw2nfo" path="res://Entities/Survivors/Templates/base_survivor/survivor.tscn" id="7_536ra"]
-[ext_resource type="Material" uid="uid://gwt7frpeiq8n" path="res://Assets/Materials/grass.tres" id="7_s5o1u"]
+[ext_resource type="Material" uid="uid://clk2lix435g5n" path="res://Assets/Materials/grass.tres" id="7_s5o1u"]
 [ext_resource type="Material" uid="uid://b80m8n51hna4r" path="res://Assets/Textures/survivorFemaleA.material" id="8_1rvch"]
 [ext_resource type="Material" uid="uid://e2ebugibvdmg" path="res://Assets/Textures/survivorMaleB.material" id="9_536ra"]
 [ext_resource type="PackedScene" uid="uid://dmaheitw7drsh" path="res://Entities/Scrap/pile_of_boxes.tscn" id="10_1rvch"]
