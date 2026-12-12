@@ -60,18 +60,19 @@ func _input(event: InputEvent) -> void:
     return
 
   if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
-    var previous_ground: Variant = _ground_position_at(event.position - event.relative)
-    var current_ground: Variant = _ground_position_at(event.position)
+    var previous_ground: Variant = project_ground_position(camera, event.position - event.relative)
+    var current_ground: Variant = project_ground_position(camera, event.position)
     if previous_ground is Vector3 and current_ground is Vector3:
       var movement: Vector3 = previous_ground - current_ground
       movement.y = 0.0
       _move_focus(movement * mouse_drag_speed)
 
 
-func _ground_position_at(screen_position: Vector2) -> Variant:
+## Intersect a gameplay viewport position with the ground, or return null on a miss.
+static func project_ground_position(view_camera: Camera3D, screen_position: Vector2) -> Variant:
   return GROUND_PLANE.intersects_ray(
-    camera.project_ray_origin(screen_position),
-    camera.project_ray_normal(screen_position)
+    view_camera.project_ray_origin(screen_position),
+    view_camera.project_ray_normal(screen_position)
   )
 
 
