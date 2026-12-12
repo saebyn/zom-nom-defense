@@ -277,6 +277,7 @@ material = SubResource("StandardMaterial3D_8hvwh")
 
 [node name="CutawayRoof" parent="MainHouseArea" unique_id=1264511584 instance=ExtResource("20_cutaway")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.485, 0, 0.427)
+editor_preview_transparency = 0.5
 
 [node name="RoofGeometry" type="CSGCombiner3D" parent="MainHouseArea/CutawayRoof" unique_id=203603309]
 
