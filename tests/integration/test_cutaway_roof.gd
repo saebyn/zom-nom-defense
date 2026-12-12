@@ -28,6 +28,8 @@ func test_pool_party_roof_opens_where_the_gameplay_camera_is_focused() -> void:
   if not roof:
     scenario.free()
     return
+  assert_true("editor_preview_transparency" in roof, "The roof exposes a preview setting in the Inspector")
+  roof.set("editor_preview_transparency", 0.6)
   roof.get_parent().remove_child(roof)
   scenario.free()
   viewport.add_child(roof)
