@@ -120,8 +120,9 @@ Simply leave `scenario_environment` as `null` and the scenario will use whatever
 
 ### Cutaway Roofs
 - Instance `Common/Effects/cutaway_roof/cutaway_roof.tscn` beside the house, not inside its CSG combiner.
-- Set **Roof Geometry** to an opaque, visual-only `Node3D` scene (CSG or an authored mesh). The effect uses the same geometry for the visible roof and its shadow-only copy.
-- Set **Footprint** to the interior outline in local X/Z coordinates. When the center of the gameplay view looks into that outline on the ground, the roof hides. Direct sunlight stays blocked, but the Scenario's ambient lighting still applies.
+- Add static, opaque `MeshInstance3D` or CSG geometry as children of `CutawayRoof`. It projects the geometry onto the ground when the Scenario loads, so notches and gaps don't need a separate outline. Roof overhangs count toward the reveal area.
+- **Fade Start Distance** and **Fade End Distance** are world-space distances outside the projected roof. By default the roof starts fading 3 meters away and disappears at the edge. The shadow stays in place throughout.
+- For smooth fading in Compatibility and Mobile, use Godot standard or ORM materials. Custom shaders on those renderers only hide at the end of the fade.
 - Pool Party's central house is a working example.
 
 ### Performance
