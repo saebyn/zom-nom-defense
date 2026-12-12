@@ -22,6 +22,8 @@
 [ext_resource type="PackedScene" uid="uid://65dgngcm1tf" path="res://Assets/Models/mailbox.glb" id="18_sm1os"]
 [ext_resource type="PackedScene" uid="uid://cmjldkua5glv8" path="res://Assets/Models/plants.glb" id="18_tk1oa"]
 [ext_resource type="Material" uid="uid://du28wsvpium8e" path="res://Assets/Materials/Leaves.material" id="19_giv7h"]
+[ext_resource type="PackedScene" path="res://Common/Effects/cutaway_roof/cutaway_roof.tscn" id="20_cutaway"]
+[ext_resource type="PackedScene" path="res://Assets/Models/pool_party_roof.tscn" id="21_roof"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_cnlq6"]
 
@@ -118,6 +120,10 @@ minimap_ground_regions = [NodePath("StaticBody3D/CollisionShape3D")]
 scenario_environment = ExtResource("2_8hvwh")
 camera_max_size = 100.0
 ambience_sounds = Array[ExtResource("3_mkuf8")]([ExtResource("4_gv1kx"), ExtResource("5_tk1oa")])
+boundary_min_x = -75.0
+boundary_max_x = 75.0
+boundary_min_z = -75.0
+boundary_max_z = 75.0
 metadata/_custom_type_script = "uid://nv24k764rct"
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1964702786]
@@ -265,6 +271,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65.37137, 3.1936054, -14.7073
 operation = 2
 size = Vector3(1, 5.7077312, 2.8068542)
 material = SubResource("StandardMaterial3D_8hvwh")
+
+[node name="CutawayRoof" parent="MainHouseArea" unique_id=1264511584 instance=ExtResource("20_cutaway")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.485, 0, 0.427)
+roof_geometry = ExtResource("21_roof")
+footprint = PackedVector2Array(-32.33, -30.94, 22.65, -30.94, 22.65, 30.94, -22.65, 30.94, -22.65, 3.26, -32.33, 3.26)
 
 [node name="PoolSteps" type="CSGCombiner3D" parent="MainHouseArea" unique_id=1100585271 groups=["navigation_mesh_source_group"]]
 use_collision = true
@@ -485,6 +496,12 @@ transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 62.5
 
 [node name="Building48" parent="MainHouseArea/Fence" unique_id=850007634 instance=ExtResource("12_33d01")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 62.488163, 0.2565881, 48.111977)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="MainHouseArea" unique_id=1287428695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 7, 0)
+light_color = Color(0.9018742, 0.8459642, 0.32716942, 1)
+light_energy = 13.843
+omni_range = 24.469
 
 [node name="NeighborhoodArea" type="Node3D" parent="." unique_id=1106285400]
 

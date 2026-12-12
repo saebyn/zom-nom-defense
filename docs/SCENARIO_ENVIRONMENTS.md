@@ -118,6 +118,12 @@ Simply leave `scenario_environment` as `null` and the scenario will use whatever
   └── DirectionalLight3D (moonlight - blue, dim)
   ```
 
+### Cutaway Roofs
+- Instance `Common/Effects/cutaway_roof/cutaway_roof.tscn` beside the house, not inside its CSG combiner.
+- Set **Roof Geometry** to an opaque, visual-only `Node3D` scene (CSG or an authored mesh). The effect uses the same geometry for the visible roof and its shadow-only copy.
+- Set **Footprint** to the interior outline in local X/Z coordinates. When the center of the gameplay view looks into that outline on the ground, the roof hides. Direct sunlight stays blocked, but the Scenario's ambient lighting still applies.
+- Pool Party's central house is a working example.
+
 ### Performance
 - Changing environments is very fast (just swaps the resource)
 - Glow/fog have small performance costs
