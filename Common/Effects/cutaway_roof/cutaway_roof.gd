@@ -1,3 +1,4 @@
+@tool
 class_name Effect_CutawayRoof
 extends Node3D
 
@@ -6,6 +7,14 @@ extends Node3D
 ## Distance outside the roof where it becomes fully hidden. Zero means at the edge.
 @export_range(0.0, 50.0, 0.1, "or_greater", "suffix:m") var fade_end_distance := 0.0
 
+@export_group("Editor Preview", "editor_preview_")
+## Make the roof see-through in the 3D editor. Zero leaves the authored materials on display.
+@export_range(0.0, 0.95, 0.05) var editor_preview_transparency := 0.0:
+  set(value):
+    editor_preview_transparency = value
+    if Engine.is_editor_hint() and is_node_ready():
+      _refresh_editor_preview()
+
 var _surfaces: Array[GeometryInstance3D] = []
 var _ground_triangles := PackedVector2Array()
 var _ground_bounds := Rect2()
@@ -13,11 +22,72 @@ var _transparency := 0.0
 var _default_material: StandardMaterial3D
 var _fade_materials: Dictionary[BaseMaterial3D, BaseMaterial3D] = {}
 
+var _editor_preview_material: StandardMaterial3D
+var _previewed_surfaces: Array[GeometryInstance3D] = []
+var _preview_refresh_queued := false
+
+
+func _enter_tree() -> void:
+  if Engine.is_editor_hint():
+    _queue_editor_preview_refresh()
+
 
 func _ready() -> void:
   set_process(false)
+  if Engine.is_editor_hint():
+    return
   # Root CSG shapes finish building their combined mesh on a deferred call.
   _prepare_roof.call_deferred()
+
+
+func _exit_tree() -> void:
+  if Engine.is_editor_hint():
+    _clear_editor_preview()
+
+
+func _queue_editor_preview_refresh() -> void:
+  if not _preview_refresh_queued:
+    _preview_refresh_queued = true
+    _refresh_editor_preview.call_deferred()
+
+
+func _refresh_editor_preview() -> void:
+  _preview_refresh_queued = false
+  if not is_inside_tree():
+    return
+  if is_zero_approx(editor_preview_transparency):
+    _clear_editor_preview()
+    return
+  if not get_tree().tree_changed.is_connected(_queue_editor_preview_refresh):
+    get_tree().tree_changed.connect(_queue_editor_preview_refresh)
+
+  if not _editor_preview_material:
+    _editor_preview_material = StandardMaterial3D.new()
+    _editor_preview_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    _editor_preview_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+  _editor_preview_material.albedo_color = Color(0.7, 0.8, 1.0, 1.0 - editor_preview_transparency)
+
+  for surface: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+    if surface is MeshInstance3D or (surface is CSGShape3D and surface.is_root_shape()):
+      # Override the rendered instance, not the node or resource read by the game.
+      RenderingServer.instance_geometry_set_material_override(surface.get_instance(), _editor_preview_material.get_rid())
+      if not _previewed_surfaces.has(surface):
+        _previewed_surfaces.append(surface)
+        surface.tree_exiting.connect(_restore_editor_surface.bind(surface))
+
+
+func _clear_editor_preview() -> void:
+  if get_tree().tree_changed.is_connected(_queue_editor_preview_refresh):
+    get_tree().tree_changed.disconnect(_queue_editor_preview_refresh)
+  while not _previewed_surfaces.is_empty():
+    _restore_editor_surface(_previewed_surfaces.back())
+
+
+func _restore_editor_surface(surface: GeometryInstance3D) -> void:
+  _previewed_surfaces.erase(surface)
+  surface.tree_exiting.disconnect(_restore_editor_surface.bind(surface))
+  var material := surface.material_override
+  RenderingServer.instance_geometry_set_material_override(surface.get_instance(), material.get_rid() if material else RID())
 
 
 func _prepare_roof() -> void:
