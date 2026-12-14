@@ -4,6 +4,59 @@ const MAIN_SCENE := preload("res://Stages/Game/main/main.tscn")
 const SCENARIO_CENTER := Vector3(55.0, 0.0, -35.0)
 
 
+func test_minimap_outlines_the_gameplay_view_as_the_camera_moves() -> void:
+  if DisplayServer.get_name() == "headless":
+    pending("Requires a display driver to sample the rendered Minimap.")
+    return
+
+  var main := _start_scenario(_make_collider_scenario())
+  var viewport := main.get_viewport() as SubViewport
+  var minimap := main.get_node("UI/Minimap") as UI_Minimap
+  minimap.update_timer.stop() # Camera movement should not wait for a marker refresh.
+  main.camera_controller.global_position = SCENARIO_CENTER
+  main.camera_controller.yaw_pivot.rotation.y = 0.0
+  main.camera.size = 9.0
+
+  # A 16 x 9 view at 45 degrees covers 16 x 12.73 of the 40-unit wide ground.
+  await _check_outline(viewport, minimap, Rect2i(45, 51, 60, 48))
+  main.camera_controller.global_position.x += 4.0
+  await _check_outline(viewport, minimap, Rect2i(60, 51, 60, 48))
+  main.camera.size = 6.0
+  await _check_outline(viewport, minimap, Rect2i(70, 59, 40, 32))
+  viewport.size = Vector2i(540, 540)
+  await _check_outline(viewport, minimap, Rect2i(79, 59, 22, 32))
+  main.camera_controller.yaw_pivot.rotation.y = PI / 2.0
+  await _check_outline(viewport, minimap, Rect2i(64, 74, 22, 32))
+
+  # At this yaw the ground spans x=30..120. The view extends into the padding.
+  main.camera.size = 28.0
+  await wait_process_frames(2)
+  await RenderingServer.frame_post_draw
+  var image := viewport.get_texture().get_image()
+  var origin := Vector2i(minimap.get_global_rect().position)
+  assert_gt(image.get_pixelv(origin + Vector2i(75, 15)).r, 0.6, "Top edge crosses the ground")
+  assert_lt(image.get_pixelv(origin + Vector2i(25, 15)).r, 0.2, "Outline stops at the ground")
+
+
+func _check_outline(viewport: SubViewport, minimap: UI_Minimap, expected: Rect2i) -> void:
+  await wait_process_frames(2)
+  await RenderingServer.frame_post_draw
+  var image := viewport.get_texture().get_image()
+  var origin := Vector2i(minimap.get_global_rect().position)
+  var center := expected.get_center()
+  for point in [Vector2i(expected.position.x, center.y), Vector2i(expected.end.x, center.y),
+      Vector2i(center.x, expected.position.y), Vector2i(center.x, expected.end.y)]:
+    # Allow a pixel of rounding on the thin line over the green and blue fixture.
+    var brightest := 0.0
+    for x in range(-1, 2):
+      for y in range(-1, 2):
+        brightest = maxf(brightest, image.get_pixelv(origin + point + Vector2i(x, y)).r)
+    assert_gt(brightest, 0.6, "Expected a view edge near %s for %s" % [point, expected])
+  var left := origin + Vector2i(expected.position.x, center.y)
+  assert_lt(image.get_pixelv(left + Vector2i(1, 0)).g, 0.9, "Dark rim contrasts with bright ground")
+  assert_lt(image.get_pixelv(origin + center).r, 0.2, "Ground remains visible inside the outline")
+
+
 func test_live_minimap_shows_ground_beyond_pan_limits_and_masks_padding_as_camera_turns() -> void:
   if DisplayServer.get_name() == "headless":
     pending("Requires a display driver to sample the rendered Minimap.")

@@ -32,6 +32,7 @@ const CAMERA_CLEARANCE := 50.0
 var _ground_regions: Array[PackedVector3Array] = []
 var _ground_masks: Array[PackedVector2Array] = [] # Polygons in normalized viewport coordinates
 var _camera_right := Vector3.RIGHT
+var _view_outline := PackedVector2Array()
 
 # Cached references (lazily refreshed when null/invalid)
 var _enemy_spawner: System_EnemySpawner = null
@@ -57,6 +58,29 @@ func _process(_delta: float) -> void:
     _frame_camera()
     # Reproject markers immediately instead of waiting for the next Timer tick.
     _on_timer_timeout()
+
+  var outline := _project_gameplay_view()
+  if outline != _view_outline:
+    _view_outline = outline
+    queue_redraw()
+
+
+func _project_gameplay_view() -> PackedVector2Array:
+  var camera := get_viewport().get_camera_3d()
+  if not camera or _ground_masks.is_empty():
+    return PackedVector2Array()
+
+  var screen := get_viewport_rect().size
+  var outline := PackedVector2Array()
+  for corner in [Vector2.ZERO, Vector2(screen.x, 0), screen, Vector2(0, screen.y)]:
+    var point = Main_CameraController.GROUND_PLANE.intersects_ray(
+      camera.project_ray_origin(corner), camera.project_ray_normal(corner)
+    )
+    if point == null:
+      return PackedVector2Array()
+    outline.append(overhead_camera.unproject_position(point) * size / Vector2(world_viewport.size))
+  outline.append(outline[0])
+  return outline
 
 
 ## Set the Scenario's ground regions in world space.
@@ -152,6 +176,12 @@ func _draw() -> void:
     for uv in mask:
       polygon.append(uv * size)
     draw_polygon(polygon, PackedColorArray([Color.WHITE]), mask, texture)
+
+    # Clip the view edges, so separate ground regions don't get artificial borders.
+    if not _view_outline.is_empty():
+      for edge in Geometry2D.intersect_polyline_with_polygon(_view_outline, polygon):
+        draw_polyline(edge, Color(0, 0, 0, 0.6), 3.5, true)
+        draw_polyline(edge, Color.WHITE, 1.5, true)
 
   # Buildings (filled rectangles)
   for pos in _building_positions:
