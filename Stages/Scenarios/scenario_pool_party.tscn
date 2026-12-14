@@ -110,12 +110,13 @@ buffer = PackedFloat32Array(-0.9497782, 0, -0.316105, 28.344261, 0, 1.001, 0, 0,
 [sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_1rvch"]
 data = PackedVector3Array(-250, 0.049999997, 250, 250, 0.049999997, 250, -250, -0.049999997, 250, 250, 0.049999997, 250, 250, -0.049999997, 250, -250, -0.049999997, 250, 250, 0.049999997, -250, -250, 0.049999997, -250, 250, -0.049999997, -250, -250, 0.049999997, -250, -250, -0.049999997, -250, 250, -0.049999997, -250, 250, 0.049999997, 250, 250, 0.049999997, -250, 250, -0.049999997, 250, 250, 0.049999997, -250, 250, -0.049999997, -250, 250, -0.049999997, 250, -250, 0.049999997, -250, -250, 0.049999997, 250, -250, -0.049999997, -250, -250, 0.049999997, 250, -250, -0.049999997, 250, -250, -0.049999997, -250, 250, 0.049999997, 250, -250, 0.049999997, 250, 250, 0.049999997, -250, -250, 0.049999997, 250, -250, 0.049999997, -250, 250, 0.049999997, -250, -250, -0.049999997, 250, 250, -0.049999997, 250, -250, -0.049999997, -250, 250, -0.049999997, 250, 250, -0.049999997, -250, -250, -0.049999997, -250)
 
-[node name="Scenario_PoolParty" type="Node3D" unique_id=1630795056 node_paths=PackedStringArray("enemy_spawner", "minimap_ground_regions")]
+[node name="Scenario_PoolParty" type="Node3D" unique_id=1630795056 node_paths=PackedStringArray("enemy_spawner", "minimap_ground_regions", "initial_camera_focus")]
 script = ExtResource("1_amgde")
 enemy_spawner = NodePath("System_EnemySpawner")
 minimap_ground_regions = [NodePath("landscape/StaticBody3D/CollisionShape3D")]
 scenario_environment = ExtResource("2_8hvwh")
 camera_max_size = 100.0
+initial_camera_focus = NodePath("Yard/Pool")
 ambience_sounds = Array[ExtResource("3_mkuf8")]([ExtResource("4_gv1kx"), ExtResource("5_tk1oa")])
 boundary_min_x = -75.0
 boundary_max_x = 75.0
@@ -395,22 +396,22 @@ transform = Transform3D(0.17247258, 0, 0.9850143, 0, 1, 0, -0.9850143, 0, 0.1724
 transform = Transform3D(-0.08750431, 0, 0.9961642, 0, 1, 0, -0.9961642, 0, -0.08750431, 59.341286, 0.064997315, 4.7299843)
 
 [node name="PoolTube2" parent="Yard" unique_id=581906614 instance=ExtResource("16_6f47h")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.854656, 1.9081116, 6.105603)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.854656, 1.38, 3.75)
 
 [node name="PoolTube3" parent="Yard" unique_id=2067195812 instance=ExtResource("16_6f47h")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.04932, 1.9081116, 0.66595507)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.04932, 1.38, 0.66595507)
 
 [node name="Scrap" parent="Yard" unique_id=59139454 instance=ExtResource("17_pe2nn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.312256, 0, 14.431915)
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 40.312256, 0, 14.431915)
 
 [node name="Scrap2" parent="Yard" unique_id=1159866582 instance=ExtResource("17_pe2nn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.312256, 0, 25.023872)
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 40.312256, 0, 25.023872)
 
 [node name="Scrap3" parent="Yard" unique_id=1610067431 instance=ExtResource("17_pe2nn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.09378, 0, 17.896889)
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 49.09378, 0, 17.896889)
 
 [node name="Scrap4" parent="Yard" unique_id=342517889 instance=ExtResource("17_pe2nn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.12664, 0, 22.562122)
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 35.12664, 0, 22.562122)
 
 [node name="Fence" type="Node3D" parent="Yard" unique_id=2074555374]
 

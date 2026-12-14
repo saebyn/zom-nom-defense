@@ -3,8 +3,6 @@ extends GutTest
 const MAIN_SCENE := preload("res://Stages/Game/main/main.tscn")
 const POOL_PARTY := preload("res://Stages/Scenarios/scenario_pool_party.tscn")
 const CUTAWAY_ROOF := preload("res://Common/Effects/cutaway_roof/cutaway_roof.tscn")
-const HOUSE_CENTER := Vector3(58.5, 0, 0)
-const POOL_CENTER := Vector3.ZERO
 
 var viewport: SubViewport
 var rig: Main_CameraController
@@ -23,16 +21,19 @@ func before_each() -> void:
 
 func test_pool_party_roof_opens_where_the_gameplay_camera_is_focused() -> void:
   var scenario := POOL_PARTY.instantiate()
-  var roof := scenario.get_node_or_null("MainHouseArea/CutawayRoof") as Node3D
+  var house: Node3D = scenario.get_node("MainHouse")
+  var pool_center: Vector3 = scenario.get_node("Yard/Pool").position
+  pool_center.y = 0
+  var roof := house.get_node_or_null("House/CutawayRoof") as Node3D
   assert_not_null(roof, "Pool Party has a cutaway roof over the central house")
   if not roof:
     scenario.free()
     return
   assert_true("editor_preview_transparency" in roof, "The roof exposes a preview setting in the Inspector")
   roof.set("editor_preview_transparency", 0.6)
-  roof.get_parent().remove_child(roof)
+  scenario.remove_child(house)
   scenario.free()
-  viewport.add_child(roof)
+  viewport.add_child(house)
   await wait_process_frames(2)
 
   var visible_roof := _find_roof_surface(roof, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
@@ -42,46 +43,47 @@ func test_pool_party_roof_opens_where_the_gameplay_camera_is_focused() -> void:
   if not visible_roof or not shadow_roof:
     return
 
-  rig.global_position = POOL_CENTER
+  rig.global_position = pool_center
   await wait_process_frames(2)
   assert_true(visible_roof.is_visible_in_tree(), "Looking at the pool leaves the roof on")
   assert_eq(visible_roof.transparency, 0.0, "The roof is opaque well outside the house")
 
-  # The east roof edge is at X = 81.485. Approach it from the yard.
-  rig.global_position = Vector3(82.985, 0, 0)
+  # The roof scales with the house, but its three-unit fade band is in world space.
+  var halfway := house.to_global(Vector3(81.485, 0, 0)) + Vector3.RIGHT * 1.5
+  rig.global_position = halfway
   await wait_process_frames(2)
   assert_true(visible_roof.is_visible_in_tree(), "The roof is visible within the fade band")
   assert_almost_eq(visible_roof.transparency, 0.5, 0.01, "Halfway through the fade band, the roof is partly transparent")
   assert_true(shadow_roof.is_visible_in_tree(), "Fading the roof keeps its shadow active")
 
-  rig.global_position = HOUSE_CENTER
+  rig.global_position = house.to_global(Vector3(58.5, 0, 0))
   await wait_process_frames(2)
   assert_false(visible_roof.is_visible_in_tree(), "Looking inside the house opens the roof")
   assert_true(shadow_roof.is_visible_in_tree(), "The cutaway leaves the shadow caster active")
 
   # Just inside the east wall, but the center ray can miss the roof at eave height.
-  rig.global_position = Vector3(80.0, 0, 0)
+  rig.global_position = house.to_global(Vector3(80, 0, 0))
   rig.yaw_pivot.rotate_y(PI / 2.0)
   for size: float in [15.0, 100.0]:
     rig.camera.size = size
     await wait_process_frames(2)
     assert_false(visible_roof.is_visible_in_tree(), "Rotation and zoom leave the centered interior open")
 
-  rig.global_position = Vector3(29, 0, -10)
+  rig.global_position = house.to_global(Vector3(29, 0, -10))
   await wait_process_frames(2)
   assert_false(visible_roof.is_visible_in_tree(), "The house's side wing also opens")
 
-  rig.global_position = Vector3(29, 0, 10)
+  rig.global_position = house.to_global(Vector3(29, 0, 10))
   await wait_process_frames(2)
   assert_true(visible_roof.is_visible_in_tree(), "The yard beside the side wing is outside the footprint")
   assert_eq(visible_roof.transparency, 0.0, "The yard stays outside the fade band too")
 
-  rig.global_position = HOUSE_CENTER
+  rig.global_position = house.to_global(Vector3(58.5, 0, 0))
   await wait_process_frames(2)
-  rig.global_position = Vector3(82.985, 0, 0)
+  rig.global_position = halfway
   await wait_process_frames(2)
   assert_almost_eq(visible_roof.transparency, 0.5, 0.01, "Panning out reverses the fade")
-  rig.global_position = POOL_CENTER
+  rig.global_position = pool_center
   await wait_process_frames(2)
   assert_true(visible_roof.is_visible_in_tree(), "Panning away puts the roof back")
   assert_true(shadow_roof.is_visible_in_tree(), "The same caster remains active after the roof closes")

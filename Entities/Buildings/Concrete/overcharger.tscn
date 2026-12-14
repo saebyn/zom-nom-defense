@@ -32,7 +32,7 @@ shape = SubResource("ConcavePolygonShape3D_radig")
 script = ExtResource("1_buff_line")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." index="7" unique_id=1610162620]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1110864, -0.102586925)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.028, 1.616, -0.018)
 light_color = Color(0.839216, 0.415686, 0.0392157, 1)
 light_size = 0.432
 light_specular = 2.213

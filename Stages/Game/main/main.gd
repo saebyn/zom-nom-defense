@@ -84,6 +84,9 @@ func _load_scenario() -> void:
 
   # Configure camera max zoom/size from scenario settings
   camera_controller.camera_max_size = current_scenario.camera_max_size
+  if current_scenario.initial_camera_focus:
+    var focus := current_scenario.initial_camera_focus.global_position
+    camera_controller.global_position = Vector3(focus.x, 0, focus.z)
 
   MyLogger.info("Main", "Scenario loaded successfully: %s" % scenario_id)
 

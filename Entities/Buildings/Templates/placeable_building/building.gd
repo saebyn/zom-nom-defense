@@ -100,29 +100,30 @@ func place(navigation_region: NavigationRegion3D) -> void:
     MyLogger.error("Building", "PlaceableBuilding must be added to the scene tree before placing.")
     return
 
-  # Create NavigationObstacle3D to affect navigation mesh
-  var nav_obstacle := NavigationObstacle3D.new()
-
-  nav_obstacle.affect_navigation_mesh = true
-  nav_obstacle.global_transform = global_transform
-
-  # set the vertices based on the mesh size
-  var size: Vector3 = Vector3.ONE
+  # Merge in Building space so child offsets and scales are applied before placement yaw.
+  var bounds := AABB()
+  var to_building := global_transform.affine_inverse()
   for mesh_instance in mesh_instances:
-    var aabb = mesh_instance.get_aabb()
-    size.x = max(size.x, aabb.size.x * 0.5)
-    size.y = max(size.y, aabb.size.y * 0.5)
-    size.z = max(size.z, aabb.size.z * 0.5)
+    if mesh_instance and mesh_instance.mesh:
+      var box := (to_building * mesh_instance.global_transform) * mesh_instance.get_aabb()
+      bounds = bounds.merge(box) if bounds.has_surface() else box
 
-  nav_obstacle.vertices = PackedVector3Array([
-    Vector3(-size.x, 0, -size.z),
-    Vector3(size.x, 0, -size.z),
-    Vector3(size.x, 0, size.z),
-    Vector3(-size.x, 0, size.z)
-  ])
-
-  navigation_region.add_child(nav_obstacle)
-  navigation_obstacle = nav_obstacle
+  if bounds.has_surface():
+    # A thin footprint between voxel centers can vanish from the bake.
+    if navigation_region.navigation_mesh:
+      bounds = bounds.grow(navigation_region.navigation_mesh.cell_size * 0.5)
+    navigation_obstacle = NavigationObstacle3D.new()
+    navigation_obstacle.affect_navigation_mesh = true
+    navigation_obstacle.vertices = PackedVector3Array([
+      Vector3(bounds.position.x, 0, bounds.position.z),
+      Vector3(bounds.end.x, 0, bounds.position.z),
+      Vector3(bounds.end.x, 0, bounds.end.z),
+      Vector3(bounds.position.x, 0, bounds.end.z)
+    ])
+    # The region is outside the Building subtree scanned by the navigation bake.
+    navigation_obstacle.add_to_group(navigation_obstacle_group)
+    navigation_region.add_child(navigation_obstacle)
+    navigation_obstacle.global_transform = global_transform
 
   # Ensure the building is in the correct group for navigation
   add_to_group(navigation_obstacle_group)
