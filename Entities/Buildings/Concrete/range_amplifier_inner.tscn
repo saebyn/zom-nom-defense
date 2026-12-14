@@ -4,20 +4,20 @@
 
 [node name="Range Amplifier" unique_id=474465932 instance=ExtResource("1_3tjri")]
 
-[node name="Base" parent="." index="0" unique_id=1806767089]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06484032, 0.0050195456, -0.08020749)
+[node name="Base" parent="." index="0" unique_id=1064891267]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03242016, 0.011709869, -0.040103793)
 
-[node name="Cable_001" parent="." index="1" unique_id=380154152]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.045689583, 1.8157141, 0.08087454)
+[node name="Cable_001" parent="." index="1" unique_id=1972269775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.022845268, 0.9170572, 0.04043722)
 
-[node name="Cable_002" parent="." index="2" unique_id=1506049526]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.032458305, 2.8943887, 0.03920219)
+[node name="Cable_002" parent="." index="2" unique_id=1658680414]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01622963, 1.4563943, 0.019600987)
 
-[node name="Dish" parent="." index="3" unique_id=8902017]
-transform = Transform3D(2.8340516, 0, 0, 0, 2.8340516, 0, 0, 0, 2.8340516, 0.06484032, 2.9138026, -0.08020749)
+[node name="Dish" parent="." index="3" unique_id=193851134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03242016, 1.4661013, -0.040103793)
 
-[node name="Megaphone" parent="." index="4" unique_id=1740634884]
-transform = Transform3D(1.1383488e-06, 3.1830537, 0, -3.1830537, 1.1383488e-06, 0, 0, 0, 3.1830537, -0.27267456, 1.9186207, 0.12054574)
+[node name="Megaphone" parent="." index="4" unique_id=2059061889]
+transform = Transform3D(3.1391644e-07, 0.99999994, 0, -0.99999994, 3.1391644e-07, 0, 0, 0, 1, -0.13633728, 0.96851045, 0.060272813)
 
-[node name="Tower" parent="." index="5" unique_id=251705157]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06484032, 1.8379803, -0.08020749)
+[node name="Tower" parent="." index="5" unique_id=467368375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03242016, 0.9281902, -0.040103793)

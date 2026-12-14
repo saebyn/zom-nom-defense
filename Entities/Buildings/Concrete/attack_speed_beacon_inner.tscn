@@ -4,14 +4,14 @@
 
 [node name="Attack Speed" unique_id=356178538 instance=ExtResource("1_452c0")]
 
-[node name="AmmoBox" parent="." index="0" unique_id=33369392]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.029907227, -0.012254477, 0.0069675446)
+[node name="AmmoBox" parent="." index="0" unique_id=150442146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.014953136, -0.00017517805, 0.0034837723)
 
-[node name="BeltCurve" parent="." index="1" unique_id=1462622112]
-transform = Transform3D(1.8333952, 0, 0, 0, 2.627925, 0, 0, 0, 2.627925, 0.0059690475, 0.5485709, -0.027955055)
+[node name="BeltCurve" parent="." index="1" unique_id=182043201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0029854774, 0.2802375, -0.013977528)
 
-[node name="Link" parent="." index="2" unique_id=1059932457]
-transform = Transform3D(2.627925, 0, 0, 0, 2.627925, 0, 0, 0, 2.627925, 0.02195263, 1.2882488, 0.0059576035)
+[node name="Link" parent="." index="2" unique_id=1919887419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.010977268, 0.65007645, 0.0029788017)
 
-[node name="Round" parent="." index="3" unique_id=7981758]
-transform = Transform3D(2.627925, 0, 0, 0, 2.627925, 0, 0, 0, 2.627925, 0.0019817352, 1.2949046, 0.015029907)
+[node name="Round" parent="." index="3" unique_id=445201297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0009913445, 0.6534043, 0.0075149536)

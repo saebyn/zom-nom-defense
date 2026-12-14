@@ -39,8 +39,14 @@ albedo_color = Color(1, 0, 1, 1)
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.016666668, 1), 0.0, 0.0, 0, 0, Vector2(0.017, 0.05), 0.0, 0.0, 0, 0, Vector2(0.65, 0.05), 0.0, 0.0, 0, 0, Vector2(0.6666667, 0.25), 0.0, 0.0, 0, 0, Vector2(1, 0.25), 0.0, 0.0, 0, 0]
 point_count = 6
 
-[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ebqns"]
-data = PackedVector3Array(-150, 0.049999997, 150, 150, 0.049999997, 150, -150, -0.049999997, 150, 150, 0.049999997, 150, 150, -0.049999997, 150, -150, -0.049999997, 150, 150, 0.049999997, -150, -150, 0.049999997, -150, 150, -0.049999997, -150, -150, 0.049999997, -150, -150, -0.049999997, -150, 150, -0.049999997, -150, 150, 0.049999997, 150, 150, 0.049999997, -150, 150, -0.049999997, 150, 150, 0.049999997, -150, 150, -0.049999997, -150, 150, -0.049999997, 150, -150, 0.049999997, -150, -150, 0.049999997, 150, -150, -0.049999997, -150, -150, 0.049999997, 150, -150, -0.049999997, 150, -150, -0.049999997, -150, 150, 0.049999997, 150, -150, 0.049999997, 150, 150, 0.049999997, -150, -150, 0.049999997, 150, -150, 0.049999997, -150, 150, 0.049999997, -150, -150, -0.049999997, 150, 150, -0.049999997, 150, -150, -0.049999997, -150, 150, -0.049999997, 150, 150, -0.049999997, -150, -150, -0.049999997, -150)
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ntnm5"]
+data = PackedVector3Array(150, 0, 75, -150, 0, 75, 150, 0, -75, -150, 0, 75, -150, 0, -75, 150, 0, -75)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_dy4og"]
+data = PackedVector3Array(-9.5535, -0.111499995, 222.0145, -9.5535, -0.111499995, -222.0145, -9.5535, 0.111499995, -222.0145, 9.5535, -0.111499995, -222.0145, -9.5535, -0.111499995, -222.0145, -9.5535, -0.111499995, 222.0145, -9.5535, 0.111499995, -222.0145, -9.5535, -0.111499995, -222.0145, 9.5535, -0.111499995, -222.0145, -9.5535, 0.111499995, -222.0145, -9.5535, 0.111499995, 222.0145, -9.5535, -0.111499995, 222.0145, -9.5535, -0.111499995, 222.0145, -9.5535, 0.111499995, 222.0145, 9.5535, 0.111499995, 222.0145, 9.5535, 0.111499995, 222.0145, -9.5535, 0.111499995, 222.0145, -9.5535, 0.111499995, -222.0145, -9.5535, -0.111499995, 222.0145, 9.5535, -0.111499995, 222.0145, 9.5535, -0.111499995, -222.0145, 9.5535, 0.111499995, 222.0145, 9.5535, -0.111499995, 222.0145, -9.5535, -0.111499995, 222.0145, 9.5535, -0.111499995, -222.0145, 9.5535, -0.111499995, 222.0145, 9.5535, 0.111499995, 222.0145, 9.5535, -0.111499995, -222.0145, 9.5535, 0.111499995, -222.0145, -9.5535, 0.111499995, -222.0145, -9.5535, 0.111499995, -222.0145, 9.5535, 0.111499995, -222.0145, 9.5535, 0.111499995, 222.0145, 9.5535, 0.111499995, 222.0145, 9.5535, 0.111499995, -222.0145, 9.5535, -0.111499995, -222.0145)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_8k8bb"]
+data = PackedVector3Array(150, 0, 75, -150, 0, 75, 150, 0, -75, -150, 0, 75, -150, 0, -75, 150, 0, -75)
 
 [sub_resource type="Animation" id="Animation_m8tvj"]
 length = 0.001
@@ -208,6 +214,7 @@ size = Vector2(19.107, 300)
 
 [node name="Stage_Scenario" type="Node3D" unique_id=673340366 node_paths=PackedStringArray("enemy_spawner", "minimap_ground_regions")]
 script = ExtResource("1_ffud3")
+survivor_fall_y = -1.639
 enemy_spawner = NodePath("System_EnemySpawner")
 minimap_ground_regions = [NodePath("Landscape/Ground1"), NodePath("Landscape/Ground2"), NodePath("Landscape/road/RoadMinimapRegion")]
 scenario_environment = ExtResource("2_3f6pf")
@@ -273,9 +280,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
 collision_layer = 17
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1174806619]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0005264282, 0.06142807, 0.015777588)
-shape = SubResource("ConcavePolygonShape3D_ebqns")
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="StaticBody3D" unique_id=1118431981]
+transform = Transform3D(0.57997566, 0, 0.8146338, 0, 1, 0, -0.8146338, 0, 0.57997566, -65.306946, 0.06142807, -47.60185)
+shape = SubResource("ConcavePolygonShape3D_ntnm5")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="StaticBody3D" unique_id=624898289]
+transform = Transform3D(0.81594, 0, -0.57813656, 0, 1, 0, 0.57813656, 0, 0.81594, 11.518368, 0.0063171834, -17.830643)
+shape = SubResource("ConcavePolygonShape3D_dy4og")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1135415253]
+transform = Transform3D(0.57997566, 0, 0.8146338, 0, 1, 0, -0.8146338, 0, 0.57997566, 64.0558, 0.088970184, 45.34365)
+shape = SubResource("ConcavePolygonShape3D_8k8bb")
 
 [node name="Survivor1" parent="." unique_id=49640128 instance=ExtResource("2_xxlxc")]
 transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.8162794, -10.176456, 1.6377602, -9.439327)
@@ -285,7 +300,7 @@ skin_material = ExtResource("7_vi6mr")
 panic_move_radius = 0.0
 
 [node name="Marker3D" type="Marker3D" parent="Survivor1" unique_id=1285030783]
-transform = Transform3D(0.8162775, 0, 0.5776578, 0, 1, 0, -0.5776578, 0, 0.8162775, 2.3039732, 2.741463, 3.7111845)
+transform = Transform3D(0.81627744, 0, 0.5776578, 0, 1, 0, -0.5776578, 0, 0.81627744, 1.0932875, 2.7414627, 4.5679536)
 
 [node name="MuscleCar" parent="." unique_id=914317349 groups=["buildings"] instance=ExtResource("12_fckyc")]
 transform = Transform3D(0.8335947, 0, -0.5523765, 0, 1, 0, 0.5523765, 0, 0.8335947, -9.960177, 0, -9.729578)
@@ -294,7 +309,7 @@ transform = Transform3D(0.8335947, 0, -0.5523765, 0, 1, 0, 0.5523765, 0, 0.83359
 transform = Transform3D(1, 0, 0, 0, 0.7199976, -0.6939766, 0, 0.6939766, 0.7199976, 0.0017185211, 1.0308001, -1.4773515)
 
 [node name="Health" parent="MuscleCar" unique_id=1701891090 node_paths=PackedStringArray("damage_model_roots", "audio_player") instance=ExtResource("10_ffud3")]
-transform = Transform3D(1.7348826, 0, 0.018188834, 0, 1.7350003, 0, -0.020203471, 0, 1.5618942, 0, 1.7278328, 0)
+transform = Transform3D(1.7348826, 0, 0.018188834, 0, 1.7350003, 0, -0.020203471, 0, 1.5618942, 0, 0, 0)
 hitpoints = 5000
 damage_overlay_material = ExtResource("11_damage")
 damage_model_roots = [NodePath("../Car")]
@@ -377,8 +392,14 @@ mesh = SubResource("PlaneMesh_minimap_road")
 [node name="RoadSign2" parent="Landscape" unique_id=1744728007 instance=ExtResource("21_g72o7")]
 transform = Transform3D(-0.8117516, 0, 0.5840028, 0, 1, 0, -0.5840028, 0, -0.8117516, -60.659874, 1.2516975, 61.968548)
 
+[node name="RoadSign" parent="Landscape/RoadSign2" index="0" unique_id=263900661]
+transform = Transform3D(1.0000001, 0, -2.9802322e-08, 0, 1, 0, 2.9802322e-08, 0, 1.0000001, 0, -0.56600326, 0)
+
 [node name="RoadSign3" parent="Landscape" unique_id=1172338909 instance=ExtResource("21_g72o7")]
 transform = Transform3D(0.81175166, 0, -0.58400273, 0, 1, 0, 0.58400273, 0, 0.81175166, 46.88115, 1.2516975, -43.81204)
+
+[node name="RoadSign" parent="Landscape/RoadSign3" index="0" unique_id=263900661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.56600326, 0)
 
 [connection signal="damaged" from="MuscleCar/Health" to="." method="car_damaged"]
 [connection signal="died" from="MuscleCar/Health" to="." method="car_destroyed"]
