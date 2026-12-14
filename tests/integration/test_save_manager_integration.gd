@@ -44,6 +44,26 @@ func _cleanup_test_slots():
   for system in SaveManager.managed_systems:
     system.reset_data()
 
+func test_malformed_slot_without_backup_preserves_active_slot(
+  primary_text = use_parameters([
+    '{"version":1,"metadata":{},"stats":[],"player_progression":{"current_xp":7}}',
+    '{"version":1}',
+    '{"version":1,"metadata":{"playtime":"unknown"},"player_progression":{"current_xp":7}}',
+    '{"version":1,"metadata":{},"player_progression":{"current_level":[]}}',
+  ])
+) -> void:
+  assert_true(SaveManager.create_new_game(TEST_SLOT_1))
+  CurrencyManager.earn_xp(32)
+  var primary := FileAccess.open(SaveManager.SAVE_SLOT_PATH % TEST_SLOT_2, FileAccess.WRITE)
+  primary.store_string(primary_text)
+  primary.close()
+
+  assert_false(SaveManager.load_save_slot(TEST_SLOT_2))
+  assert_eq(SaveManager.current_save_slot, TEST_SLOT_1)
+  assert_eq(CurrencyManager.get_xp(), 32, "A failed load must not partially overwrite progression")
+  assert_true(SaveManager.get_slot_metadata(TEST_SLOT_2).get("corrupted", false))
+
+
 ## Test: Create new game and save currency data
 func test_currency_manager_save_load():
   # File operations may generate engine errors in headless mode - ignore them
