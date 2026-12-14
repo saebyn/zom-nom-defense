@@ -51,10 +51,7 @@ func show_wave_started(wave: System_Wave, wave_num: int, wave_count: int) -> voi
 func show_wave_completed(wave: System_Wave, wave_num: int) -> void:
   is_showing_wave_info = false
   if label:
-    var total_enemies = 0
-    for count in wave.enemy_counts:
-      total_enemies += count
-    label.text = "✅ Wave %d Complete!\n%d enemies defeated" % [wave_num, total_enemies]
+    label.text = "✅ Wave %d Complete!\n%d enemies defeated" % [wave_num, wave.enemies_defeated]
   
   # Play fade in/out animation
   if animation_player and animation_player.has_animation("spawn_notification"):

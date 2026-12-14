@@ -1,0 +1,57 @@
+extends GutTest
+
+const ENEMY := preload("res://Config/Enemies/basic_zombie.tres")
+
+var spawner: System_EnemySpawner
+var wave: System_Wave
+
+func before_each() -> void:
+  spawner = System_EnemySpawner.new()
+  var area := MeshInstance3D.new()
+  area.mesh = PlaneMesh.new()
+  spawner.add_child(area)
+  spawner.spawn_areas = [area]
+  wave = System_Wave.new()
+  wave.enemy_types = [ENEMY]
+  wave.enemy_counts = [1]
+  wave.spawn_rate_curve = Curve.new()
+  wave.spawn_rate_curve.max_value = 10.0
+  wave.spawn_rate_curve.add_point(Vector2(0, 10))
+  spawner.add_child(wave)
+
+func test_one_spawn_notifies_each_listener_once() -> void:
+  watch_signals(spawner)
+  watch_signals(wave)
+  add_child_autofree(spawner)
+  await wait_for_signal(wave.enemy_spawned, 2.0)
+
+  assert_eq(spawner.get_spawned_enemy_count(), 1)
+  assert_signal_emit_count(wave, "enemy_spawned", 1)
+  assert_signal_emit_count(spawner, "enemy_spawned", 1)
+
+func test_wave_indicator_counts_only_defeated_enemies_at_timeout() -> void:
+  var stats := StatsManager.get_save_data().duplicate(true)
+  var achievements := AchievementManager.get_save_data()
+  var indicator: UI_SpawnIndicator = add_child_autofree(
+    preload("res://Common/UI/spawn_indicator/spawn_indicator.tscn").instantiate()
+  )
+  wave.enemy_counts = [20]
+  wave.allow_overlap = true
+  wave.duration = 0.4
+  # The first Enemy dies immediately, the second after both spawn signals.
+  spawner.enemy_spawned.connect(func(enemy):
+    enemy.health.take_damage(enemy.health.hitpoints)
+  , CONNECT_ONE_SHOT)
+  wave.enemy_spawned.connect(func(enemy, _wave):
+    if spawner.get_spawned_enemy_count() == 2:
+      enemy.health.take_damage(enemy.health.hitpoints)
+  )
+  add_child_autofree(spawner)
+  await wait_for_signal(wave.wave_completed, 2.0)
+  assert_true(wave.is_completed())
+  assert_gt(wave.get_remaining_enemies(), 0, "The time limit cut off spawning")
+
+  indicator.show_wave_completed(wave, 3)
+  assert_string_contains(indicator.label.text, "\n2 enemies defeated")
+  StatsManager.load_data(stats)
+  AchievementManager.load_data(achievements)
