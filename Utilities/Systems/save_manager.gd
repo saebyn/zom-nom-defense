@@ -410,7 +410,39 @@ func _read_valid_save(path: String) -> Dictionary:
 
 ## Helper: Validate save data structure
 func _validate_save_data(data) -> bool:
-  return data is Dictionary and data.has("version") and data.get("metadata", {}) is Dictionary
+  if not data is Dictionary or data.get("version") != SAVE_VERSION:
+    return false
+  if not data.get("metadata") is Dictionary:
+    return false
+  for field in ["playtime", "timestamp", "player_level"]:
+    if typeof(data.metadata.get(field, 0)) not in [TYPE_INT, TYPE_FLOAT]:
+      return false
+
+  # Player progression is part of every Save Slot. Older saves may omit systems
+  # added later, but a malformed section must never inherit another slot's state.
+  for system in managed_systems:
+    var key: String = system.get_save_key()
+    if not data.has(key):
+      if system == CurrencyManager:
+        return false
+      continue
+    if not data[key] is Dictionary or not _valid_section(data[key], system.get_save_data()):
+      return false
+  return true
+
+## Check known fields before any manager mutates live state. JSON numbers
+## are read as floats even for counters written as integers.
+func _valid_section(section: Dictionary, fields: Dictionary) -> bool:
+  for key in section:
+    if not fields.has(key):
+      continue
+    var value = section[key]
+    if fields[key] is int and value is float:
+      if not is_finite(value) or value != floorf(value):
+        return false
+    elif typeof(value) != typeof(fields[key]):
+      return false
+  return true
 
 ## Helper: Load JSON file
 ## Returns parsed Dictionary or null on error

@@ -79,7 +79,12 @@ func test_occupied_slots_display():
   assert_true(first_card.is_occupied, "First card should be occupied")
 
 func test_continue_loads_backup_when_primary_is_unusable(
-  primary_text = use_parameters(["not JSON", '{"version":1,"metadata":[]}', null])
+  primary_text = use_parameters([
+    "not JSON", '{"version":1,"metadata":[]}', null,
+    '{"version":1,"metadata":{"player_level":8},"player_progression":[]}',
+    '{"version":1,"metadata":{"player_level":8}}',
+    '{"version":1,"metadata":{"player_level":8},"player_progression":{"current_level":1.5}}',
+  ])
 ):
   const SLOT := 2
   SaveManager.create_new_game(SLOT)
