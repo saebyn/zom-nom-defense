@@ -6,16 +6,11 @@
 [ext_resource type="PackedScene" uid="uid://cgy3e00sokbwo" path="res://Assets/Models/Furniture/laptop.glb" id="2_g80ol"]
 [ext_resource type="PackedScene" uid="uid://dht0c7gr8g3wv" path="res://Assets/Models/Furniture/loungeChairRelax.glb" id="3_5purn"]
 [ext_resource type="Material" uid="uid://bdvdt5ocl5oku" path="res://Assets/Materials/_defaultMat.material" id="3_nba08"]
-[ext_resource type="PackedScene" uid="uid://cui2d7wqn08w2" path="res://Assets/Models/pool_lounger.glb" id="3_x6a7w"]
 [ext_resource type="Material" uid="uid://ci7btm3iofays" path="res://Assets/Materials/wood.material" id="4_1lxal"]
-[ext_resource type="PackedScene" uid="uid://1u42w1qylu4a" path="res://Assets/Models/pooltube.glb" id="4_rei0x"]
 [ext_resource type="PackedScene" uid="uid://bfudvnfltp4we" path="res://Assets/Models/Furniture/loungeDesignSofaCorner.glb" id="4_st08f"]
 [ext_resource type="Material" uid="uid://dprjrpy24frjb" path="res://Assets/Materials/metalDark.material" id="5_1e6wb"]
-[ext_resource type="PackedScene" uid="uid://dmaheitw7drsh" path="res://Entities/Scrap/pile_of_boxes.tscn" id="5_dh43o"]
 [ext_resource type="PackedScene" uid="uid://be5gst8h8afkn" path="res://Assets/Models/Furniture/plantSmall1.glb" id="5_qu3sd"]
-[ext_resource type="PackedScene" uid="uid://gqxp74x4y5rt" path="res://Entities/Buildings/Concrete/picket_fence.tscn" id="6_vblf3"]
 [ext_resource type="PackedScene" uid="uid://2ps5vwbmhm1r" path="res://Assets/Models/Furniture/plantSmall2.glb" id="6_wbocx"]
-[ext_resource type="PackedScene" uid="uid://bvjcfug6l2g2w" path="res://Entities/Buildings/Concrete/picket_fence_gate.tscn" id="7_uof7q"]
 [ext_resource type="PackedScene" uid="uid://cnu1q2gv1hnpy" path="res://Assets/Models/Furniture/plantSmall3.glb" id="7_v0dxw"]
 [ext_resource type="PackedScene" uid="uid://coanw04nb5vjk" path="res://Assets/Models/Furniture/pottedPlant.glb" id="8_wcruf"]
 [ext_resource type="PackedScene" uid="uid://cc41vsmrobnxu" path="res://Assets/Models/Furniture/doorway.glb" id="8_x6a7w"]
@@ -59,7 +54,6 @@
 [ext_resource type="PackedScene" uid="uid://cjyqj73txvfd0" path="res://Assets/Models/Furniture/kitchenSink.glb" id="32_f7yeb"]
 [ext_resource type="PackedScene" uid="uid://cgqpyxeo42dqv" path="res://Assets/Models/Furniture/kitchenStove.glb" id="33_n0kol"]
 [ext_resource type="PackedScene" uid="uid://dob6aurr1k3j0" path="res://Assets/Models/Furniture/lampRoundFloor.glb" id="34_y0j7u"]
-[ext_resource type="PackedScene" uid="uid://bm0kyknhrdta5" path="res://Assets/Models/PoolBall.glb" id="60_g80ol"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_eoxg0"]
 material = ExtResource("1_rei0x")
@@ -224,10 +218,6 @@ roughness = 0.9
 
 [sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_uof7q"]
 data = PackedVector3Array(34.786163, 3.3594577, -30.016865, 34.786163, 3.3594577, 4.1961617, 48.39016, 3.3594577, -30.016865, 34.786163, 3.3594577, -30.016865, 48.39016, 3.3594577, -30.016865, 44.472923, 3.4713607, -30.016865, 44.472923, 3.4713607, -30.016865, 48.39016, 3.3594577, -30.016865, 48.39016, 3.4713607, -30.016865, 48.39016, 3.3594577, -30.016865, 48.39016, 3.3594577, 4.1961617, 48.39016, 3.4713607, -30.016865, 48.39016, 3.3594577, -30.016865, 34.786163, 3.3594577, 4.1961617, 48.39016, 3.3594577, 4.1961617, 48.39016, 3.4713607, -30.016865, 48.39016, 3.3594577, 4.1961617, 48.39016, 3.4713607, 4.1961617, 34.786163, 3.3594577, -30.016865, 44.472923, 3.4713607, -30.016865, 44.472923, 10.964463, -30.016865, 34.786163, 3.3594577, -30.016865, 34.786163, 10.964463, -30.016865, 34.786163, 3.3594577, 4.1961617, 44.472923, 3.4713607, -30.037664, 44.472923, 10.964463, -30.016865, 44.472923, 3.4713607, -30.016865, 44.472923, 3.4713607, -30.037664, 44.472923, 3.4713607, -30.016865, 89.47292, 3.4713607, -30.037664, 44.472923, 3.4713607, -30.016865, 48.39016, 3.4713607, -30.016865, 89.47292, 3.4713607, -30.037664, 48.39016, 3.4713607, -30.016865, 48.39016, 3.4713607, 4.1961617, 89.47292, 3.4713607, -30.037664, 44.472923, 3.4713607, -30.037664, 89.47292, 3.4713607, -30.037664, 44.472923, 11.012365, -30.037664, 34.786163, 3.3594577, 4.1961617, 44.472923, 3.4713607, 4.1961617, 48.39016, 3.3594577, 4.1961617, 44.472923, 3.4713607, 4.1961617, 48.39016, 3.4713607, 4.1961617, 48.39016, 3.3594577, 4.1961617, 44.472923, 3.4713607, 4.1961617, 44.472923, 3.4713607, 31.432375, 48.39016, 3.4713607, 4.1961617, 44.472923, 3.4713607, 4.1961617, 44.472923, 8.687151, 14.751807, 44.472923, 3.4871478, 14.751807, 44.472923, 3.4713607, 4.1961617, 44.472923, 3.4871478, 14.751807, 44.472923, 3.4713607, 31.432375, 44.472923, 3.4713607, 31.432375, 44.472923, 3.4871478, 14.751807, 44.472923, 3.4871478, 17.245808, 34.786163, 3.3594577, 4.1961617, 34.786163, 10.964463, 4.1961617, 44.472923, 3.4713607, 4.1961617, 44.472923, 3.4713607, 31.432375, 44.472923, 3.4871478, 17.245808, 44.472923, 11.012365, 31.432375, 48.39016, 3.4713607, 4.1961617, 44.472923, 3.4713607, 31.432375, 89.47292, 3.4713607, -30.037664, 34.786163, 3.3594577, -30.016865, 44.472923, 10.964463, -30.016865, 34.786163, 10.964463, -30.016865, 44.472923, 3.4713607, -30.037664, 44.472923, 11.012365, -30.037664, 44.472923, 10.964463, -30.016865, 34.786163, 3.3594577, 4.1961617, 34.786163, 10.964463, -30.016865, 34.786163, 10.964463, 4.1961617, 34.786163, 10.964463, -30.016865, 44.472923, 10.964463, -29.568502, 35.178703, 10.964463, -29.568502, 34.786163, 10.964463, -30.016865, 44.472923, 10.964463, -30.016865, 44.472923, 10.964463, -29.568502, 34.786163, 10.964463, -30.016865, 35.178703, 10.964463, -29.568502, 34.786163, 10.964463, 4.1961617, 44.472923, 10.964463, -30.016865, 44.472923, 11.012365, -29.568502, 44.472923, 10.964463, -29.568502, 44.472923, 10.964463, -30.016865, 44.472923, 11.012365, -30.037664, 44.472923, 11.012365, -29.568502, 44.472923, 11.012365, -30.037664, 46.6737, 11.012365, -29.568502, 44.472923, 11.012365, -29.568502, 34.786163, 10.964463, 4.1961617, 35.178703, 10.964463, -29.568502, 35.178703, 10.964463, 3.4795206, 44.472923, 11.012365, -30.037664, 89.47292, 11.012365, -30.037664, 46.6737, 11.012365, -29.568502, 46.6737, 11.012365, -29.568502, 89.04642, 11.012365, -29.534706, 46.6737, 11.012365, -29.534706, 44.472923, 3.4713607, 4.1961617, 34.786163, 10.964463, 4.1961617, 44.472923, 10.964463, 4.1961617, 44.472923, 3.4713607, 4.1961617, 44.472923, 10.964463, 4.1961617, 44.472923, 8.687151, 14.751807, 44.472923, 11.012365, 31.432375, 44.472923, 3.4871478, 17.245808, 44.472923, 8.687151, 17.245808, 34.786163, 10.964463, 4.1961617, 35.178703, 10.964463, 3.4795206, 44.472923, 10.964463, 4.1961617, 44.472923, 10.964463, 4.1961617, 35.178703, 10.964463, 3.4795206, 44.472923, 10.964463, 3.4795206, 44.472923, 10.964463, 4.1961617, 44.472923, 10.964463, 3.4795206, 44.472923, 11.012365, 3.4795206, 44.472923, 11.012365, 31.432375, 44.472923, 11.012365, 3.4795206, 44.865417, 11.012365, 3.4795206, 44.472923, 10.964463, 4.1961617, 44.472923, 11.012365, 3.4795206, 44.472923, 11.012365, 31.432375, 44.472923, 11.012365, 31.432375, 44.472923, 8.687151, 17.245808, 44.472923, 8.687151, 14.751807, 44.472923, 10.964463, 4.1961617, 44.472923, 11.012365, 31.432375, 44.472923, 8.687151, 14.751807, 44.472923, 11.012365, 31.432375, 44.865417, 11.012365, 3.4795206, 44.865417, 11.012365, 30.78833, 44.472923, 3.4713607, 31.432375, 44.472923, 11.012365, 31.432375, 89.47292, 11.012365, 31.432375, 44.472923, 11.012365, 31.432375, 44.865417, 11.012365, 30.78833, 89.47292, 11.012365, 31.432375, 89.47292, 3.4713607, -30.037664, 89.47292, 3.4713607, 31.432375, 89.47292, 3.5175753, -16.713104, 89.47292, 3.4713607, 31.432375, 89.47292, 3.5175753, -14.219102, 89.47292, 3.5175753, -16.713104, 89.47292, 3.4713607, -30.037664, 89.47292, 3.5175753, -16.713104, 89.47292, 11.012365, -30.037664, 44.472923, 3.4713607, 31.432375, 89.47292, 3.4713607, 31.432375, 89.47292, 3.4713607, -30.037664, 44.472923, 3.4713607, 31.432375, 89.47292, 11.012365, 31.432375, 89.47292, 3.4713607, 31.432375, 89.47292, 3.4713607, 31.432375, 89.47292, 8.717578, -14.219102, 89.47292, 3.5175753, -14.219102, 44.472923, 11.012365, -30.037664, 89.47292, 3.4713607, -30.037664, 89.47292, 11.012365, -30.037664, 89.47292, 11.012365, -30.037664, 89.04642, 11.012365, -29.534706, 46.6737, 11.012365, -29.568502, 89.47292, 11.012365, -30.037664, 89.47292, 3.5175753, -16.713104, 89.47292, 8.717578, -16.713104, 89.47292, 11.012365, 31.432375, 89.47292, 8.717578, -16.713104, 89.47292, 8.717578, -14.219102, 89.47292, 11.012365, -30.037664, 89.04642, 11.012365, 30.78833, 89.04642, 11.012365, -29.534706, 89.47292, 11.012365, -30.037664, 89.47292, 8.717578, -16.713104, 89.47292, 11.012365, 31.432375, 89.47292, 11.012365, 31.432375, 44.865417, 11.012365, 30.78833, 89.04642, 11.012365, 30.78833, 89.47292, 3.4713607, 31.432375, 89.47292, 11.012365, 31.432375, 89.47292, 8.717578, -14.219102, 89.47292, 11.012365, -30.037664, 89.47292, 11.012365, 31.432375, 89.04642, 11.012365, 30.78833, 35.178703, 3.3830514, -29.568502, 46.6737, 3.3830514, -29.568502, 35.178703, 3.3830514, 3.4795206, 46.6737, 3.3830514, -29.568502, 46.6737, 3.4713721, -29.534706, 46.6737, 3.3830514, 3.4795206, 46.6737, 3.3830514, -29.568502, 46.6737, 3.3830514, 3.4795206, 35.178703, 3.3830514, 3.4795206, 46.6737, 3.4713721, -29.534706, 46.6737, 3.4713721, 3.4795206, 46.6737, 3.3830514, 3.4795206, 35.178703, 3.3830514, -29.568502, 35.178703, 3.3830514, 3.4795206, 35.178703, 10.964463, -29.568502, 35.178703, 3.3830514, -29.568502, 44.472923, 10.964463, -29.568502, 46.6737, 3.3830514, -29.568502, 46.6737, 3.3830514, -29.568502, 46.6737, 11.012365, -29.568502, 46.6737, 3.4713721, -29.534706, 46.6737, 3.4713721, -29.534706, 89.04642, 3.4713721, -29.534706, 46.6737, 3.4713721, 3.4795206, 35.178703, 3.3830514, 3.4795206, 46.6737, 3.3830514, 3.4795206, 44.865417, 3.4713721, 3.4795206, 44.865417, 3.4713721, 3.4795206, 46.6737, 3.3830514, 3.4795206, 46.6737, 3.4713721, 3.4795206, 44.865417, 3.4713721, 3.4795206, 46.6737, 3.4713721, 3.4795206, 44.865417, 3.4713721, 30.78833, 44.865417, 3.4713721, 3.4795206, 44.865417, 3.4871478, 14.751807, 44.865417, 8.687151, 14.751807, 44.865417, 3.4713721, 3.4795206, 44.865417, 3.4713721, 30.78833, 44.865417, 3.4871478, 14.751807, 44.865417, 3.4871478, 14.751807, 44.865417, 3.4713721, 30.78833, 44.865417, 3.4871478, 17.245808, 35.178703, 3.3830514, 3.4795206, 44.865417, 3.4713721, 3.4795206, 35.178703, 10.964463, 3.4795206, 44.865417, 3.4871478, 17.245808, 44.865417, 3.4713721, 30.78833, 44.865417, 11.012365, 30.78833, 46.6737, 3.4713721, 3.4795206, 89.04642, 3.4713721, -29.534706, 44.865417, 3.4713721, 30.78833, 44.865417, 3.4713721, 30.78833, 89.04642, 3.4713721, 30.78833, 44.865417, 11.012365, 30.78833, 35.178703, 3.3830514, -29.568502, 35.178703, 10.964463, -29.568502, 44.472923, 10.964463, -29.568502, 46.6737, 3.3830514, -29.568502, 44.472923, 10.964463, -29.568502, 46.6737, 11.012365, -29.568502, 46.6737, 3.4713721, -29.534706, 46.6737, 11.012365, -29.568502, 46.6737, 11.012365, -29.534706, 35.178703, 3.3830514, 3.4795206, 35.178703, 10.964463, 3.4795206, 35.178703, 10.964463, -29.568502, 44.472923, 10.964463, -29.568502, 44.472923, 11.012365, -29.568502, 46.6737, 11.012365, -29.568502, 46.6737, 3.4713721, -29.534706, 46.6737, 11.012365, -29.534706, 89.04642, 11.012365, -29.534706, 44.865417, 3.4713721, 3.4795206, 44.472923, 10.964463, 3.4795206, 35.178703, 10.964463, 3.4795206, 44.865417, 3.4713721, 3.4795206, 44.865417, 8.687151, 14.751807, 44.865417, 11.012365, 3.4795206, 44.865417, 3.4713721, 3.4795206, 44.865417, 11.012365, 3.4795206, 44.472923, 10.964463, 3.4795206, 44.865417, 3.4871478, 17.245808, 44.865417, 11.012365, 30.78833, 44.865417, 8.687151, 17.245808, 44.865417, 8.687151, 14.751807, 44.865417, 8.687151, 17.245808, 44.865417, 11.012365, 3.4795206, 44.472923, 10.964463, 3.4795206, 44.865417, 11.012365, 3.4795206, 44.472923, 11.012365, 3.4795206, 44.865417, 8.687151, 17.245808, 44.865417, 11.012365, 30.78833, 44.865417, 11.012365, 3.4795206, 46.6737, 3.4713721, -29.534706, 89.04642, 11.012365, -29.534706, 89.04642, 3.4713721, -29.534706, 89.04642, 3.4713721, -29.534706, 89.04642, 3.5175753, -16.713104, 89.04642, 3.4713721, 30.78833, 89.04642, 3.5175753, -16.713104, 89.04642, 3.5175753, -14.219102, 89.04642, 3.4713721, 30.78833, 89.04642, 3.4713721, -29.534706, 89.04642, 11.012365, -29.534706, 89.04642, 3.5175753, -16.713104, 44.865417, 3.4713721, 30.78833, 89.04642, 3.4713721, -29.534706, 89.04642, 3.4713721, 30.78833, 89.04642, 3.5175753, -14.219102, 89.04642, 8.717578, -14.219102, 89.04642, 3.4713721, 30.78833, 89.04642, 3.5175753, -16.713104, 89.04642, 11.012365, -29.534706, 89.04642, 8.717578, -16.713104, 89.04642, 8.717578, -16.713104, 89.04642, 11.012365, 30.78833, 89.04642, 8.717578, -14.219102, 89.04642, 8.717578, -16.713104, 89.04642, 11.012365, -29.534706, 89.04642, 11.012365, 30.78833, 89.04642, 3.4713721, 30.78833, 89.04642, 11.012365, 30.78833, 44.865417, 11.012365, 30.78833, 89.04642, 3.4713721, 30.78833, 89.04642, 8.717578, -14.219102, 89.04642, 11.012365, 30.78833, 44.865417, 3.4871478, 14.751807, 44.865417, 3.4871478, 17.245808, 44.472923, 3.4871478, 14.751807, 44.865417, 3.4871478, 14.751807, 44.472923, 3.4871478, 14.751807, 44.472923, 8.687151, 14.751807, 44.865417, 3.4871478, 17.245808, 44.472923, 3.4871478, 17.245808, 44.472923, 3.4871478, 14.751807, 44.865417, 3.4871478, 17.245808, 44.865417, 8.687151, 17.245808, 44.472923, 3.4871478, 17.245808, 44.865417, 3.4871478, 14.751807, 44.472923, 8.687151, 14.751807, 44.865417, 8.687151, 14.751807, 44.865417, 8.687151, 17.245808, 44.472923, 8.687151, 17.245808, 44.472923, 3.4871478, 17.245808, 44.865417, 8.687151, 14.751807, 44.472923, 8.687151, 14.751807, 44.472923, 8.687151, 17.245808, 44.865417, 8.687151, 14.751807, 44.472923, 8.687151, 17.245808, 44.865417, 8.687151, 17.245808, 89.04642, 3.5175753, -16.713104, 89.47292, 3.5175753, -16.713104, 89.47292, 3.5175753, -14.219102, 89.04642, 3.5175753, -16.713104, 89.47292, 3.5175753, -14.219102, 89.04642, 3.5175753, -14.219102, 89.04642, 3.5175753, -16.713104, 89.04642, 8.717578, -16.713104, 89.47292, 3.5175753, -16.713104, 89.04642, 3.5175753, -14.219102, 89.47292, 3.5175753, -14.219102, 89.47292, 8.717578, -14.219102, 89.04642, 8.717578, -16.713104, 89.47292, 8.717578, -16.713104, 89.47292, 3.5175753, -16.713104, 89.04642, 3.5175753, -14.219102, 89.47292, 8.717578, -14.219102, 89.04642, 8.717578, -14.219102, 89.04642, 8.717578, -16.713104, 89.04642, 8.717578, -14.219102, 89.47292, 8.717578, -16.713104, 89.04642, 8.717578, -14.219102, 89.47292, 8.717578, -14.219102, 89.47292, 8.717578, -16.713104)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1rvch"]
-transparency = 1
-albedo_color = Color(0.4509804, 0.53333336, 1, 0.72156864)
 
 [node name="MainHouseArea" type="Node3D" unique_id=1164807611]
 
@@ -670,259 +660,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.703003, 7, 18.110172)
 light_color = Color(0.9018742, 0.8459642, 0.32716942, 1)
 light_energy = 13.843
 omni_range = 24.469
-
-[node name="Yard" type="Node3D" parent="." unique_id=1872296615]
-
-[node name="PoolWater" type="CSGCylinder3D" parent="Yard" unique_id=1090640029 groups=["navigation_mesh_source_group"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0016365051, 1.6877134, -0.0075292587)
-collision_layer = 33
-collision_mask = 0
-radius = 11.80127
-height = 2.5211792
-sides = 18
-material = SubResource("StandardMaterial3D_1rvch")
-
-[node name="Pool" type="CSGCylinder3D" parent="Yard" unique_id=209895513 groups=["navigation_mesh_source_group"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8807373, 0)
-use_collision = true
-collision_layer = 33
-collision_mask = 0
-radius = 12.280762
-height = 2.602
-sides = 18
-
-[node name="Pool2" type="CSGCylinder3D" parent="Yard/Pool" unique_id=428510153 groups=["navigation_mesh_source_group"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18865967, 0)
-operation = 2
-use_collision = true
-collision_layer = 33
-collision_mask = 0
-radius = 11.896484
-height = 3.284546
-sides = 18
-
-[node name="PoolSteps" type="CSGCombiner3D" parent="Yard" unique_id=256080027 groups=["navigation_mesh_source_group"]]
-use_collision = true
-collision_layer = 32
-collision_mask = 0
-
-[node name="step1" type="CSGBox3D" parent="Yard/PoolSteps" unique_id=1372026432]
-transform = Transform3D(0.9998127, 0, 0.019354492, 0, 1, 0, -0.019354492, 0, 0.9998127, 0.023766315, 1.6972332, -12.734828)
-size = Vector3(2.053711, 2.953598, 1.3029556)
-
-[node name="step5" type="CSGBox3D" parent="Yard/PoolSteps" unique_id=1289367502]
-transform = Transform3D(0.9998127, 0, 0.019354492, 0, 1, 0, -0.019354492, 0, 0.9998127, 0.023766315, 1.4737263, -11.06862)
-size = Vector3(2.053711, 2.5065842, 1.3029556)
-
-[node name="step6" type="CSGBox3D" parent="Yard/PoolSteps" unique_id=585267167]
-transform = Transform3D(0.9998127, 0, 0.019354492, 0, 1, 0, -0.019354492, 0, 0.9998127, 0.023766315, 1.1318092, -9.788555)
-size = Vector3(2.053711, 1.8227501, 1.3029556)
-
-[node name="step7" type="CSGBox3D" parent="Yard/PoolSteps" unique_id=258388136]
-transform = Transform3D(0.9998127, 0, 0.019354492, 0, 1, 0, -0.019354492, 0, 0.9998127, 0.023766315, 0.6903429, -8.57085)
-size = Vector3(2.053711, 0.9398174, 1.3029556)
-
-[node name="step2" type="CSGBox3D" parent="Yard/PoolSteps" unique_id=1632582759]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.016740322, 1.3487263, -13.991208)
-size = Vector3(2.053711, 2.2565842, 1.2061653)
-
-[node name="step3" type="CSGBox3D" parent="Yard/PoolSteps" unique_id=1384026956]
-transform = Transform3D(0.9997647, 0, 0.021692742, 0, 1, 0, -0.021692742, 0, 0.9997647, -0.066291615, 0.9932213, -15.231473)
-size = Vector3(2.053711, 1.4904747, 1.2061653)
-
-[node name="step4" type="CSGBox3D" parent="Yard/PoolSteps" unique_id=1819014596]
-transform = Transform3D(0.9998127, 0, 0.019354492, 0, 1, 0, -0.019354492, 0, 0.9998127, -0.04790353, 0.5613146, -16.437143)
-size = Vector3(2.053711, 0.6817608, 1.2061653)
-
-[node name="PoolLounger" parent="Yard" unique_id=793543925 instance=ExtResource("3_x6a7w")]
-transform = Transform3D(0.17247258, 0, 0.9850143, 0, 1, 0, -0.9850143, 0, 0.17247258, 28.014215, 0.064997315, 28.733921)
-
-[node name="PoolLounger2" parent="Yard" unique_id=1688121667 instance=ExtResource("3_x6a7w")]
-transform = Transform3D(-0.08750431, 0, 0.9961642, 0, 1, 0, -0.9961642, 0, -0.08750431, 29.28965, 0.064997315, 21.694866)
-
-[node name="PoolTube2" parent="Yard" unique_id=1019510918 instance=ExtResource("4_rei0x")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8404646, 2.8645935, 6.105603)
-
-[node name="PoolTube3" parent="Yard" unique_id=329297611 instance=ExtResource("4_rei0x")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9648714, 2.8645935, 0.66595507)
-
-[node name="Scrap" parent="Yard" unique_id=59139454 instance=ExtResource("5_dh43o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 32.275223)
-
-[node name="Scrap2" parent="Yard" unique_id=2120730389 instance=ExtResource("5_dh43o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 42.86718)
-
-[node name="Scrap3" parent="Yard" unique_id=1541661151 instance=ExtResource("5_dh43o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.781526, 0, 35.740196)
-
-[node name="Scrap4" parent="Yard" unique_id=1510495359 instance=ExtResource("5_dh43o")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1856155, 0, 40.40543)
-
-[node name="Fence" type="Node3D" parent="Yard" unique_id=316293230]
-
-[node name="Building" parent="Yard/Fence" unique_id=1281991184 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, 62.392754)
-
-[node name="Building38" parent="Yard/Fence" unique_id=1660557373 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, 69.93334)
-right_enabled = false
-
-[node name="Building2" parent="Yard/Fence" unique_id=67255525 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, 54.874302)
-
-[node name="Building3" parent="Yard/Fence" unique_id=891984407 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, 47.33775)
-
-[node name="Building4" parent="Yard/Fence" unique_id=1333675693 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, 39.78855)
-
-[node name="Building5" parent="Yard/Fence" unique_id=310464780 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, 32.257355)
-
-[node name="Building6" parent="Yard/Fence" unique_id=572343541 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, 26.200838)
-
-[node name="Building7" parent="Yard/Fence" unique_id=1513861889 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, 14.822987)
-
-[node name="Building8" parent="Yard/Fence" unique_id=1347409046 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, 7.262034)
-
-[node name="Building9" parent="Yard/Fence" unique_id=1862825548 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, -0.3023777)
-
-[node name="Building10" parent="Yard/Fence" unique_id=1311210457 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, -7.8787336)
-
-[node name="Building11" parent="Yard/Fence" unique_id=1098326713 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, -15.43596)
-
-[node name="Building12" parent="Yard/Fence" unique_id=1199176243 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, -22.99527)
-
-[node name="Building13" parent="Yard/Fence" unique_id=1099104287 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.21652, 0.0712893, -30.6099)
-
-[node name="Building15" parent="Yard/Fence" unique_id=1532754615 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.216745, 0.0712893, -38.173576)
-
-[node name="Building16" parent="Yard/Fence" unique_id=1090376369 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -31.085093, 0.0712893, -41.718098)
-right_enabled = false
-
-[node name="Building17" parent="Yard/Fence" unique_id=4662133 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -23.526056, 0.0712893, -41.718098)
-
-[node name="Building18" parent="Yard/Fence" unique_id=2007186743 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -16.019817, 0.0712893, -41.718098)
-
-[node name="Building19" parent="Yard/Fence" unique_id=2099249961 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.4739895, 0.0712893, -41.718098)
-
-[node name="Building20" parent="Yard/Fence" unique_id=1084123397 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.96775055, 0.0712893, -41.718098)
-
-[node name="Building21" parent="Yard/Fence" unique_id=2085282957 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 6.5759277, 0.0712893, -41.718098)
-
-[node name="Building22" parent="Yard/Fence" unique_id=1125636571 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 14.082167, 0.0712893, -41.718098)
-
-[node name="Building23" parent="Yard/Fence" unique_id=1654225163 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 21.627995, 0.0712893, -41.718098)
-
-[node name="Building24" parent="Yard/Fence" unique_id=268257316 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 29.134233, 0.0712893, -41.718098)
-
-[node name="Building26" parent="Yard/Fence" unique_id=2061666759 instance=ExtResource("6_vblf3")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 36.68246, 0.0712893, -41.718098)
-
-[node name="Building29" parent="Yard/Fence" unique_id=718633045 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 32.51768, 0.0712893, 70.0288)
-
-[node name="Building30" parent="Yard/Fence" unique_id=1127625105 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 25.011444, 0.0712893, 70.0288)
-
-[node name="Building31" parent="Yard/Fence" unique_id=1123466525 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 17.465618, 0.0712893, 70.02879)
-
-[node name="Building32" parent="Yard/Fence" unique_id=1351250271 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 9.959377, 0.0712893, 70.02879)
-
-[node name="Building39" parent="Yard/Fence" unique_id=897643620 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 62.640587, 0.0712893, 70.0288)
-
-[node name="Building40" parent="Yard/Fence" unique_id=1095133235 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 55.13435, 0.0712893, 70.0288)
-
-[node name="Building41" parent="Yard/Fence" unique_id=124638347 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 47.588524, 0.0712893, 70.02879)
-
-[node name="Building42" parent="Yard/Fence" unique_id=1780147817 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 40.082283, 0.0712893, 70.02879)
-
-[node name="Building44" parent="Yard/Fence" unique_id=1312118179 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 85.24459, 0.0712893, 70.0288)
-
-[node name="Building45" parent="Yard/Fence" unique_id=46510517 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 77.69876, 0.0712893, 70.02879)
-
-[node name="Building46" parent="Yard/Fence" unique_id=2067862027 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 70.19252, 0.0712893, 70.02879)
-
-[node name="Building33" parent="Yard/Fence" unique_id=1406243107 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, 2.415699, 0.0712893, 70.02879)
-
-[node name="Building34" parent="Yard/Fence" unique_id=775661186 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, -5.09054, 0.0712893, 70.02879)
-
-[node name="Building35" parent="Yard/Fence" unique_id=796675036 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, -12.636368, 0.0712893, 70.02879)
-
-[node name="Building36" parent="Yard/Fence" unique_id=1540590756 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, -20.142607, 0.0712893, 70.02879)
-
-[node name="Building37" parent="Yard/Fence" unique_id=50588615 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1, 0, -1.7484555e-07, 0, 1, 0, 1.7484555e-07, 0, 1, -27.690834, 0.0712893, 70.02879)
-
-[node name="Building25" parent="Yard/Fence" unique_id=523411454 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 40.113045, 0.0712893, -41.584213)
-right_enabled = false
-
-[node name="Building28" parent="Yard/Fence" unique_id=1067253908 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 40.113045, 0.0712893, -30.478016)
-left_enabled = false
-
-[node name="Building14" parent="Yard/Fence" unique_id=1773443623 instance=ExtResource("7_uof7q")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31.241302, -0.039186716, 19.512272)
-
-[node name="Building27" parent="Yard/Fence" unique_id=843458421 instance=ExtResource("7_uof7q")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 40.078083, 0.2565881, -35.107967)
-
-[node name="Building43" parent="Yard/Fence" unique_id=134070742 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 62.523125, 0.0712893, 41.404484)
-
-[node name="Building49" parent="Yard/Fence" unique_id=173955087 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 62.523125, 0.0712893, 35.3736)
-
-[node name="Building50" parent="Yard/Fence" unique_id=2030072249 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 62.523125, 0.0712893, 31.773663)
-right_enabled = false
-
-[node name="Building47" parent="Yard/Fence" unique_id=487679477 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 62.523125, 0.0712893, 52.74193)
-
-[node name="Building51" parent="Yard/Fence" unique_id=99130115 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 62.523125, 0.0712893, 60.280453)
-
-[node name="Building52" parent="Yard/Fence" unique_id=710290462 instance=ExtResource("6_vblf3")]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 62.523125, 0.0712893, 66.23523)
-
-[node name="Building48" parent="Yard/Fence" unique_id=1823719620 instance=ExtResource("7_uof7q")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 62.488163, 0.2565881, 48.111977)
-
-[node name="PoolBall2" parent="Yard" unique_id=876224755 instance=ExtResource("60_g80ol")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.598511, 0.0501709, 25.52295)
 
 [editable path="House/InteriorDecorations/back_doorway"]
 [editable path="House/InteriorDecorations/front_doorway"]
