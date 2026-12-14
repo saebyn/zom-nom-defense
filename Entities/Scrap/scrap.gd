@@ -22,6 +22,11 @@ func harvest() -> bool:
 
 
 func _on_health_died(_damage_source: String) -> void:
+  # Let the final harvest finish at the pickup's position after the box is gone.
+  var player := health.audio_player
+  if player and player.playing:
+    player.reparent(get_parent())
+    player.finished.connect(player.queue_free)
   queue_free()
 
 func _on_health_damaged(_amount: int, _hitpoints: int, damage_source: String) -> void:

@@ -27,6 +27,10 @@ var _building_raycast: RayCast3D
 
 
 func _ready() -> void:
+  # Keep the platform arrow intact. Only the gameplay surface uses these shapes.
+  Input.set_custom_mouse_cursor(attack_cursor_image, Input.CURSOR_CROSS, attack_cursor_hotspot)
+  Input.set_custom_mouse_cursor(attack_waiting_cursor_image, Input.CURSOR_FORBIDDEN)
+
   # Ensure player attacks are attributed correctly
   if attack:
     attack.damage_source = "player"
@@ -56,41 +60,62 @@ func _ready() -> void:
   GameManager.speed_changed.connect(func(_speed: float): _set_mouse_cursor())
 
 
+func _exit_tree() -> void:
+  _restore_pointer()
+  Input.set_custom_mouse_cursor(null, Input.CURSOR_CROSS)
+  Input.set_custom_mouse_cursor(null, Input.CURSOR_FORBIDDEN)
+
+
+func _physics_process(_delta: float) -> void:
+  # The camera or an Enemy can move under a stationary pointer.
+  _set_mouse_cursor()
+
+
 func _input(event: InputEvent) -> void:
   if event is InputEventMouseButton:
     if not building_placement.busy and event.pressed:
+      # World input runs before GUI input. Both mouse buttons belong to the Hotbar here.
+      if ui and ui.hotbar.has_slot_at(event.position):
+        return
       if event.button_index == MOUSE_BUTTON_LEFT:
         _handle_world_click(event.position)
       elif event.button_index == MOUSE_BUTTON_RIGHT:
-        # World input runs before GUI input, which owns right-clicks on Hotbar slots.
-        if not ui or not ui.hotbar.has_slot_at(event.position):
-          _handle_building_remove_click(event.position)
+        _handle_building_remove_click(event.position)
   elif event is InputEventMouseMotion:
-    _set_mouse_cursor()
-
     if not building_placement.busy and hover_controller:
       hover_controller.handle_hover(event.position)
 
 
 func _set_mouse_cursor() -> void:
-  if not GameManager.is_playing() or GameManager.is_paused() or building_placement.busy:
-    Input.set_custom_mouse_cursor(null)
+  if not ui:
     return
-
-  var collider := _get_click_target(get_viewport().get_mouse_position())
+  var point := get_viewport().get_mouse_position()
+  if not GameManager.is_playing() or GameManager.is_paused() or building_placement.busy or ui.hotbar.has_slot_at(point):
+    _restore_pointer()
+    return
+  var collider := _get_click_target(point)
   var ready: bool
   if collider is Entity_Scrap and scrap_click_timer:
     ready = scrap_click_timer.is_stopped()
   elif collider and collider.is_in_group("enemies") and attack:
     ready = attack.is_ready
   else:
-    Input.set_custom_mouse_cursor(null)
+    _restore_pointer()
     return
 
-  if ready:
-    Input.set_custom_mouse_cursor(attack_cursor_image, Input.CursorShape.CURSOR_ARROW, attack_cursor_hotspot)
-  else:
-    Input.set_custom_mouse_cursor(attack_waiting_cursor_image)
+  ui.mouse_default_cursor_shape = Control.CURSOR_CROSS if ready else Control.CURSOR_FORBIDDEN
+
+
+func _restore_pointer() -> void:
+  if not ui or ui.mouse_default_cursor_shape == Control.CURSOR_ARROW:
+    return
+  ui.mouse_default_cursor_shape = Control.CURSOR_ARROW
+  # On X11 without a themed left_ptr, Godot reports ARROW but leaves the
+  # custom image on the window. Showing the pointer again restores the
+  # inherited X11 cursor. Only do this when leaving a gameplay cursor.
+  if DisplayServer.get_name() == "X11" and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+    Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _get_click_target(position: Vector2) -> Node:
