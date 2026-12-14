@@ -33,6 +33,15 @@ func test_earn_scrap_increases_total():
   # Assert
   assert_eq(CurrencyManager.current_scrap, initial_scrap + 50, "Scrap should increase by 50")
 
+func test_invalid_or_out_of_game_refunds_leave_scrap_unchanged() -> void:
+  watch_signals(CurrencyManager)
+  CurrencyManager.refund_scrap(-1)
+  CurrencyManager.refund_scrap(0)
+  GameManager.set_game_state(GameManager.GameState.MAIN_MENU)
+  CurrencyManager.refund_scrap(10)
+  assert_eq(CurrencyManager.get_scrap(), 0)
+  assert_signal_not_emitted(CurrencyManager, "scrap_changed")
+
 func test_spend_scrap_returns_true_when_enough_scrap():
   # Arrange
   CurrencyManager.current_scrap = 100

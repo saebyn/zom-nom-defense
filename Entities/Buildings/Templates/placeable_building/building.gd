@@ -66,7 +66,7 @@ func remove() -> int:
   ])
   
   # Return currency
-  CurrencyManager.earn_scrap(refund_amount)
+  CurrencyManager.refund_scrap(refund_amount)
 
   # Play removal sound effect
   AudioManager.play_sound(

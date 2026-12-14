@@ -249,7 +249,7 @@ func _refund_unfinished_blueprints() -> int:
   var refund := 0
   for blueprint: Entity_BuildingBlueprint in get_tree().get_nodes_in_group(Entity_BuildingBlueprint.GROUP):
     refund += blueprint.discard()
-  CurrencyManager.earn_scrap(refund)
+  CurrencyManager.refund_scrap(refund)
   return refund
 
 
