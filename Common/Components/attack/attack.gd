@@ -92,8 +92,7 @@ func release_attack() -> void:
 
     if health:
       var did_crit = _roll_crit()
-      var effective_damage_source = CRITICAL_DAMAGE_SOURCE if did_crit else damage_source
-      health.take_damage(calculate_damage_amount(did_crit), effective_damage_source)
+      health.take_damage(calculate_damage_amount(did_crit), damage_source, did_crit)
       if audio_player:
         AudioManager.play_sound(audio_player, crit_sound if did_crit else hit_sound)
       # Apply AoE splash to nearby enemies if radius is configured

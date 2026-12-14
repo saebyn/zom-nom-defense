@@ -19,6 +19,27 @@ func after_each() -> void:
   GameManager.set_game_state(GameManager.GameState.MAIN_MENU)
 
 
+func test_lethal_critical_hit_credits_only_player_attacks(
+  source = use_parameters(["player", "turret"])
+) -> void:
+  var enemy := preload("res://Entities/Enemies/Templates/base_enemy/enemy.tscn").instantiate()
+  add_child_autofree(enemy)
+  enemy.health.hitpoints = 15
+  var attack: Component_Attack = preload("res://Common/Components/attack/attack.tscn").instantiate()
+  add_child_autofree(attack)
+  attack.damage_source = source
+  attack.damage_amount = 10.0
+  attack.attack_effect.crit_chance = 1.0
+  attack.attack_effect.crit_multiplier = 2.0
+
+  assert_eq(attack.perform_attack(enemy), Component_Attack.AttackResult.SUCCESS)
+  attack.release_attack()
+  attack.finish_attack()
+
+  assert_eq(StatsManager.get_enemies_defeated_total(), 1)
+  assert_eq(StatsManager.get_enemies_defeated_by_hand(), 1 if source == "player" else 0)
+
+
 func test_enemy_death_awards_scrap_without_xp_or_level_change() -> void:
   # TODO this is not a great way to construct the enemy,
   # because it leave out the resources from the scene.

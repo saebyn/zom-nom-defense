@@ -103,7 +103,7 @@ var _active_damage_overlay: ShaderMaterial
 signal died(damage_source: String)
 signal damaged(amount: float, hitpoints: int, damage_source: String)
 
-func take_damage(amount: float, damage_source: String = "unknown"):
+func take_damage(amount: float, damage_source: String = "unknown", is_critical: bool = false):
   if disabled:
     return
 
@@ -111,13 +111,15 @@ func take_damage(amount: float, damage_source: String = "unknown"):
 
   var damage = floori(min(amount, max_damage_per_hit))
   hitpoints = max(hitpoints - damage, 0)
-  damaged.emit(damage, hitpoints, damage_source)
+  # A critical hit changes the feedback, but the original source gets defeat credit.
+  var feedback_source := Component_Attack.CRITICAL_DAMAGE_SOURCE if is_critical else damage_source
+  damaged.emit(damage, hitpoints, feedback_source)
   _damage_reveal_timer = DAMAGE_REVEAL_DURATION
   _update_display()
   
   # Show damage number via damage numbers component if available
   if damage_numbers:
-      damage_numbers.show_damage(damage, damage_source)
+      damage_numbers.show_damage(damage, feedback_source)
 
   # Play hit sound if audio player is assigned
   if audio_player:
