@@ -110,6 +110,28 @@ func test_switching_targets_does_not_bypass_either_cooldown() -> void:
   assert_signal_emit_count(_player_input, "enemy_attacked", 2)
 
 
+func test_final_harvest_sound_plays_after_the_scrap_pickup_disappears() -> void:
+  _scrap_box.health.hitpoints = 1
+  var at := _scrap_box.global_position
+  _click(_scrap_box)
+  await wait_physics_frames(2)
+  assert_false(is_instance_valid(_scrap_box))
+  assert_eq(CurrencyManager.get_scrap(), _previous_scrap + 10)
+
+  var effect := AudioManager.get_effect_config(Resource_SoundEffect.SoundEffect.SCRAP_PICKUP)
+  var playing: Array[AudioStreamPlayer3D] = []
+  for player: AudioStreamPlayer3D in _world.find_children("*", "AudioStreamPlayer3D", true, false):
+    if player.playing and player.stream in effect.samples:
+      playing.append(player)
+  assert_eq(playing.size(), 1, "The last harvest should still be audible")
+  if playing.size() == 1:
+    assert_eq(playing[0].global_position, at)
+    var duration := playing[0].stream.get_length() / playing[0].pitch_scale
+    assert_true(await wait_for_signal(playing[0].finished, duration + 1.0))
+    await get_tree().process_frame
+    assert_false(is_instance_valid(playing[0]), "Finished sounds should release their player")
+
+
 func test_cooldowns_wait_for_gameplay_to_resume() -> void:
   _click(_scrap_box)
   _click(_enemy)
