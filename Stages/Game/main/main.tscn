@@ -105,7 +105,7 @@ script = ExtResource("11_nav_ctrl")
 ui = NodePath("../UI")
 navigation_region = NodePath("../NavigationRegion3D")
 
-[node name="TwitchGameBridge" type="Node" parent="." unique_id=300000002]
+[node name="TwitchGameBridge" type="Node" parent="." unique_id=300000002 node_paths=PackedStringArray("ui", "joinqueue_command")]
 script = ExtResource("12_twitch_bridge")
 ui = NodePath("../UI")
 joinqueue_command = NodePath("../JoinQueueCommand")

@@ -86,9 +86,9 @@ func show_problem_message(message: String) -> void:
   var dialog = AcceptDialog.new()
   dialog.dialog_text = message
   dialog.title = "Problem"
-  # Connect the 'modal_closed' signal to free the dialog from memory when closed
-  dialog.modal_closed.connect(func(): dialog.queue_free())
-  get_tree().current_scene.add_child(dialog)
+  dialog.confirmed.connect(dialog.queue_free)
+  dialog.canceled.connect(dialog.queue_free)
+  add_child(dialog)
   dialog.popup_centered() # Make the dialog box visible and centered
 
 ## Toggle the tech tree UI visibility
