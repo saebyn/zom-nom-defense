@@ -197,7 +197,6 @@ shadow_enabled = true
 directional_shadow_max_distance = 1.0
 
 [node name="campfire" parent="." unique_id=269129288 instance=ExtResource("3_0dvov")]
-transform = Transform3D(3.08353, 0, 0, 0, 3.08353, 0, 0, 0, 3.08353, 0, 0, 0)
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="campfire" unique_id=2085535569]
 transform = Transform3D(0.324304, 0, 0, 0, 0.324304, 0, 0, 0, 0.324304, 0, 0, 0)

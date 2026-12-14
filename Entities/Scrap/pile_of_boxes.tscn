@@ -11,6 +11,7 @@ material = ExtResource("2_gn6o2")
 size = Vector3(0.47557068, 0.50146484, 0.4892273)
 
 [node name="Scrap" unique_id=59139454 instance=ExtResource("1_gn6o2")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0, 0)
 
 [node name="Health" parent="." index="0" unique_id=1689318852]
 damage_overlay_enabled = false
