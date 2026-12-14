@@ -61,6 +61,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+  _restore_pointer()
   Input.set_custom_mouse_cursor(null, Input.CURSOR_CROSS)
   Input.set_custom_mouse_cursor(null, Input.CURSOR_FORBIDDEN)
 
@@ -90,7 +91,7 @@ func _set_mouse_cursor() -> void:
     return
   var point := get_viewport().get_mouse_position()
   if not GameManager.is_playing() or GameManager.is_paused() or building_placement.busy or ui.hotbar.has_slot_at(point):
-    ui.mouse_default_cursor_shape = Control.CURSOR_ARROW
+    _restore_pointer()
     return
   var collider := _get_click_target(point)
   var ready: bool
@@ -99,10 +100,22 @@ func _set_mouse_cursor() -> void:
   elif collider and collider.is_in_group("enemies") and attack:
     ready = attack.is_ready
   else:
-    ui.mouse_default_cursor_shape = Control.CURSOR_ARROW
+    _restore_pointer()
     return
 
   ui.mouse_default_cursor_shape = Control.CURSOR_CROSS if ready else Control.CURSOR_FORBIDDEN
+
+
+func _restore_pointer() -> void:
+  if not ui or ui.mouse_default_cursor_shape == Control.CURSOR_ARROW:
+    return
+  ui.mouse_default_cursor_shape = Control.CURSOR_ARROW
+  # On X11 without a themed left_ptr, Godot reports ARROW but leaves the
+  # custom image on the window. Showing the pointer again restores the
+  # inherited X11 cursor. Only do this when leaving a gameplay cursor.
+  if DisplayServer.get_name() == "X11" and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+    Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _get_click_target(position: Vector2) -> Node:
