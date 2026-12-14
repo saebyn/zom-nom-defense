@@ -2,6 +2,7 @@ extends GutTest
 
 const PLACEMENT_SCENE := preload("res://Utilities/Placement/building_placement/building_placement.tscn")
 const TURRET_TYPE := preload("res://Config/Buildings/turret.tres")
+const CRATES := preload("res://Config/Buildings/wall.tres")
 
 class ScenarioWithoutSpawner extends Stage_Scenario:
   func _enter_tree() -> void:
@@ -63,6 +64,30 @@ func after_each():
   ScenarioManager.clear_current_scenario()
 
 
+func test_removing_a_building_does_not_unlock_scrap_collector() -> void:
+  var previous_stats := StatsManager.get_save_data().duplicate(true)
+  var previous_achievements := AchievementManager.get_save_data()
+  CurrencyManager.reset_scrap()
+  StatsManager.reset_stats()
+  AchievementManager.reset_data()
+  CurrencyManager.earn_scrap(99)
+  assert_true(CurrencyManager.spend_scrap(CRATES.cost))
+  var crates: Entity_PlaceableBuilding = add_child_autofree(CRATES.scene.instantiate())
+  crates.building_type = CRATES
+  watch_signals(CurrencyManager)
+
+  crates.remove()
+
+  assert_eq(CurrencyManager.get_scrap(), 99)
+  assert_signal_emitted_with_parameters(CurrencyManager, "scrap_changed", [99])
+  assert_eq(StatsManager.get_total_scrap_earned(), 99)
+  assert_false(AchievementManager.is_achievement_unlocked("scrap_collector"))
+  CurrencyManager.earn_scrap(1)
+  assert_true(AchievementManager.is_achievement_unlocked("scrap_collector"))
+  StatsManager.load_data(previous_stats)
+  AchievementManager.load_data(previous_achievements)
+
+
 func test_victory_refunds_unfinished_blueprint_before_converting_scrap() -> void:
   var previous_paused := get_tree().paused
   var previous_completions := ScenarioManager.completed_scenarios.duplicate()
@@ -79,10 +104,12 @@ func test_victory_refunds_unfinished_blueprint_before_converting_scrap() -> void
   assert_eq(CurrencyManager.current_scrap, 180)
   var blueprint := get_tree().get_first_node_in_group(Entity_BuildingBlueprint.GROUP)
   assert_not_null(blueprint)
+  var earned_before_victory := StatsManager.get_total_scrap_earned()
 
   test_scenario._on_all_waves_completed()
 
   var stats := ScenarioManager.last_scenario_stats
+  assert_eq(StatsManager.get_total_scrap_earned(), earned_before_victory)
   assert_eq(stats.get("buildings_reclaimed"), 0, "Unfinished Blueprints aren't completed Buildings")
   assert_eq(stats.get("scrap_reclaimed"), 20)
   assert_eq(stats.get("scrap_converted"), 200, "The refund should be included in conversion")

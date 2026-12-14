@@ -29,19 +29,22 @@ func _ready():
   scrap_changed.emit(current_scrap)
   xp_changed.emit(current_xp)
 
-## Add scrap to the player's total
 func earn_scrap(amount: int) -> void:
-  # do nothing if game state is not playing
-  if not GameManager.is_playing():
+  _credit_scrap(amount, true)
+
+## Return previously spent Scrap without adding to lifetime earnings.
+func refund_scrap(amount: int) -> void:
+  _credit_scrap(amount, false)
+
+func _credit_scrap(amount: int, earned: bool) -> void:
+  if not GameManager.is_playing() or amount <= 0:
     return
 
-  if amount <= 0:
-    return
-  
   current_scrap += amount
-  scrap_earned.emit(amount)
+  if earned:
+    scrap_earned.emit(amount)
   scrap_changed.emit(current_scrap)
-  MyLogger.info("Economy", "Earned %d scrap. Total: %d" % [amount, current_scrap])
+  MyLogger.info("Economy", "%s %d Scrap. Total: %d" % ["Earned" if earned else "Refunded", amount, current_scrap])
 
 ## Add XP to the player's total
 func earn_xp(amount: int) -> void:
