@@ -11,7 +11,6 @@ data = PackedVector3Array(-0.3175, 0.5555, -0.4096, -0.8738, 0.5555, 0.1468, -0.
 mesh_instances = [NodePath("StackOfCrates/Cube_002")]
 
 [node name="Health" parent="." index="0" unique_id=1834854437]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0152402, 0.4258511, 0)
 hitpoints = 100
 damage_overlay_material = ExtResource("3_damage")
 
