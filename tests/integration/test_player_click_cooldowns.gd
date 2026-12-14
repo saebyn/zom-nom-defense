@@ -60,6 +60,45 @@ func after_each() -> void:
   Input.set_custom_mouse_cursor(null)
 
 
+func test_cursor_returns_to_arrow_when_an_enemy_moves_out_from_under_it() -> void:
+  var motion := InputEventMouseMotion.new()
+  motion.position = _camera.unproject_position(_enemy.global_position)
+  _viewport.push_input(motion, true)
+  await wait_physics_frames(2)
+  var ui := _player_input.ui
+  var ready_cursor := ui.get_cursor_shape(motion.position)
+  assert_ne(ready_cursor, Control.CURSOR_ARROW, "An Enemy offers the attack cursor")
+
+  GameManager.pause_game()
+  assert_eq(ui.get_cursor_shape(motion.position), Control.CURSOR_ARROW, "Pause restores the pointer")
+  GameManager.resume_game()
+  assert_eq(ui.get_cursor_shape(motion.position), ready_cursor)
+
+  _click(_enemy)
+  await wait_physics_frames(2)
+  assert_ne(ui.get_cursor_shape(motion.position), ready_cursor)
+  assert_ne(ui.get_cursor_shape(motion.position), Control.CURSOR_ARROW, "Show cooldown over the Enemy")
+
+  _enemy.position += Vector3.RIGHT * 5
+  await wait_physics_frames(2)
+  assert_eq(ui.get_cursor_shape(motion.position), Control.CURSOR_ARROW, "No mouse movement required")
+
+
+func test_hotbar_click_does_not_attack_an_enemy_behind_the_slot() -> void:
+  var slot := _player_input.ui.hotbar.slot_buttons[0]
+  var point := slot.get_global_rect().get_center()
+  _enemy.global_position = _camera.project_position(point, 150.0) - Vector3.UP * 0.25
+  var motion := InputEventMouseMotion.new()
+  motion.position = point
+  _viewport.push_input(motion, true)
+  await wait_physics_frames(2)
+  assert_eq(_player_input.ui.get_cursor_shape(point), Control.CURSOR_ARROW)
+  _click(_enemy)
+  assert_eq(_hitpoints(_enemy), 100)
+  assert_eq(StatsManager.clicks_performed, _previous_clicks)
+  assert_signal_not_emitted(_player_input, "enemy_attacked")
+
+
 func test_enemy_and_scrap_box_can_be_clicked_in_either_order(
   first = use_parameters(["enemy", "scrap box"])
 ) -> void:
