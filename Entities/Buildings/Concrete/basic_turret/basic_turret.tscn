@@ -8,7 +8,7 @@
 [ext_resource type="Material" path="res://Assets/Materials/Damage/damage_metal.tres" id="6_damage"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sl1jc"]
-size = Vector3(1.26466, 1.16345, 1.03418)
+size = Vector3(1.25, 0.834, 1.25)
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_cvjpm"]
 lifetime_randomness = 0.1
@@ -49,25 +49,35 @@ tracks/0/path = NodePath("turret/TurretYaw/Top")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = PackedFloat32Array(0, 1, 0, 0, 0, 1)
-tracks/1/type = "position_3d"
+tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("turret/TurretYaw/Top/Barrel")
+tracks/1/path = NodePath("turret/TurretYaw/Top/Barrel:position:x")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
-tracks/1/keys = PackedFloat32Array(0, 1, 0, 0.274, 0)
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [-0.055645704]
+}
 
 [sub_resource type="Animation" id="Animation_fire"]
 resource_name = "fire"
 length = 0.2
 step = 0.033
-tracks/0/type = "position_3d"
+tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("turret/TurretYaw/Top/Barrel")
+tracks/0/path = NodePath("turret/TurretYaw/Top/Barrel:position:x")
 tracks/0/interp = 2
 tracks/0/loop_wrap = false
-tracks/0/keys = PackedFloat32Array(0, 1, -0.111, 0.289, 0.005, 0.066333495, 1, -0.231, 0.289, 0.005, 0.18, 1, -0.111, 0.289, 0.005)
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.066333495, 0.18),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [-0.055645704, -0.115645704, -0.055645704]
+}
 tracks/1/type = "method"
 tracks/1/imported = false
 tracks/1/enabled = true
@@ -111,13 +121,6 @@ tracks/0/path = NodePath("turret/TurretYaw/Top")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = PackedFloat32Array(0.5, 1, 0, -0.713, 0, 0.701, 2.53333, 1, 0, -0.013, 0, 1, 3.73333, 1, 0, -0.08, 0, -0.997, 4.6, 1, 0, 0.995, 0, 0.097, 5.96667, 1, 0, -0.25, 0, 0.968, 6.76667, 1, 0, 0.769, 0, 0.639)
-tracks/1/type = "position_3d"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("turret/TurretYaw/Top/Barrel")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = PackedFloat32Array(0, 1, 0, 0.289, 0)
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_2a5gv"]
 _data = {
@@ -167,7 +170,7 @@ damage_overlay_material = ExtResource("6_damage")
 damage_model_roots = [NodePath("../turret")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." index="1" unique_id=765644085]
-transform = Transform3D(1.74, 0, 0, 0, 1.74, 0, 0, 0, 1.74, 0.234956, 1.8958529, 0.0292969)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.417, 0)
 shape = SubResource("BoxShape3D_sl1jc")
 
 [node name="Attack" parent="." index="2" unique_id=1417265482]
@@ -179,14 +182,11 @@ crit_sound = 2
 
 [node name="turret" parent="." index="3" unique_id=612672850 instance=ExtResource("5_ktni2")]
 
-[node name="TurretYaw" parent="turret" index="1" unique_id=852370576]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.052419107, 1.0306797, 0)
+[node name="TurretYaw" parent="turret" index="1" unique_id=1639614284]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
 
-[node name="Barrel" parent="turret/TurretYaw/Top" parent_id_path=PackedInt32Array(612672850, 2134451430) index="0" unique_id=1097877971]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.274, 0)
-
-[node name="GPUParticles3D" type="GPUParticles3D" parent="turret/TurretYaw/Top/Barrel" index="0" unique_id=1721422763]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.5259567, 0.56286955, 0.03126405)
+[node name="GPUParticles3D" type="GPUParticles3D" parent="turret/TurretYaw/Top/Barrel" parent_id_path=PackedInt32Array(612672850, 2125222951) index="0" unique_id=1721422763]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.677453, 0, 0)
 emitting = false
 amount = 90
 lifetime = 3.82
@@ -217,7 +217,7 @@ max_idle_interval = 30.0
 metadata/_custom_type_script = "uid://c7bdetuss8stb"
 
 [node name="AudioStreamPlayer3D" parent="." index="9" unique_id=1513947477]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0017229319, 2.0537462, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.674, 0)
 
 [connection signal="attack_accepted" from="Attack" to="." method="_on_attack"]
 
