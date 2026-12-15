@@ -197,7 +197,7 @@ transform = Transform3D(-0.18539289, 0, -0.98266566, 0, 1, 0, 0.98266566, 0, -0.
 skin_material = ExtResource("8_1rvch")
 
 [node name="MainHouse" parent="." unique_id=1164807611 instance=ExtResource("13_gv1kx")]
-transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 46.03431, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.364, 0, 0)
 
 [node name="NeighborhoodArea" type="Node3D" parent="." unique_id=1106285400]
 

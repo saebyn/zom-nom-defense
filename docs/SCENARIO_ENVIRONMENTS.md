@@ -119,8 +119,8 @@ Simply leave `scenario_environment` as `null` and the scenario will use whatever
   ```
 
 ### Cutaway Roofs
-- Instance `Common/Effects/cutaway_roof/cutaway_roof.tscn` beside the house, not inside its CSG combiner.
-- Add static, opaque `MeshInstance3D` or CSG geometry as children of `CutawayRoof`. It projects the geometry onto the ground when the Scenario loads, so notches and gaps don't need a separate outline. Roof overhangs count toward the reveal area.
+- Instance `Common/Effects/cutaway_roof/cutaway_roof.tscn` and set **Roof Root** to a static, opaque `MeshInstance3D`, a root CSG shape, or a `Node3D` grouping the roof pieces. The geometry can stay in the imported model.
+- `CutawayRoof` projects the referenced node and its geometry descendants onto the ground when the Scenario loads. Notches and gaps don't need a separate outline. Roof overhangs count toward the reveal area.
 - **Fade Start Distance** and **Fade End Distance** are world-space distances outside the projected roof. By default the roof starts fading 3 meters away and disappears at the edge. The shadow stays in place throughout.
 - To see through the roof while editing, set **Editor Preview → Transparency** above zero on `CutawayRoof`. The 3D editor shows a translucent roof; the slider has no effect when playing.
 - For smooth fading in Compatibility and Mobile, use Godot standard or ORM materials. Custom shaders on those renderers only hide at the end of the fade.
