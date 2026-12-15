@@ -41,10 +41,7 @@ func get_or_create_label() -> Label3D:
     for label in _number_pool:
       if not is_instance_valid(label):
         continue
-      # Kill the tween if active
-      if _active_tweens.has(label) and is_instance_valid(_active_tweens[label]):
-        _active_tweens[label].kill()
-        _active_tweens.erase(label)
+      _cancel_tween(label)
       _deactivate_number(label)
       return label
   
@@ -60,6 +57,7 @@ func _create_label() -> Label3D:
     return null
   
   var label = Label3D.new()
+  label.tree_exiting.connect(_on_label_exiting.bind(label))
   
   # Add to scene tree (at current scene level)
   current_scene.add_child(label)
@@ -79,6 +77,19 @@ func _create_label() -> Label3D:
   label.visible = false
   
   return label
+
+
+## The Scenario owns the label, but the pool and tweens outlive it.
+func _on_label_exiting(label: Label3D) -> void:
+  _cancel_tween(label)
+  _number_pool.erase(label)
+
+
+func _cancel_tween(label: Label3D) -> void:
+  var tween := _active_tweens.get(label) as Tween
+  if tween:
+    tween.kill()
+    _active_tweens.erase(label)
 
 
 ## Deactivate a label and return it to the pool
