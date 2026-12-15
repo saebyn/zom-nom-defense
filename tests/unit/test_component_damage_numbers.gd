@@ -29,6 +29,43 @@ func after_each():
       tween.kill()
   DamageNumbersManager._active_tweens.clear()
 
+func _start_scene() -> Component_DamageNumbers:
+  var scene := Node3D.new()
+  var numbers := Component_DamageNumbers.new()
+  scene.add_child(numbers)
+  get_tree().root.add_child(scene)
+  get_tree().current_scene = scene
+  return numbers
+
+
+func test_damage_numbers_survive_scene_changes(
+  wait_for_fade = use_parameters([false, true])
+) -> void:
+  var tree := get_tree()
+  var previous_scene := tree.current_scene
+  var numbers := _start_scene()
+  if wait_for_fade:
+    numbers.fade_duration = 0.01
+  for i in DamageNumbersManager.MAX_POOL_SIZE:
+    numbers.show_damage(i + 1)
+  numbers.show_scrap(8) # Reuse a label while its original animation is active.
+  var labels := tree.current_scene.find_children("*", "Label3D", false, false)
+  assert_eq(labels.size(), DamageNumbersManager.MAX_POOL_SIZE)
+  if wait_for_fade:
+    assert_true(await wait_until(func(): return labels.all(func(label): return not label.visible), 1.0))
+
+  tree.unload_current_scene()
+  # A surviving tween would call back with a freed label on the next frame.
+  await wait_process_frames(2)
+  numbers = _start_scene()
+  for i in DamageNumbersManager.MAX_POOL_SIZE:
+    numbers.show_damage(i + 1)
+  labels = tree.current_scene.find_children("*", "Label3D", false, false)
+  assert_eq(labels.filter(func(label): return label.visible).size(), DamageNumbersManager.MAX_POOL_SIZE)
+  tree.unload_current_scene()
+  tree.current_scene = previous_scene
+
+
 func test_damage_numbers_component_registers_in_metadata():
   # Arrange
   var parent = Node3D.new()
