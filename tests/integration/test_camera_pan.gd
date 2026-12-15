@@ -26,6 +26,52 @@ func test_keyboard_pan_keeps_starting_screen_speed_at_each_zoom() -> void:
   Input.action_release("camera_move_right")
 
 
+func test_blueprint_stays_under_a_stationary_pointer_after_panning() -> void:
+  var ground := StaticBody3D.new()
+  ground.collision_layer = 16
+  var surface := CollisionShape3D.new()
+  surface.shape = WorldBoundaryShape3D.new()
+  ground.add_child(surface)
+  viewport.add_child(ground)
+
+  var placement: Utility_BuildingPlacement = preload(
+    "res://Utilities/Placement/building_placement/building_placement.tscn"
+  ).instantiate()
+  placement.camera = rig.camera
+  viewport.add_child(placement)
+  var crates := preload("res://Config/Buildings/wall.tres")
+  var previous_scrap := CurrencyManager.current_scrap
+  CurrencyManager.current_scrap = crates.cost
+  placement._on_building_spawn_requested(crates)
+  var motion := InputEventMouseMotion.new()
+  motion.position = Vector2(1110, 630)
+  viewport.push_input(motion, true)
+  await wait_physics_frames(3)
+
+  rig.position.x += 10.0
+  await wait_physics_frames(3)
+  var preview: Node3D
+  for child in placement.get_children():
+    if child.scene_file_path == crates.preview.resource_path:
+      preview = child
+  assert_not_null(preview)
+  if preview:
+    assert_almost_eq(rig.camera.unproject_position(preview.global_position), motion.position, Vector2.ONE)
+
+  # The camera can move again on the confirmation frame, before the next physics tick.
+  await get_tree().process_frame
+  rig.position.z += 5.0
+  Input.action_press("place_building")
+  await wait_process_frames(2)
+  Input.action_release("place_building")
+  CurrencyManager.current_scrap = previous_scrap
+
+  var blueprint := get_tree().get_first_node_in_group(Entity_BuildingBlueprint.GROUP) as Entity_BuildingBlueprint
+  assert_not_null(blueprint)
+  if blueprint:
+    assert_almost_eq(rig.camera.unproject_position(blueprint.global_position), motion.position, Vector2.ONE)
+
+
 func test_edge_scroll_keeps_starting_screen_speed_at_each_zoom() -> void:
   rig.enable_edge_scroll = true
   var motion := InputEventMouseMotion.new()

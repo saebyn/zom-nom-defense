@@ -81,7 +81,8 @@ func _process(_delta: float) -> void:
       # Handle building placement cancellation
       _cancel_building_placement()
     elif Input.is_action_just_pressed("place_building"):
-      # Handle building placement confirmation
+      # The camera can move after the last physics tick.
+      _update_preview_position()
       _place_building()
     elif Input.is_action_just_pressed("place_rotate_left"):
       _rotate_placement(-PI / 2.0)
@@ -95,25 +96,27 @@ func _rotate_placement(angle: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-  var has_ground_hit := _preview != null and raycast.is_colliding()
+  if busy and _update_preview_position():
+    _update_visual_feedback(_preview.global_position)
+
+
+func _update_preview_position() -> bool:
+  if not camera:
+    return false
+  # Panning, rotation and zoom can move the ground under a stationary pointer.
+  var pointer := get_viewport().get_mouse_position()
+  raycast.position = camera.project_ray_origin(pointer)
+  raycast.target_position = camera.project_ray_normal(pointer) * raycast_length
+  raycast.force_raycast_update()
   if _range_indicator:
-    _range_indicator.visible = has_ground_hit
-  if has_ground_hit:
-    var collision_point = raycast.get_collision_point()
-    
-    # Position preview at collision point
-    # This assumes that all buildings' models are centered such that their base is at y=0
-    _preview.global_position = collision_point
-    if _range_indicator:
-      _range_indicator.global_position = collision_point + RANGE_INDICATOR_LIFT
-    
-    # Update visual feedback based on placement validity
-    _update_visual_feedback(collision_point)
+    _range_indicator.visible = raycast.is_colliding()
+  if not raycast.is_colliding():
+    return false
 
-func _input(event: InputEvent) -> void:
-  if event is InputEventMouseMotion and busy:
-    _project_placed_building(event.position)
-
+  _preview.global_position = raycast.get_collision_point()
+  if _range_indicator:
+    _range_indicator.global_position = _preview.global_position + RANGE_INDICATOR_LIFT
+  return true
 
 func _validate_placement(target_position: Vector3) -> BuildingPlacementStatus:
   if not _preview:
@@ -245,9 +248,6 @@ func _on_building_spawn_requested(building_type: Resource_BuildingType) -> void:
   _preview = building_type.preview.instantiate()
   _preview.rotate_y(_last_placement_yaw)
   MyLogger.info("Placement", "Created preview for building: %s" % building_type.name)
-  raycast.enabled = true
-  if camera:
-    _project_placed_building(get_viewport().get_mouse_position())
   add_child(_preview)
   _preview_bounds = _get_preview_local_bounds()
   var radius := building_type.base_effect_range
@@ -358,7 +358,6 @@ func _clear_building_placement() -> void:
     _range_indicator.queue_free()
     _range_indicator = null
   _place_building_type = null
-  raycast.enabled = false
   placement_mode_exited.emit()
   _last_placement_status = BuildingPlacementStatus.NONE
 
@@ -375,12 +374,6 @@ func _update_visual_feedback(target_position: Vector3) -> void:
   var material = valid_placement_material if is_valid else invalid_placement_material
   
   _set_preview_material(material)
-
-func _project_placed_building(mouse_position: Vector2) -> void:
-  var ray_origin = camera.project_ray_origin(mouse_position)
-  var ray_direction = camera.project_ray_normal(mouse_position)
-  raycast.target_position = ray_direction * raycast_length
-  raycast.position = ray_origin
 
 ## Sets a material override for all meshes in the placement preview node.
 ## 
