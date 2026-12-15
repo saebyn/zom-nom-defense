@@ -31,6 +31,7 @@ var _enemies_to_spawn: Array[Resource_EnemyType] = [] ## Queue of enemies to spa
 var _spawn_accumulator: float = 0.0 ## Fractional enemy spawn debt
 var _wave_elapsed: float = 0.0 ## Elapsed time since wave started
 var _wave_timer: Timer ## When to end the wave
+var enemies_defeated: int = 0
 
 ## Signals
 signal wave_started(wave: System_Wave)
@@ -137,7 +138,17 @@ func _do_spawn_one_enemy() -> void:
   if spawner:
     var enemy = spawner.spawn_enemy(enemy_type)
     if enemy:
+      var health := enemy.get("health") as Component_Health
+      if health:
+        # A spawner listener can defeat the Enemy before spawn_enemy returns.
+        if health.dead:
+          enemies_defeated += 1
+        else:
+          health.died.connect(_on_enemy_died, CONNECT_ONE_SHOT)
       enemy_spawned.emit(enemy, self )
+
+func _on_enemy_died(_damage_source: String) -> void:
+  enemies_defeated += 1
 
 func _end_wave() -> void:
   if not _is_active:

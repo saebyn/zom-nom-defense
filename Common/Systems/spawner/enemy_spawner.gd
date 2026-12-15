@@ -47,7 +47,6 @@ func _setup_wave_node() -> void:
     for wave in _waves:
         wave.wave_started.connect(_on_wave_started)
         wave.wave_completed.connect(_on_wave_completed)
-        wave.enemy_spawned.connect(_on_enemy_spawned_from_wave)
     
     # Start the first wave
     if not _waves.is_empty():
@@ -77,10 +76,6 @@ func _on_wave_completed(wave: System_Wave) -> void:
     # Start next wave after a brief delay
     await get_tree().create_timer(initial_spawn_delay, false).timeout
     _start_next_wave()
-
-func _on_enemy_spawned_from_wave(enemy: Node3D, _wave: System_Wave) -> void:
-    enemy_spawned.emit(enemy)
-
 
 func spawn_enemy(enemy_type: Resource_EnemyType) -> Variant:
     var enemy = enemy_type.scene.instantiate()
