@@ -46,9 +46,12 @@ func _ready() -> void:
     if spawn_interval <= 0.0:
       push_error("Wave: spawn_interval must be greater than 0; defaulting to 1.0 second")
       spawn_interval = 1.0
+    var rate := 1.0 / spawn_interval
     spawn_rate_curve = Curve.new()
-    spawn_rate_curve.add_point(Vector2(0.0, 1.0 / spawn_interval))
-    spawn_rate_curve.add_point(Vector2(1.0, 1.0 / spawn_interval))
+    # Curve clamps points to its value range, which defaults to one Enemy per second.
+    spawn_rate_curve.max_value = maxf(1.0, rate)
+    spawn_rate_curve.add_point(Vector2(0.0, rate))
+    spawn_rate_curve.add_point(Vector2(1.0, rate))
 
   _wave_timer = Timer.new()
   _wave_timer.one_shot = true
