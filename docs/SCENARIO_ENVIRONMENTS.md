@@ -118,6 +118,14 @@ Simply leave `scenario_environment` as `null` and the scenario will use whatever
   └── DirectionalLight3D (moonlight - blue, dim)
   ```
 
+### Cutaway Roofs
+- Instance `Common/Effects/cutaway_roof/cutaway_roof.tscn` beside the house, not inside its CSG combiner.
+- Add static, opaque `MeshInstance3D` or CSG geometry as children of `CutawayRoof`. It projects the geometry onto the ground when the Scenario loads, so notches and gaps don't need a separate outline. Roof overhangs count toward the reveal area.
+- **Fade Start Distance** and **Fade End Distance** are world-space distances outside the projected roof. By default the roof starts fading 3 meters away and disappears at the edge. The shadow stays in place throughout.
+- To see through the roof while editing, set **Editor Preview → Transparency** above zero on `CutawayRoof`. The 3D editor shows a translucent roof; the slider has no effect when playing.
+- For smooth fading in Compatibility and Mobile, use Godot standard or ORM materials. Custom shaders on those renderers only hide at the end of the fade.
+- Pool Party's central house is a working example.
+
 ### Performance
 - Changing environments is very fast (just swaps the resource)
 - Glow/fog have small performance costs

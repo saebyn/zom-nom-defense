@@ -20,6 +20,73 @@ func after_each() -> void:
   StatsManager.buildings_placed_by_type = _initial_buildings_placed_by_type
 
 
+func test_short_buildings_block_their_centers_but_leave_room_to_pass() -> void:
+  var viewport := SubViewport.new()
+  viewport.own_world_3d = true
+  add_child_autofree(viewport)
+  var world := Node3D.new()
+  viewport.add_child(world)
+  _add_floor(world)
+  var main := preload("res://Stages/Game/main/main.tscn").instantiate()
+  var region: NavigationRegion3D = main.get_node("NavigationRegion3D")
+  main.remove_child(region)
+  main.free()
+  world.add_child(region)
+  var centers := [Vector3(-5, 0, 0), Vector3.ZERO, Vector3(5, 0, 0)]
+  var types := ["turret", "electric_fence", "attack_speed_beacon"]
+  for i in types.size():
+    var building_type: Resource_BuildingType = load("res://Config/Buildings/%s.tres" % types[i])
+    var building: Entity_PlaceableBuilding = building_type.scene.instantiate()
+    building.building_type = building_type
+    building.position = centers[i]
+    world.add_child(building)
+    building.place(region)
+  region.bake_navigation_mesh(false)
+  await wait_physics_frames(4)
+  for i in centers.size():
+    assert_gt(_horizontal_gap(region, centers[i]), 0.5, types[i])
+  assert_lt(_horizontal_gap(region, centers[2] + Vector3.BACK * 1.6), 0.1,
+    "The narrow Beacon leaves a path beyond its physical depth and the Enemy radius")
+
+
+func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
+  var viewport := SubViewport.new()
+  viewport.own_world_3d = true
+  add_child_autofree(viewport)
+  var main := preload("res://Stages/Game/main/main.tscn").instantiate()
+  var region: NavigationRegion3D = main.get_node("NavigationRegion3D")
+  main.remove_child(region)
+  main.free()
+  viewport.add_child(region)
+  var scenario := preload("res://Stages/Scenarios/scenario_pool_party.tscn").instantiate()
+  var spawn: Vector3 = scenario.get_node("System_EnemySpawner/SpawnArea5").position
+  scenario.set_script(null)
+  scenario.get_node("System_EnemySpawner").free()
+  scenario.get_node("Yard/Fence/Building9").free()
+  viewport.add_child(scenario)
+  await wait_physics_frames(2)
+  region.bake_navigation_mesh()
+  await region.bake_finished
+  await wait_physics_frames(5)
+  # Godot may warn once when reading the Pool's CSG for the first bake.
+  for error in get_errors():
+    if error.contains_text("Source geometry parsing"):
+      assert_engine_error("Source geometry parsing")
+  NavigationServer3D.map_force_update(region.get_navigation_map())
+  for survivor in scenario.get_children():
+    if survivor.is_in_group("survivors"):
+      var path := NavigationServer3D.map_get_path(region.get_navigation_map(), spawn, survivor.global_position, true)
+      assert_false(path.is_empty())
+      if not path.is_empty():
+        assert_lt(path[-1].distance_to(survivor.global_position), 1.5, survivor.name)
+
+  var enemy: CharacterBody3D = preload("res://Entities/Enemies/Templates/base_enemy/enemy.tscn").instantiate()
+  enemy.position = Vector3(62, 0.2, 7.92)
+  viewport.add_child(enemy)
+  assert_false(enemy.test_move(enemy.global_transform, Vector3.RIGHT * 4.0, null, enemy.safe_margin),
+    "An Enemy must physically fit through the back door on the route inside")
+
+
 func test_first_rebake_reopens_the_building_footprint(
   action = use_parameters(["right-click", "lethal damage"])
 ) -> void:
@@ -84,7 +151,7 @@ func test_first_rebake_reopens_the_building_footprint(
 
   # This placement center is outside the Blueprint, but the new wall would overlap it.
   placement._on_building_spawn_requested(wall)
-  var overlap_position := footprint + Vector3(2.5, 0.0, 0.0)
+  var overlap_position := footprint + Vector3(1.25, 0.0, 0.0)
   placement._preview.global_position = overlap_position
   assert_eq(placement._validate_placement(overlap_position),
     Utility_BuildingPlacement.BuildingPlacementStatus.BUILDING_COLLISION)

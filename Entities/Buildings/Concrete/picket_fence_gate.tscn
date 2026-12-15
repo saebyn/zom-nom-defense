@@ -3,13 +3,13 @@
 [ext_resource type="Script" uid="uid://cgtng2d2viqh" path="res://Entities/Buildings/Templates/building.gd" id="1_xbvdu"]
 [ext_resource type="PackedScene" uid="uid://cxtvhj0yxxp2n" path="res://Common/Components/health/health.tscn" id="2_5u5g2"]
 [ext_resource type="PackedScene" uid="uid://cnggbul5btmo2" path="res://Assets/Models/picket_fence_gate.glb" id="2_8e1by"]
-[ext_resource type="ShaderMaterial" path="res://Assets/Materials/Damage/damage_wood.tres" id="3_damage"]
+[ext_resource type="Material" path="res://Assets/Materials/Damage/damage_wood.tres" id="3_damage"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_sl1jc"]
 friction = 0.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ak3gx"]
-size = Vector3(0.37666512, 3.225586, 2.9757013)
+size = Vector3(0.1786139, 1.5106659, 1.1823802)
 
 [node name="Building" type="StaticBody3D" unique_id=1773443623 groups=["buildings"]]
 collision_layer = 34
@@ -31,20 +31,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0017229319, 1.1539124, 0)
 visible = false
 bus = &"Sound Effects"
 
-[node name="Fence_Gate" parent="." unique_id=1154072786 instance=ExtResource("2_8e1by")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.5267477, 0, 1.2145386, 0)
+[node name="Fence_Gate" parent="." unique_id=1834966356 instance=ExtResource("2_8e1by")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72958887, 0)
 
-[node name="Post_001" parent="Fence_Gate" index="0" unique_id=517304964]
-transform = Transform3D(1.8609923, 0, 0, 0, 3.4605489, 0, 0, 0, 1.8609923, 2.8007047, 0.019074678, 0.00096321106)
+[node name="Crosspiece_001" parent="Fence_Gate" index="0" unique_id=1593059392]
+visible = false
 
-[node name="Crosspiece_001" parent="Fence_Gate" index="1" unique_id=211174659]
-transform = Transform3D(0.08498598, 0, -0.8228138, 0, 0.8271912, 0, 0.8228138, 0, 0.08498598, -0.50273603, -0.019074678, -0.0009613037)
-
-[node name="Picket_001" parent="Fence_Gate" index="2" unique_id=1537871102]
-transform = Transform3D(0.044074178, 0, -0.4267156, 0, 0.42898571, 0, 0.4267156, 0, 0.044074178, -0.50273603, -0.019074678, -0.0009613037)
+[node name="Picket_001" parent="Fence_Gate" index="1" unique_id=1492160394]
+transform = Transform3D(-0.029758632, 0, -0.99955714, 0, 1, 0, 0.99955714, 0, -0.029758632, -0.2513678, -0.009537339, -0.00048160553)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1195782500]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.61480427, 1.6906738, 1.5848204)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33467638, 0.79750824, 0.49237347)
 shape = SubResource("BoxShape3D_ak3gx")
 
 [editable path="Fence_Gate"]

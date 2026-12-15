@@ -7,8 +7,7 @@
 [ext_resource type="Script" uid="uid://b81o4afla2kvg" path="res://Common/Components/panic_behavior/panic_behavior.gd" id="4_jt1q2"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hover"]
-radius = 0.88671875
-height = 3.724055
+radius = 0.37841797
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_damage"]
 animation = &"survivor_hit_reaction"
@@ -33,7 +32,6 @@ input_1/reset = true
 animation = &"survivor_run"
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_survivor"]
-graph_offset = Vector2(-53.661133, -121.16433)
 nodes/output/position = Vector2(780, 80)
 nodes/Idle/node = SubResource("AnimationNodeAnimation_idle")
 nodes/Idle/position = Vector2(0, -66.666664)
@@ -61,7 +59,7 @@ audio_player = NodePath("../AudioStreamPlayer3D")
 
 [node name="Survivor" parent="." unique_id=1831867918 instance=ExtResource("4_cn6ui")]
 
-[node name="AnimationPlayer" parent="Survivor" index="1" unique_id=1558014246]
+[node name="AnimationPlayer" parent="Survivor" index="1" unique_id=2051304018]
 autoplay = &"survivor_idle"
 
 [node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=1093904899]
@@ -79,7 +77,7 @@ metadata/_custom_type_script = "uid://b81o4afla2kvg"
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HoverBody" unique_id=580128914]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8723701, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94135636, 0)
 shape = SubResource("CapsuleShape3D_hover")
 
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=196546355]

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Common/Effects/cutaway_roof/cutaway_roof.gd" id="1_roof"]
+
+[node name="CutawayRoof" type="Node3D"]
+process_priority = 1
+script = ExtResource("1_roof")
