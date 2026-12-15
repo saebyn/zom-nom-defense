@@ -2,6 +2,14 @@
 class_name Effect_CutawayRoof
 extends Node3D
 
+## A static roof mesh, root CSG shape, or Node3D grouping the roof geometry.
+@export var roof_root: Node3D:
+  set(value):
+    roof_root = value
+    if Engine.is_editor_hint() and is_inside_tree():
+      _clear_editor_preview()
+      _queue_editor_preview_refresh()
+
 ## World-space distance outside the roof where it starts fading.
 @export_range(0.0, 50.0, 0.1, "or_greater", "suffix:m") var fade_start_distance := 3.0
 ## Distance outside the roof where it becomes fully hidden. Zero means at the edge.
@@ -55,7 +63,7 @@ func _refresh_editor_preview() -> void:
   _preview_refresh_queued = false
   if not is_inside_tree():
     return
-  if is_zero_approx(editor_preview_transparency):
+  if is_zero_approx(editor_preview_transparency) or not is_instance_valid(roof_root):
     _clear_editor_preview()
     return
   if not get_tree().tree_changed.is_connected(_queue_editor_preview_refresh):
@@ -67,13 +75,12 @@ func _refresh_editor_preview() -> void:
     _editor_preview_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
   _editor_preview_material.albedo_color = Color(0.7, 0.8, 1.0, 1.0 - editor_preview_transparency)
 
-  for surface: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
-    if surface is MeshInstance3D or (surface is CSGShape3D and surface.is_root_shape()):
-      # Override the rendered instance, not the node or resource read by the game.
-      RenderingServer.instance_geometry_set_material_override(surface.get_instance(), _editor_preview_material.get_rid())
-      if not _previewed_surfaces.has(surface):
-        _previewed_surfaces.append(surface)
-        surface.tree_exiting.connect(_restore_editor_surface.bind(surface))
+  for surface in _roof_surfaces():
+    # Override the rendered instance, not the node or resource read by the game.
+    RenderingServer.instance_geometry_set_material_override(surface.get_instance(), _editor_preview_material.get_rid())
+    if not _previewed_surfaces.has(surface):
+      _previewed_surfaces.append(surface)
+      surface.tree_exiting.connect(_restore_editor_surface.bind(surface))
 
 
 func _clear_editor_preview() -> void:
@@ -90,16 +97,28 @@ func _restore_editor_surface(surface: GeometryInstance3D) -> void:
   RenderingServer.instance_geometry_set_material_override(surface.get_instance(), material.get_rid() if material else RID())
 
 
+func _roof_surfaces() -> Array[GeometryInstance3D]:
+  var surfaces: Array[GeometryInstance3D] = []
+  if not is_instance_valid(roof_root):
+    return surfaces
+  var nodes := roof_root.find_children("*", "GeometryInstance3D", true, false)
+  nodes.append(roof_root)
+  for node in nodes:
+    if node is MeshInstance3D or (node is CSGShape3D and node.is_root_shape()):
+      surfaces.append(node)
+  return surfaces
+
+
 func _prepare_roof() -> void:
   # GeometryInstance3D.transparency only affects rendering in Forward+.
   var needs_material_fade := RenderingServer.get_current_rendering_method() != "forward_plus"
-  for surface: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+  for surface in _roof_surfaces():
     if not surface.is_visible_in_tree():
       continue
     var mesh: Mesh
     if surface is MeshInstance3D:
       mesh = surface.mesh
-    elif surface is CSGShape3D and surface.is_root_shape():
+    elif surface is CSGShape3D:
       mesh = surface.bake_static_mesh()
     if not mesh:
       continue
