@@ -29,6 +29,7 @@
 [ext_resource type="Resource" uid="uid://conw8uteeyyuk" path="res://Config/Enemies/basic_zombie.tres" id="23_pr8sm"]
 [ext_resource type="Resource" uid="uid://b07wewlgyi6ur" path="res://Config/Enemies/boss_zombie.tres" id="24_3mp6f"]
 [ext_resource type="Material" uid="uid://b80m8n51hna4r" path="res://Assets/Textures/survivorFemaleA.material" id="26_pr8sm"]
+[ext_resource type="Resource" uid="uid://b0ftbte5tm07i" path="res://Config/Enemies/weak_zombie.tres" id="27_1ic73"]
 [ext_resource type="Material" uid="uid://e2ebugibvdmg" path="res://Assets/Textures/survivorMaleB.material" id="27_3mp6f"]
 [ext_resource type="Material" uid="uid://c4kypkq8hye2u" path="res://Assets/Materials/ForestFloor.tres" id="31_ese2c"]
 [ext_resource type="PackedScene" uid="uid://cmjldkua5glv8" path="res://Assets/Models/plants.glb" id="32_ieiss"]
@@ -37,6 +38,7 @@
 [ext_resource type="MultiMesh" uid="uid://dqlbbdunyufvb" path="res://Stages/Scenarios/scenario_2_rocks2.multimesh" id="33_uceal"]
 [ext_resource type="MultiMesh" uid="uid://dnhqs3abvsm0j" path="res://Stages/Scenarios/scenario_2_rocks3.multimesh" id="34_awj2v"]
 [ext_resource type="MultiMesh" uid="uid://dtv0lqm7bynv7" path="res://Stages/Scenarios/scenario_2_trees.multimesh" id="36_ese2c"]
+[ext_resource type="PackedScene" uid="uid://dmaheitw7drsh" path="res://Entities/Scrap/pile_of_boxes.tscn" id="38_awj2v"]
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0dvov"]
 emission_shape = 3
@@ -148,6 +150,11 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="Curve" id="Curve_2swic"]
+_limits = [0.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 0.0120642185), 0.0, 0.0, 0, 0, Vector2(0.50190663, 2), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
 [sub_resource type="PlaneMesh" id="PlaneMesh_3ckho"]
 size = Vector2(10, 100)
 
@@ -238,9 +245,9 @@ metadata/_custom_type_script = "uid://du3d1fs80prdm"
 [node name="Wave1" type="Node3D" parent="System_EnemySpawner" unique_id=447764780]
 script = ExtResource("4_c6qy0")
 start_delay = 15.0
-enemy_types = Array[ExtResource("22_3ckho")]([ExtResource("23_pr8sm")])
-enemy_counts = Array[int]([10])
-spawn_interval = 1.0
+enemy_types = Array[ExtResource("22_3ckho")]([ExtResource("23_pr8sm"), ExtResource("27_1ic73")])
+enemy_counts = Array[int]([4, 6])
+spawn_rate_curve = SubResource("Curve_2swic")
 metadata/_custom_type_script = "uid://b7jdk6preu1s4"
 
 [node name="Wave2" type="Node3D" parent="System_EnemySpawner" unique_id=665860148]
@@ -343,6 +350,15 @@ visible = false
 
 [node name="Trees_MultiMeshInstance3D" type="MultiMeshInstance3D" parent="landscape" unique_id=1105671987]
 multimesh = ExtResource("36_ese2c")
+
+[node name="Scrap" parent="." unique_id=59139454 instance=ExtResource("38_awj2v")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -1.6179601, 0.0037416816, 3.366647)
+
+[node name="Scrap2" parent="." unique_id=268338209 instance=ExtResource("38_awj2v")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 2.9205847, 0.0037392974, 3.3007376)
+
+[node name="Scrap3" parent="." unique_id=519403547 instance=ExtResource("38_awj2v")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -0.3481139, 0.0037392974, -4.9239526)
 
 [editable path="landscape/Plants"]
 [editable path="landscape/Rocks"]
