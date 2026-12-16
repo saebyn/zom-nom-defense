@@ -23,6 +23,7 @@ func _ready() -> void:
   # Create timer
   timer = Timer.new()
   timer.wait_time = 1.0
+  timer.ignore_time_scale = true
   timer.timeout.connect(_on_timer_timeout)
   add_child(timer)
   
@@ -59,13 +60,12 @@ func _on_confirmed() -> void:
 
 func _on_custom_action(action: String) -> void:
   if action == "revert":
-    timer.stop()
     _revert_settings()
 
 func _on_close_requested() -> void:
-  timer.stop()
   _revert_settings()
 
 func _revert_settings() -> void:
+  timer.stop()
   settings_reverted.emit()
   hide()
