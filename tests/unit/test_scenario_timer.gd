@@ -3,18 +3,7 @@ extends GutTest
 ## Unit tests for Scenario timer functionality
 ## Tests accurate time tracking, pause handling, and integration with scenario completion
 
-# Mock EnemySpawner for testing
-class MockEnemySpawner extends System_EnemySpawner:
-  var _mock_wave_number: int = 1
-  
-  func get_current_wave_number() -> int:
-    return _mock_wave_number
-  
-  # Override to prevent actual spawner logic
-  func _ready() -> void:
-    pass
-
-# Test-specific Scenario class that allows controlling pause state  
+# Test-specific Scenario class that allows controlling pause state
 class TestScenario extends Stage_Scenario:
   var _test_is_paused: bool = false
   
@@ -25,18 +14,13 @@ class TestScenario extends Stage_Scenario:
     _test_is_paused = paused
 
 var scenario_instance: TestScenario
-var mock_spawner: MockEnemySpawner
 
 func before_each():
   # Create a test Scenario instance with controllable pause state
   scenario_instance = TestScenario.new()
-  
-  # Add a mock enemy spawner
-  mock_spawner = MockEnemySpawner.new()
-  scenario_instance.enemy_spawner = mock_spawner
-  
+  # Keep the spawner off-tree so only the test starts Waves.
+  scenario_instance.enemy_spawner = autofree(System_EnemySpawner.new())
   add_child_autofree(scenario_instance)
-  scenario_instance._ready()
   
   # Set up the scenario
   ScenarioManager.set_current_scenario_id("scenario_1")
@@ -46,6 +30,9 @@ func after_each():
   GameManager.resume_game()
   ScenarioManager.clear_current_scenario()
   GameManager.set_game_state(GameManager.GameState.MAIN_MENU)
+
+func _start_wave() -> void:
+  scenario_instance.enemy_spawner.wave_started.emit(autofree(System_Wave.new()))
 
 ## Basic Timer Functionality Tests
 
@@ -60,8 +47,7 @@ func test_timer_starts_on_first_wave():
   assert_false(scenario_instance.timer_started, "Timer not started initially")
   
   # Act - Simulate first wave starting
-  var mock_wave = System_Wave.new()
-  scenario_instance._on_wave_started(mock_wave)
+  _start_wave()
   
   # Assert
   assert_true(scenario_instance.timer_started, "Timer should be started after first wave")
@@ -70,8 +56,7 @@ func test_timer_starts_on_first_wave():
 
 func test_timer_accumulates_time():
   # Arrange
-  var mock_wave = System_Wave.new()
-  scenario_instance._on_wave_started(mock_wave)
+  _start_wave()
   
   # Act - Simulate time passing via _process
   scenario_instance._process(1.0) # 1 second
@@ -84,8 +69,7 @@ func test_timer_accumulates_time():
 
 func test_timer_stops_on_scenario_completion():
   # Arrange
-  var mock_wave = System_Wave.new()
-  scenario_instance._on_wave_started(mock_wave)
+  _start_wave()
   scenario_instance._process(5.0) # Simulate 5 seconds passing
   
   # Act
@@ -98,8 +82,7 @@ func test_timer_stops_on_scenario_completion():
 
 func test_timer_doesnt_accumulate_when_stopped():
   # Arrange
-  var mock_wave = System_Wave.new()
-  scenario_instance._on_wave_started(mock_wave)
+  _start_wave()
   scenario_instance._process(3.0)
   scenario_instance._stop_timer()
   
@@ -113,8 +96,7 @@ func test_timer_doesnt_accumulate_when_stopped():
 
 func test_timer_pauses_when_game_paused():
   # Arrange
-  var mock_wave = System_Wave.new()
-  scenario_instance._on_wave_started(mock_wave)
+  _start_wave()
   scenario_instance._process(2.0) # 2 seconds
   
   # Act - Pause the game using test control
@@ -127,8 +109,7 @@ func test_timer_pauses_when_game_paused():
 
 func test_timer_resumes_when_game_unpaused():
   # Arrange
-  var mock_wave = System_Wave.new()
-  scenario_instance._on_wave_started(mock_wave)
+  _start_wave()
   scenario_instance._process(2.0)
   
   # Act - Pause using test control
@@ -144,8 +125,7 @@ func test_timer_resumes_when_game_unpaused():
 
 func test_timer_handles_multiple_pause_resume_cycles():
   # Arrange
-  var mock_wave = System_Wave.new()
-  scenario_instance._on_wave_started(mock_wave)
+  _start_wave()
   
   # Act - Use test pause control for multiple pause/resume cycles
   scenario_instance._process(1.0) # +1 = 1
@@ -165,8 +145,7 @@ func test_timer_handles_multiple_pause_resume_cycles():
 
 func test_get_elapsed_time_returns_current_time():
   # Arrange
-  var mock_wave = System_Wave.new()
-  scenario_instance._on_wave_started(mock_wave)
+  _start_wave()
   scenario_instance._process(7.3)
   
   # Act
@@ -177,15 +156,12 @@ func test_get_elapsed_time_returns_current_time():
   assert_true(scenario_instance.is_timing, "Timer should still be running")
 
 func test_timer_only_starts_once():
-  # Arrange
-  var mock_wave = System_Wave.new()
-  
   # Act - Try to start timer multiple times
-  scenario_instance._on_wave_started(mock_wave)
+  _start_wave()
   scenario_instance._process(2.0)
-  scenario_instance._on_wave_started(mock_wave) # Second wave
+  _start_wave()
   scenario_instance._process(1.0)
-  scenario_instance._on_wave_started(mock_wave) # Third wave
+  _start_wave()
   scenario_instance._process(1.0)
   
   # Assert
@@ -193,8 +169,7 @@ func test_timer_only_starts_once():
 
 func test_timer_stops_on_game_over():
   # Arrange
-  var mock_wave = System_Wave.new()
-  scenario_instance._on_wave_started(mock_wave)
+  _start_wave()
   scenario_instance._process(3.0)
   
   # Act - Trigger game over

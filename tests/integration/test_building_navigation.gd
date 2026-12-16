@@ -65,14 +65,14 @@ func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
   scenario.get_node("Yard/Fence/Building9").free()
   viewport.add_child(scenario)
   await wait_physics_frames(2)
-  region.bake_navigation_mesh()
-  await region.bake_finished
-  await wait_physics_frames(5)
+  var navigation := Main_NavigationController.new()
+  navigation.navigation_region = region
+  viewport.add_child(navigation)
+  assert_true(await navigation.prepare_initial_navigation())
   # Godot may warn once when reading the Pool's CSG for the first bake.
   for error in get_errors():
     if error.contains_text("Source geometry parsing"):
       assert_engine_error("Source geometry parsing")
-  NavigationServer3D.map_force_update(region.get_navigation_map())
   for survivor in scenario.get_children():
     if survivor.is_in_group("survivors"):
       var path := NavigationServer3D.map_get_path(region.get_navigation_map(), spawn, survivor.global_position, true)
@@ -81,9 +81,11 @@ func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
         assert_lt(path[-1].distance_to(survivor.global_position), 1.5, survivor.name)
 
   var enemy: CharacterBody3D = preload("res://Entities/Enemies/Templates/base_enemy/enemy.tscn").instantiate()
-  enemy.position = Vector3(62, 0.2, 7.92)
+  var threshold: Node3D = scenario.get_node("MainHouse/House/House/Floors/Floor_Threshold_1")
+  enemy.position = threshold.to_global(Vector3(-2, 0.2, 0))
   viewport.add_child(enemy)
-  assert_false(enemy.test_move(enemy.global_transform, Vector3.RIGHT * 4.0, null, enemy.safe_margin),
+  var motion := threshold.global_basis * (Vector3.RIGHT * 4.0)
+  assert_false(enemy.test_move(enemy.global_transform, motion, null, enemy.safe_margin),
     "An Enemy must physically fit through the back door on the route inside")
 
 

@@ -1,11 +1,16 @@
 extends GutTest
 
 ## Unit tests for ScenarioManager autoload
-## Tests level completion tracking, unlock logic, and persistence
+## Tests Scenario completion tracking, unlock logic, and persistence
 
+const UNLOCK_ALL_SCENARIOS := "zom_nom_defense/debug/unlock_all_scenarios"
+
+var _previous_unlock_all: bool
 var test_save_path = "user://test_level_progression.save"
 
 func before_each():
+  _previous_unlock_all = ProjectSettings.get_setting(UNLOCK_ALL_SCENARIOS, false)
+  ProjectSettings.set_setting(UNLOCK_ALL_SCENARIOS, false)
   # Reset the ScenarioManager state before each test
   ScenarioManager.completed_scenarios.clear()
   ScenarioManager.scenario_best_times.clear()
@@ -17,6 +22,7 @@ func before_each():
       dir.remove(test_save_path.replace("user://", ""))
 
 func after_each():
+  ProjectSettings.set_setting(UNLOCK_ALL_SCENARIOS, _previous_unlock_all)
   # Clean up test save file
   if FileAccess.file_exists(test_save_path):
     var dir = DirAccess.open("user://")
