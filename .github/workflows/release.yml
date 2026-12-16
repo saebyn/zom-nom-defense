@@ -15,7 +15,6 @@ concurrency:
 
 env:
   GODOT_VERSION: 4.7.2
-  EXPORT_NAME: zom-nom-defense-game
   PROJECT_PATH: .
 
 jobs:
@@ -120,5 +119,8 @@ jobs:
           ITCHIO_USERNAME: ${{ vars.ITCHIO_USERNAME }}
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: |
-          butler push windows/${{ env.EXPORT_NAME }}.exe ${ITCHIO_USERNAME}/${ITCHIO_GAME}:windows
-          butler push linux/${{ env.EXPORT_NAME }}.x86_64 ${ITCHIO_USERNAME}/${ITCHIO_GAME}:linux
+          VERSION="${GITHUB_REF_NAME#v}"
+          TARGET="${ITCHIO_USERNAME}/${ITCHIO_GAME}"
+
+          butler push windows/ "$TARGET:windows" --userversion "$VERSION"
+          butler push linux/ "$TARGET:linux" --userversion "$VERSION"
