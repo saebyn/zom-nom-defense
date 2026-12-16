@@ -72,28 +72,28 @@ func _physics_process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-  if event is InputEventMouseButton:
-    if not building_placement.busy and event.pressed:
-      # World input runs before GUI input. Both mouse buttons belong to the Hotbar here.
-      if ui and ui.hotbar.has_slot_at(event.position):
-        return
-      if event.button_index == MOUSE_BUTTON_LEFT:
-        _handle_world_click(event.position)
-      elif event.button_index == MOUSE_BUTTON_RIGHT:
-        _handle_building_remove_click(event.position)
-  elif event is InputEventMouseMotion:
-    if not building_placement.busy and hover_controller:
-      hover_controller.handle_hover(event.position)
+  if event is InputEventMouseMotion and not building_placement.busy and hover_controller:
+    hover_controller.handle_hover(event.position)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+  # MainUI passes clicks on empty space through after its controls handle input.
+  if not event is InputEventMouseButton or not event.pressed or building_placement.busy:
+    return
+  if event.button_index == MOUSE_BUTTON_LEFT:
+    _handle_world_click(event.position)
+  elif event.button_index == MOUSE_BUTTON_RIGHT:
+    _handle_building_remove_click(event.position)
 
 
 func _set_mouse_cursor() -> void:
   if not ui:
     return
-  var point := get_viewport().get_mouse_position()
-  if not GameManager.is_playing() or GameManager.is_paused() or building_placement.busy or ui.hotbar.has_slot_at(point):
+  var hovered := get_viewport().gui_get_hovered_control()
+  if not GameManager.is_playing() or GameManager.is_paused() or building_placement.busy or (hovered and hovered != ui):
     _restore_pointer()
     return
-  var collider := _get_click_target(point)
+  var collider := _get_click_target(get_viewport().get_mouse_position())
   var ready: bool
   if collider is Entity_Scrap and scrap_click_timer:
     ready = scrap_click_timer.is_stopped()

@@ -84,9 +84,16 @@ func test_cursor_returns_to_arrow_when_an_enemy_moves_out_from_under_it() -> voi
   assert_eq(ui.get_cursor_shape(motion.position), Control.CURSOR_ARROW, "No mouse movement required")
 
 
-func test_hotbar_click_does_not_attack_an_enemy_behind_the_slot() -> void:
-  var slot := _player_input.ui.hotbar.slot_buttons[0]
-  var point := slot.get_global_rect().get_center()
+func test_clicking_a_control_does_not_attack_an_enemy_behind_it(
+  control = use_parameters(["Hotbar", "Tech Tree", "2x speed"])
+) -> void:
+  var ui := _player_input.ui
+  var button: Button
+  match control:
+    "Hotbar": button = ui.hotbar.slot_buttons[0]
+    "Tech Tree": button = ui.get_node("UtilityButtons/TechTreeButton")
+    "2x speed": button = ui.get_node("SpeedControls").speed_2x_button
+  var point := button.get_global_rect().get_center()
   _enemy.global_position = _camera.project_position(point, 150.0) - Vector3.UP * 0.25
   var motion := InputEventMouseMotion.new()
   motion.position = point
@@ -97,6 +104,10 @@ func test_hotbar_click_does_not_attack_an_enemy_behind_the_slot() -> void:
   assert_eq(_hitpoints(_enemy), 100)
   assert_eq(StatsManager.clicks_performed, _previous_clicks)
   assert_signal_not_emitted(_player_input, "enemy_attacked")
+  if control == "Tech Tree":
+    assert_eq(GameManager.current_state, GameManager.GameState.IN_TECH_TREE)
+  elif control == "2x speed":
+    assert_eq(GameManager.get_game_speed(), 2.0)
 
 
 func test_enemy_and_scrap_box_can_be_clicked_in_either_order(
