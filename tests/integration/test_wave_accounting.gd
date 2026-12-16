@@ -29,6 +29,18 @@ func test_one_spawn_notifies_each_listener_once() -> void:
   assert_signal_emit_count(wave, "enemy_spawned", 1)
   assert_signal_emit_count(spawner, "enemy_spawned", 1)
 
+func test_half_second_interval_spawns_twice_before_wave_cutoff() -> void:
+  wave.spawn_rate_curve = null
+  wave.spawn_interval = 0.5
+  wave.duration = 1.25
+  wave.allow_overlap = true
+  wave.enemy_counts = [4]
+  watch_signals(wave)
+  add_child_autofree(spawner)
+  assert_true(await wait_for_signal(wave.wave_completed, 3.0))
+
+  assert_signal_emit_count(wave, "enemy_spawned", 2)
+
 func test_wave_indicator_counts_only_defeated_enemies_at_timeout() -> void:
   var stats := StatsManager.get_save_data().duplicate(true)
   var achievements := AchievementManager.get_save_data()
