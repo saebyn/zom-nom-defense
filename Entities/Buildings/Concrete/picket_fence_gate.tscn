@@ -11,14 +11,14 @@ friction = 0.0
 [sub_resource type="BoxShape3D" id="BoxShape3D_ak3gx"]
 size = Vector3(0.1786139, 1.5106659, 1.1823802)
 
-[node name="Building" type="StaticBody3D" unique_id=1773443623 groups=["buildings"]]
+[node name="Building" type="StaticBody3D" unique_id=1773443623 groups=["buildings", "navigation_mesh_source_group"]]
 collision_layer = 34
 collision_mask = 0
 physics_material_override = SubResource("PhysicsMaterial_sl1jc")
 script = ExtResource("1_xbvdu")
 metadata/_custom_type_script = "uid://cgtng2d2viqh"
 
-[node name="Health" parent="." unique_id=1834854437 node_paths=PackedStringArray("audio_player") groups=["navigation_mesh_source_group"] instance=ExtResource("2_5u5g2")]
+[node name="Health" parent="." unique_id=1834854437 node_paths=PackedStringArray("audio_player") instance=ExtResource("2_5u5g2")]
 visible = false
 hitpoints = 100
 damage_overlay_material = ExtResource("3_damage")

@@ -83,17 +83,14 @@ func instantiate_scenario(scenario_scene: PackedScene = null):
       MyLogger.error("ScenarioManager", "Failed to load scenario: %s" % current_scenario_id)
       return null
 
-  var instance := scenario_scene.instantiate()
+  return scenario_scene.instantiate()
 
-  _handle_scenario_loaded(instance)
 
-  return instance
-
-func _handle_scenario_loaded(scenario: Stage_Scenario) -> void:
-  MyLogger.info("ScenarioManager", "Waiting for scenario %s to load..." % current_scenario_id)
-  await scenario.ready
+## Announce play after the loading screen releases the Scenario.
+func notify_scenario_started() -> void:
   scenario_started.emit(current_scenario_id)
-  MyLogger.info("ScenarioManager", "Scenario %s instantiated and ready" % current_scenario_id)
+  MyLogger.info("ScenarioManager", "Scenario %s ready for play" % current_scenario_id)
+
 
 ## Runtime State Management
 

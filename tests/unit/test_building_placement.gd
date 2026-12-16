@@ -152,6 +152,7 @@ func test_next_building_starts_at_the_last_selected_rotation(
       preview.basis.is_equal_approx(expected_basis),
       "The next preview should keep the selected 90-degree rotation"
     )
+  await _press_placement_action("place_cancel")
 
 
 func test_turret_preview_and_placed_building_use_configured_base_range() -> void:

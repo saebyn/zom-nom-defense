@@ -90,13 +90,14 @@ func test_hit_stops_panic_until_the_hit_reaction_finishes():
   var panic := survivor.get_node("Component_PanicBehavior") as Component_PanicBehavior
   var health := survivor.get_node("Health") as Component_Health
   var animation_tree := survivor.get_node("AnimationTree") as AnimationTree
-  # Retry quickly if a random destination happens to be too close to move toward.
-  panic.panic_move_interval = 0.2
+  # Make spawn the only destination and start far enough away to hit mid-run.
+  panic.panic_move_radius = 0.0
+  survivor.position += Vector3.RIGHT * 2.0
 
   enemy_node.global_position = Vector3(5, 0, 0)
-  var spawn := survivor.position
-  await wait_until(func(): return not survivor.position.is_equal_approx(spawn), 1.0)
-  var movement := survivor.position - spawn
+  var start := survivor.position
+  await wait_until(func(): return not survivor.position.is_equal_approx(start), 1.0)
+  var movement := survivor.position - start
   assert_gt(movement.length(), 0.0, "The Survivor should flee from a nearby Enemy")
   assert_gt(survivor.basis.z.normalized().dot(movement.normalized()), 0.99,
     "The Survivor should face the direction of travel")

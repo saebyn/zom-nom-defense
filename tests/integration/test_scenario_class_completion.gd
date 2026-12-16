@@ -1,12 +1,16 @@
 extends GutTest
 
-## Integration test for Level class completion behavior
-## Verifies that Level properly handles victory conditions and calls progression system
+## Integration test for Scenario completion and Victory.
 
+const UNLOCK_ALL_SCENARIOS := "zom_nom_defense/debug/unlock_all_scenarios"
+
+var _previous_unlock_all: bool
 var initial_completed_scenarios: Array[String] = []
 
 func before_each():
   # Save the initial state
+  _previous_unlock_all = ProjectSettings.get_setting(UNLOCK_ALL_SCENARIOS, false)
+  ProjectSettings.set_setting(UNLOCK_ALL_SCENARIOS, false)
   initial_completed_scenarios = ScenarioManager.completed_scenarios.duplicate()
   
   # Reset to a known state
@@ -19,6 +23,7 @@ func before_each():
 
 func after_each():
   # Restore original state
+  ProjectSettings.set_setting(UNLOCK_ALL_SCENARIOS, _previous_unlock_all)
   ScenarioManager.completed_scenarios = initial_completed_scenarios.duplicate()
   ScenarioManager.clear_current_scenario()
   GameManager.set_game_state(GameManager.GameState.MAIN_MENU)

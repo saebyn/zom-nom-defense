@@ -45,12 +45,43 @@ func _ready() -> void:
     _show_error(GAME_SCENE)
     return
   game.scenario_scene = scenario_scene
-  var error := get_tree().change_scene_to_node(game)
+
+  # Transfer this same screen to Main so it covers the first rendered frames,
+  # with the same artwork and tip. The tree must no longer own it as current_scene.
+  var tree := get_tree()
+  var cover := CanvasLayer.new()
+  cover.name = "LoadingCover"
+  cover.layer = 100
+  cover.process_mode = Node.PROCESS_MODE_ALWAYS
+  game.add_child(cover)
+  tree.current_scene = null
+  reparent(cover, false)
+  var error := tree.change_scene_to_node(game)
   if error != OK:
+    reparent(tree.root, false)
+    tree.current_scene = self
     game.free()
     _show_error(GAME_SCENE)
     return
+
+  tree.paused = true
+  status.text = "Preparing paths…"
+  if not await game.startup_finished:
+    _show_error(scenario_id)
+    return
+
+  # Headless runs never present a frame.
+  if DisplayServer.get_name() == "headless":
+    await tree.process_frame
+  else:
+    await RenderingServer.frame_post_draw
+  if not is_inside_tree() or tree.current_scene != game:
+    return
+  cover.hide()
+  cover.queue_free()
+  tree.paused = false
   GameManager.set_game_state(GameManager.GameState.PLAYING)
+  ScenarioManager.notify_scenario_started()
 
 
 func _load_scene(path: String) -> PackedScene:

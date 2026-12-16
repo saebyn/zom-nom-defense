@@ -226,11 +226,12 @@ func test_disabled_tutorial_only_plays_the_existing_intro() -> void:
 
 
 func _click(position: Vector2) -> void:
+  # Control rects are in viewport coordinates, even when the window scales the UI.
+  var viewport := get_viewport()
   var motion := InputEventMouseMotion.new()
   motion.position = position
   motion.global_position = position
-  Input.parse_input_event(motion)
-  Input.flush_buffered_events()
+  viewport.push_input(motion, true)
   await _settle()
   for pressed in [true, false]:
     var event := InputEventMouseButton.new()
@@ -238,8 +239,7 @@ func _click(position: Vector2) -> void:
     event.global_position = position
     event.button_index = MOUSE_BUTTON_LEFT
     event.pressed = pressed
-    Input.parse_input_event(event)
-    Input.flush_buffered_events()
+    viewport.push_input(event, true)
     await _settle()
 
 
