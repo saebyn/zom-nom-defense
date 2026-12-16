@@ -29,18 +29,20 @@ func _ready() -> void:
     _detect_node.call_deferred()
 
 func _detect_node() -> void:
-    spawn_areas = spawn_areas.filter(func(a): return a != null)
-    if spawn_areas.is_empty():
-        MyLogger.warn("Spawner", "No spawn areas assigned in EnemySpawner!")
+  if GameManager.current_state == GameManager.GameState.LOADING_SCENARIO:
+    await ScenarioManager.scenario_started
+  spawn_areas = spawn_areas.filter(func(a): return a != null)
+  if spawn_areas.is_empty():
+    MyLogger.warn("Spawner", "No spawn areas assigned in EnemySpawner!")
 
-    # Check for Wave child nodes
-    _waves.clear() # Clear in case of multiple calls
-    for child in get_children():
-        if child is System_Wave:
-            _waves.append(child)
-    
-    MyLogger.info("Spawner", "Using wave node with %d waves" % _waves.size())
-    _setup_wave_node()
+  # Check for Wave child nodes
+  _waves.clear() # Clear in case of multiple calls
+  for child in get_children():
+    if child is System_Wave:
+      _waves.append(child)
+
+  MyLogger.info("Spawner", "Using wave node with %d waves" % _waves.size())
+  _setup_wave_node()
 
 func _setup_wave_node() -> void:
     # Connect wave signals

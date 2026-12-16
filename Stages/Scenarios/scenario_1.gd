@@ -23,6 +23,8 @@ func _ready() -> void:
 
 
 func _start_intro_dialog() -> void:
+  if GameManager.current_state == GameManager.GameState.LOADING_SCENARIO:
+    await ScenarioManager.scenario_started
   if Dialogic == null:
     MyLogger.warn("Scenario1", "Dialogic autoload not found — skipping dialog")
     return

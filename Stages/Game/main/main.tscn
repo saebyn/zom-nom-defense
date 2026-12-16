@@ -17,6 +17,7 @@
 [ext_resource type="Resource" uid="uid://conw8uteeyyuk" path="res://Config/Enemies/basic_zombie.tres" id="15_qm00m"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_pcgyj"]
+resource_local_to_scene = true
 sample_partition_type = 1
 geometry_parsed_geometry_type = 1
 geometry_collision_mask = 48

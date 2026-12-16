@@ -92,7 +92,38 @@ func test_victory_names_and_opens_the_next_scenario_after_unlocking_it() -> void
   assert_not_null(_find_visible_button(menu, "Scenario Selection"))
 
   next_button.pressed.emit()
+  var tree := get_tree()
+  await tree.scene_changed # Loading screen
+  await tree.scene_changed # Main, still covered while paused
+  assert_eq(tree.current_scene.scene_file_path, GAME_SCENE)
+  var game := tree.current_scene
+  if not game or game.scene_file_path != GAME_SCENE:
+    return
+  var cover := game.get_node_or_null("LoadingCover") as CanvasLayer
+  assert_not_null(cover)
+  if not cover:
+    return
+  assert_true(cover.visible)
+  assert_true(tree.paused)
+  assert_eq(GameManager.current_state, GameManager.GameState.LOADING_SCENARIO)
+  assert_false(game.camera_controller.input_enabled)
+  assert_false(game.current_scenario.timer_started)
   assert_true(await wait_for_signal(ScenarioManager.scenario_started, 20.0))
+
+  # Godot warns once when parsing the pool's runtime CSG for navigation.
+  for error in get_errors():
+    if error.contains_text("Source geometry parsing"):
+      assert_engine_error("Source geometry parsing")
+  assert_false(is_instance_valid(cover) and cover.visible)
+  assert_true(game.camera_controller.input_enabled)
+  assert_true(game.current_scenario.timer_started)
+  var region := game.get_node("NavigationRegion3D") as NavigationRegion3D
+  assert_false(region.is_baking())
+  var map := region.get_navigation_map()
+  var step: Vector3 = game.current_scenario.get_node("Yard/PoolSteps/step1").global_position
+  assert_eq(NavigationServer3D.map_get_closest_point_owner(map, step), region.get_rid())
+  assert_gt(NavigationServer3D.map_get_closest_point(map, step).y, 0.9,
+    "The initial bake includes the pool steps after deferred CSG assembly")
 
   assert_not_null(get_tree().current_scene, "A fresh gameplay scene is loaded")
   if get_tree().current_scene:

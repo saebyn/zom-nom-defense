@@ -87,6 +87,40 @@ func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
     "An Enemy must physically fit through the back door on the route inside")
 
 
+func test_scenario_fences_and_gates_reopen_when_destroyed() -> void:
+  var viewport := SubViewport.new()
+  viewport.own_world_3d = true
+  add_child_autofree(viewport)
+  var main := preload("res://Stages/Game/main/main.tscn").instantiate()
+  var region: NavigationRegion3D = main.get_node("NavigationRegion3D")
+  main.remove_child(region)
+  main.free()
+  viewport.add_child(region)
+  var navigation := Main_NavigationController.new()
+  navigation.navigation_region = region
+  viewport.add_child(navigation)
+  # Preserve the real placement relative to the pool ground and navigation grid.
+  var scenario := preload("res://Stages/Scenarios/scenario_pool_party.tscn").instantiate()
+  var fence: Node3D = scenario.get_node("Yard/Fence")
+  var floor_body: StaticBody3D = scenario.get_node("landscape/StaticBody3D")
+  fence.get_parent().remove_child(fence)
+  floor_body.get_parent().remove_child(floor_body)
+  scenario.free()
+  viewport.add_child(floor_body)
+  viewport.add_child(fence)
+  navigation.watch_scenario_buildings(fence)
+  assert_true(await navigation.prepare_initial_navigation())
+  for part in ["Building9/CollisionShape3D_Left", "Building14/CollisionShape3D"]:
+    var shape: CollisionShape3D = fence.get_node(part)
+    var center := shape.global_position
+    var building: Entity_Building = shape.get_parent()
+    assert_gt(_horizontal_gap(region, center), 0.25, part)
+    building.health.take_damage(building.health.hitpoints)
+    assert_true(await wait_until(region.is_baking, 1.0), "Breach requests a bake immediately")
+    assert_true(await wait_for_signal(region.bake_finished, 15.0))
+    assert_true(await wait_until(func(): return _horizontal_gap(region, center) < 0.1, 1.0))
+
+
 func test_first_rebake_reopens_the_building_footprint(
   action = use_parameters(["right-click", "lethal damage"])
 ) -> void:
@@ -114,7 +148,6 @@ func test_first_rebake_reopens_the_building_footprint(
 
   var navigation := Main_NavigationController.new()
   navigation.navigation_region = region
-  navigation.navigation_rebake_interval = 60.0
   world.add_child(navigation)
 
   var placement: Utility_BuildingPlacement = PLACEMENT_SCENE.instantiate()
@@ -187,7 +220,7 @@ func test_first_rebake_reopens_the_building_footprint(
 
   var removal_baked: bool = await wait_for_signal(region.bake_finished, 2.0)
   assert_false(is_instance_valid(building), "The Building should leave the scene")
-  assert_true(removal_baked, "Removal should trigger a bake without waiting for the periodic timer")
+  assert_true(removal_baked, "Removal should trigger a bake")
   if not removal_baked:
     return
   await wait_physics_frames(3)

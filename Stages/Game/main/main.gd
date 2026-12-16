@@ -1,5 +1,7 @@
 extends Node3D
 
+signal startup_finished(success: bool)
+
 @onready var camera_controller: Main_CameraController = $CameraRig
 @onready var camera: Camera3D = $CameraRig/YawPivot/PitchPivot/Camera3D
 @onready var ui: MainUI = $UI
@@ -35,6 +37,21 @@ func _ready() -> void:
 
   # Load the appropriate scenario dynamically
   _load_scenario()
+  # Pool Party builds the pool and steps on deferred calls. Wait until the
+  # geometry is ready before taking the first navigation snapshot.
+  _prepare_navigation.call_deferred()
+
+
+func _prepare_navigation() -> void:
+  if not current_scenario:
+    startup_finished.emit(false)
+    return
+  var from_loader := GameManager.current_state == GameManager.GameState.LOADING_SCENARIO
+  var success := await navigation_controller.prepare_initial_navigation()
+  startup_finished.emit(success)
+  # Direct editor launches have no loading screen to announce the start.
+  if success and not from_loader:
+    ScenarioManager.notify_scenario_started()
 
 
 func _process(_delta: float) -> void:
@@ -79,8 +96,7 @@ func _load_scenario() -> void:
   # Configure boundaries based on scenario settings
   _configure_boundaries_from_scenario()
 
-  # Rebake navigation mesh after loading scenario
-  navigation_controller.rebake_navigation_mesh()
+  navigation_controller.watch_scenario_buildings(current_scenario)
 
   # Configure camera max zoom/size from scenario settings
   camera_controller.camera_max_size = current_scenario.camera_max_size
