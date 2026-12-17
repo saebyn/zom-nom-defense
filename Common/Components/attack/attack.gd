@@ -87,7 +87,7 @@ func perform_attack(target: Node) -> AttackResult:
 
 
 func _can_hit(target: Node, is_splash := false) -> bool:
-  return is_instance_valid(target) and (not hit_filter.is_valid() or hit_filter.call(target, is_splash))
+  return not hit_filter.is_valid() or hit_filter.call(target, is_splash)
 
 
 func release_attack() -> void:
@@ -95,7 +95,8 @@ func release_attack() -> void:
     MyLogger.warn("Attack", "Cannot release attack; not in STARTUP state.")
     return
 
-  if _can_hit(current_target):
+  # Godot rejects freed objects before a typed Node parameter can be checked.
+  if is_instance_valid(current_target) and _can_hit(current_target):
     var health := _get_target_health_component(current_target)
 
     if health:

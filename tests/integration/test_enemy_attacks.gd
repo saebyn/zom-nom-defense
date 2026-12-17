@@ -83,6 +83,20 @@ func test_a_wall_added_during_startup_blocks_damage_and_the_swing_finishes() -> 
   assert_true(await wait_for_signal(attack.attack_finished, 2.0))
 
 
+func test_swing_misses_when_the_survivor_dies_and_the_next_swing_can_hit() -> void:
+  var first := _add_survivor(Vector3(0, 0, 1))
+  var attack := _spawn_enemy(BASIC_ENEMY)
+  assert_true(await wait_for_signal(attack.attack_accepted, 1.0))
+
+  var next := _add_survivor(Vector3(0, 0, 1.5))
+  watch_signals(next)
+  first.take_damage(first.hitpoints, BASIC_ENEMY.enemy_type)
+
+  assert_true(await wait_for_signal(attack.attack_released, 2.0))
+  assert_signal_not_emitted(next, "damaged", "The swing must not transfer to another Survivor")
+  assert_true(await wait_for_signal(next.damaged, 3.0), "The Enemy can attack again after the miss")
+
+
 func test_enemy_turns_before_swinging_at_a_survivor_behind_it_even_when_stopped() -> void:
   var survivor_health := _add_survivor(Vector3(0, 0, -0.9))
   var attack := _spawn_enemy(TANK_ENEMY)
