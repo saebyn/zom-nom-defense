@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://cwlmpp53reghf" path="res://Config/Ambience/ambience.gd" id="2_thq3i"]
 
 [resource]
+resource_name = "Distant scream"
 script = ExtResource("2_thq3i")
 audio_stream = ExtResource("1_qur6y")
 metadata/_custom_type_script = "uid://cwlmpp53reghf"

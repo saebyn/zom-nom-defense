@@ -10,6 +10,7 @@ extends Node
 ## It will automatically disable itself if the parent is not a Node3D.
 
 signal movement_changed(is_moving: bool) ## Emitted when the Survivor starts or stops moving.
+signal yelp_requested
 
 @export_category("Panic Settings")
 @export var panic_detection_radius: float = 10.0 ## Distance at which enemies trigger panic
@@ -77,12 +78,7 @@ func _physics_process(delta: float) -> void:
     _update_panic_movement(delta)
     # Randomly play yelp sounds while panicking
     if randi() % 1000 < int(yelp_sound_chance * 1000 * delta):
-      _play_yelp_sound()
-
-func _play_yelp_sound() -> void:
-  if survivor and "audio_player" in survivor and survivor.audio_player:
-    var pitch_override = survivor.voice_pitch if survivor.voice_pitch != null else null
-    AudioManager.play_sound(survivor.audio_player, Resource_SoundEffect.SoundEffect.SURVIVOR_YELP, pitch_override)
+      yelp_requested.emit()
 
 func _check_for_nearby_enemies() -> bool:
   if not survivor:

@@ -23,6 +23,8 @@ extends Node
 ##
 ## Implements SaveableSystem interface for centralized save management.
 
+const VOICE_BANK: MumblishVoiceBank = preload("res://Assets/Audio/Voices/survivors.tres")
+
 ## Full pool of candidate names
 const NAME_POOL: Array[String] = [
   "Aarav", "Ada", "Adeline", "Amos", "Astrid",
@@ -69,6 +71,7 @@ var priority_pool: Array[String] = []
 ##   id     — unique string identifier (auto-incremented integer as string)
 ##   name   — survivor name (from name pool or generator)
 ##   status — "alive" or "dead"
+##   voice  — Mumblish bank, slot and personalized delivery
 var profiles: Array = []
 
 ## Auto-increment counter used to generate unique profile ids (persisted)
@@ -210,9 +213,36 @@ func _create_profile() -> Dictionary:
   var profile_id := _generate_profile_id()
   var profile_name := assign_name()
   var profile := {"id": profile_id, "name": profile_name, "status": "alive"}
+  profile.voice = _new_voice(profile)
   profiles.append(profile)
   MyLogger.info("SurvivorNameManager", "Created new profile '%s' (id=%s)" % [profile_name, profile_id])
   return profile
+
+
+func _new_voice(profile: Dictionary) -> Dictionary:
+  var available := VOICE_BANK.slots.keys()
+  for living in get_alive_profiles():
+    if living.has("voice"):
+      available.erase(living.voice.slot_id)
+  if available.is_empty():
+    available = VOICE_BANK.slots.keys()
+
+  # Keep casting independent of the gameplay RNG.
+  var delivery_seed := MumblishRandom.fnv("%s:%s" % [profile.id, profile.name])
+  var slot: StringName = available[delivery_seed % available.size()]
+  return VOICE_BANK.create_profile(slot, delivery_seed).to_dict()
+
+
+func _can_restore_voice(voice: Variant) -> bool:
+  if not voice is Dictionary or voice.get("bank_id") != VOICE_BANK.bank_id:
+    return false
+  if not VOICE_BANK.slots.has(voice.get("slot_id")) or not voice.get("delivery") is Dictionary:
+    return false
+  for value in voice.delivery.values():
+    if not (value is float or value is int):
+      return false
+  return VOICE_BANK.validate(MumblishVoiceProfile.from_dict(voice)).is_empty()
+
 
 ## Generate a new unique profile id (auto-incremented integer as string).
 func _generate_profile_id() -> String:
@@ -280,7 +310,16 @@ func load_data(data: Dictionary) -> void:
   var loaded_profiles: Array = data.get("profiles", [])
   for p in loaded_profiles:
     if p is Dictionary and p.has("id") and p.has("name") and p.has("status"):
-      profiles.append(p.duplicate())
+      profiles.append(p.duplicate(true))
+
+  # Reserve valid slots first, then cast returning Survivors from older saves.
+  var living := get_alive_profiles()
+  for profile in living:
+    if not _can_restore_voice(profile.get("voice")):
+      profile.erase("voice")
+  for profile in living:
+    if not profile.has("voice"):
+      profile.voice = _new_voice(profile)
 
   _next_profile_id = data.get("next_profile_id", 0)
   _profile_assignment_index = 0

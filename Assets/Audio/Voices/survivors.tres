@@ -1,0 +1,884 @@
+[gd_resource type="Resource" script_class="MumblishVoiceBank" format=3 uid="uid://dqg3beetdrqb2"]
+
+[ext_resource type="Script" uid="uid://dwlhphwuf3doq" path="res://addons/mumblish/runtime/reaction.gd" id="1_rfmhr"]
+[ext_resource type="Script" uid="uid://bwkwhdl4pvoj8" path="res://addons/mumblish/runtime/bank.gd" id="2_xkvv5"]
+[ext_resource type="AudioStream" uid="uid://bmwg17bnk58uv" path="res://Assets/Audio/Voices/survivors-samples/slot-01-normal-ah.wav" id="3_yfg38"]
+[ext_resource type="AudioStream" uid="uid://bhhkg6qj45v53" path="res://Assets/Audio/Voices/survivors-samples/slot-01-normal-eh.wav" id="4_30yn3"]
+[ext_resource type="AudioStream" uid="uid://fc1xio83sdos" path="res://Assets/Audio/Voices/survivors-samples/slot-01-normal-ee.wav" id="5_5eybk"]
+[ext_resource type="AudioStream" uid="uid://i7gaw4kg0e5l" path="res://Assets/Audio/Voices/survivors-samples/slot-01-normal-oh.wav" id="6_hvqns"]
+[ext_resource type="AudioStream" uid="uid://pos3oggj5ukd" path="res://Assets/Audio/Voices/survivors-samples/slot-01-normal-ooh.wav" id="7_l3sjd"]
+[ext_resource type="AudioStream" uid="uid://byt6w4t23mqr6" path="res://Assets/Audio/Voices/survivors-samples/slot-01-normal-uh.wav" id="8_wxo83"]
+[ext_resource type="AudioStream" uid="uid://5lrmn2lwkabe" path="res://Assets/Audio/Voices/survivors-samples/slot-01-normal-ih.wav" id="9_jc4t6"]
+[ext_resource type="AudioStream" uid="uid://bu35si68ar51u" path="res://Assets/Audio/Voices/survivors-samples/slot-01-normal-mm.wav" id="10_ragh3"]
+[ext_resource type="AudioStream" uid="uid://ch1goyyc5qsms" path="res://Assets/Audio/Voices/survivors-samples/slot-01-high-ah.wav" id="11_mjh5f"]
+[ext_resource type="AudioStream" uid="uid://b6xmmdo14uisb" path="res://Assets/Audio/Voices/survivors-samples/slot-01-high-eh.wav" id="12_k5fgm"]
+[ext_resource type="AudioStream" uid="uid://cs23mj7k3m0c1" path="res://Assets/Audio/Voices/survivors-samples/slot-01-high-ee.wav" id="13_6p3f0"]
+[ext_resource type="AudioStream" uid="uid://bo5cxukojdwje" path="res://Assets/Audio/Voices/survivors-samples/slot-01-high-oh.wav" id="14_jv2de"]
+[ext_resource type="AudioStream" uid="uid://crpv6mkmejk8h" path="res://Assets/Audio/Voices/survivors-samples/slot-01-high-ooh.wav" id="15_5l6g5"]
+[ext_resource type="AudioStream" uid="uid://7btb71e6hip3" path="res://Assets/Audio/Voices/survivors-samples/slot-01-high-uh.wav" id="16_c1v5u"]
+[ext_resource type="AudioStream" uid="uid://dxje78b2q0ty6" path="res://Assets/Audio/Voices/survivors-samples/slot-01-high-ih.wav" id="17_432or"]
+[ext_resource type="AudioStream" uid="uid://b348ukvaxeqpq" path="res://Assets/Audio/Voices/survivors-samples/slot-01-high-mm.wav" id="18_x7rnq"]
+[ext_resource type="AudioStream" uid="uid://t70r85oj7hfd" path="res://Assets/Audio/Voices/survivors-samples/slot-02-normal-ah.wav" id="19_ihdeq"]
+[ext_resource type="AudioStream" uid="uid://t5yfqms3jtkq" path="res://Assets/Audio/Voices/survivors-samples/slot-02-normal-eh.wav" id="20_ffh1t"]
+[ext_resource type="AudioStream" uid="uid://chxvmflw5bu3f" path="res://Assets/Audio/Voices/survivors-samples/slot-02-normal-ee.wav" id="21_hexrt"]
+[ext_resource type="AudioStream" uid="uid://d0to2imm3vc7s" path="res://Assets/Audio/Voices/survivors-samples/slot-02-normal-oh.wav" id="22_lvj2r"]
+[ext_resource type="AudioStream" uid="uid://d2qkwrtkshgol" path="res://Assets/Audio/Voices/survivors-samples/slot-02-normal-ooh.wav" id="23_qsqs0"]
+[ext_resource type="AudioStream" uid="uid://bqpsphvxtu30u" path="res://Assets/Audio/Voices/survivors-samples/slot-02-normal-uh.wav" id="24_3jorg"]
+[ext_resource type="AudioStream" uid="uid://csvl353mmg1xr" path="res://Assets/Audio/Voices/survivors-samples/slot-02-normal-ih.wav" id="25_jougl"]
+[ext_resource type="AudioStream" uid="uid://1dempgn3iwur" path="res://Assets/Audio/Voices/survivors-samples/slot-02-normal-mm.wav" id="26_nkjx3"]
+[ext_resource type="AudioStream" uid="uid://b4r2dobw41vht" path="res://Assets/Audio/Voices/survivors-samples/slot-02-high-ah.wav" id="27_mhglj"]
+[ext_resource type="AudioStream" uid="uid://d1ogdlakxbtxn" path="res://Assets/Audio/Voices/survivors-samples/slot-02-high-eh.wav" id="28_m68m3"]
+[ext_resource type="AudioStream" uid="uid://dwh5weliinmba" path="res://Assets/Audio/Voices/survivors-samples/slot-02-high-ee.wav" id="29_lkrg6"]
+[ext_resource type="AudioStream" uid="uid://dcibm5pn7kuvf" path="res://Assets/Audio/Voices/survivors-samples/slot-02-high-oh.wav" id="30_blshy"]
+[ext_resource type="AudioStream" uid="uid://dx3gr4j1g2a0o" path="res://Assets/Audio/Voices/survivors-samples/slot-02-high-ooh.wav" id="31_fwq5o"]
+[ext_resource type="AudioStream" uid="uid://bb0efbudevh57" path="res://Assets/Audio/Voices/survivors-samples/slot-02-high-uh.wav" id="32_mrhiw"]
+[ext_resource type="AudioStream" uid="uid://bj3s3xygscyue" path="res://Assets/Audio/Voices/survivors-samples/slot-02-high-ih.wav" id="33_85j35"]
+[ext_resource type="AudioStream" uid="uid://b8xwccnedubx3" path="res://Assets/Audio/Voices/survivors-samples/slot-02-high-mm.wav" id="34_lw88o"]
+[ext_resource type="AudioStream" uid="uid://cb1u8grhhsvvu" path="res://Assets/Audio/Voices/survivors-samples/slot-03-normal-ah.wav" id="35_jyqyr"]
+[ext_resource type="AudioStream" uid="uid://dqn8ajmwjfng4" path="res://Assets/Audio/Voices/survivors-samples/slot-03-normal-eh.wav" id="36_2pih7"]
+[ext_resource type="AudioStream" uid="uid://diohanjcehrwh" path="res://Assets/Audio/Voices/survivors-samples/slot-03-normal-ee.wav" id="37_k4ern"]
+[ext_resource type="AudioStream" uid="uid://c3w5e3xnodt2x" path="res://Assets/Audio/Voices/survivors-samples/slot-03-normal-oh.wav" id="38_4yw14"]
+[ext_resource type="AudioStream" uid="uid://dtc5q7a5y00je" path="res://Assets/Audio/Voices/survivors-samples/slot-03-normal-ooh.wav" id="39_8biim"]
+[ext_resource type="AudioStream" uid="uid://caqeub10l8dxa" path="res://Assets/Audio/Voices/survivors-samples/slot-03-normal-uh.wav" id="40_rthfi"]
+[ext_resource type="AudioStream" uid="uid://bfy426ky34fme" path="res://Assets/Audio/Voices/survivors-samples/slot-03-normal-ih.wav" id="41_eeamf"]
+[ext_resource type="AudioStream" uid="uid://d1dctjs6n8w0" path="res://Assets/Audio/Voices/survivors-samples/slot-03-normal-mm.wav" id="42_qctr7"]
+[ext_resource type="AudioStream" uid="uid://cfbaeq0t2ejvw" path="res://Assets/Audio/Voices/survivors-samples/slot-03-high-ah.wav" id="43_v0f0n"]
+[ext_resource type="AudioStream" uid="uid://cw0ljuqhgp5kg" path="res://Assets/Audio/Voices/survivors-samples/slot-03-high-eh.wav" id="44_23h2b"]
+[ext_resource type="AudioStream" uid="uid://bwbypuipca342" path="res://Assets/Audio/Voices/survivors-samples/slot-03-high-ee.wav" id="45_1q5yv"]
+[ext_resource type="AudioStream" uid="uid://c57owumtc5j7b" path="res://Assets/Audio/Voices/survivors-samples/slot-03-high-oh.wav" id="46_dgoi6"]
+[ext_resource type="AudioStream" uid="uid://dsdmqaqi3thdh" path="res://Assets/Audio/Voices/survivors-samples/slot-03-high-ooh.wav" id="47_5vhjb"]
+[ext_resource type="AudioStream" uid="uid://dvuukxldoqiws" path="res://Assets/Audio/Voices/survivors-samples/slot-03-high-uh.wav" id="48_ruaho"]
+[ext_resource type="AudioStream" uid="uid://bfoi2ujud2nho" path="res://Assets/Audio/Voices/survivors-samples/slot-03-high-ih.wav" id="49_dpueh"]
+[ext_resource type="AudioStream" uid="uid://cm2r48ulixugt" path="res://Assets/Audio/Voices/survivors-samples/slot-03-high-mm.wav" id="50_u6aql"]
+[ext_resource type="AudioStream" uid="uid://c2cblhxdqg0eh" path="res://Assets/Audio/Voices/survivors-samples/slot-04-normal-ah.wav" id="51_undxg"]
+[ext_resource type="AudioStream" uid="uid://bfgwbu124wnft" path="res://Assets/Audio/Voices/survivors-samples/slot-04-normal-eh.wav" id="52_7bhk3"]
+[ext_resource type="AudioStream" uid="uid://wq1je437v0hu" path="res://Assets/Audio/Voices/survivors-samples/slot-04-normal-ee.wav" id="53_v5tld"]
+[ext_resource type="AudioStream" uid="uid://4pqjaiugu66c" path="res://Assets/Audio/Voices/survivors-samples/slot-04-normal-oh.wav" id="54_gnsom"]
+[ext_resource type="AudioStream" uid="uid://djlg0fqtgbljp" path="res://Assets/Audio/Voices/survivors-samples/slot-04-normal-ooh.wav" id="55_at44n"]
+[ext_resource type="AudioStream" uid="uid://dc0c2isk0ymix" path="res://Assets/Audio/Voices/survivors-samples/slot-04-normal-uh.wav" id="56_s8x6g"]
+[ext_resource type="AudioStream" uid="uid://c1xajfw5gs5y4" path="res://Assets/Audio/Voices/survivors-samples/slot-04-normal-ih.wav" id="57_1t4ng"]
+[ext_resource type="AudioStream" uid="uid://wy2ebovvv174" path="res://Assets/Audio/Voices/survivors-samples/slot-04-normal-mm.wav" id="58_s08k0"]
+[ext_resource type="AudioStream" uid="uid://lqc1mf3i3cuv" path="res://Assets/Audio/Voices/survivors-samples/slot-04-high-ah.wav" id="59_dfdyl"]
+[ext_resource type="AudioStream" uid="uid://dqcpcep81qgav" path="res://Assets/Audio/Voices/survivors-samples/slot-04-high-eh.wav" id="60_fy5dk"]
+[ext_resource type="AudioStream" uid="uid://71pudyoqdgfn" path="res://Assets/Audio/Voices/survivors-samples/slot-04-high-ee.wav" id="61_1juju"]
+[ext_resource type="AudioStream" uid="uid://b54yi6fgnqjvf" path="res://Assets/Audio/Voices/survivors-samples/slot-04-high-oh.wav" id="62_073wd"]
+[ext_resource type="AudioStream" uid="uid://bu3aqdk48fn3d" path="res://Assets/Audio/Voices/survivors-samples/slot-04-high-ooh.wav" id="63_w3mrg"]
+[ext_resource type="AudioStream" uid="uid://chjt2l7iv4opq" path="res://Assets/Audio/Voices/survivors-samples/slot-04-high-uh.wav" id="64_7d5qi"]
+[ext_resource type="AudioStream" uid="uid://cty4qt2e7duub" path="res://Assets/Audio/Voices/survivors-samples/slot-04-high-ih.wav" id="65_quift"]
+[ext_resource type="AudioStream" uid="uid://ik3kpb1sbdur" path="res://Assets/Audio/Voices/survivors-samples/slot-04-high-mm.wav" id="66_hakah"]
+[ext_resource type="AudioStream" uid="uid://dt78r4ww3msfr" path="res://Assets/Audio/Voices/survivors-samples/slot-05-normal-ah.wav" id="67_nclxl"]
+[ext_resource type="AudioStream" uid="uid://cctqnunwyi6lj" path="res://Assets/Audio/Voices/survivors-samples/slot-05-normal-eh.wav" id="68_5nj2r"]
+[ext_resource type="AudioStream" uid="uid://deshpxfrhpmxc" path="res://Assets/Audio/Voices/survivors-samples/slot-05-normal-ee.wav" id="69_j5bbr"]
+[ext_resource type="AudioStream" uid="uid://dpkjjhvjvwky4" path="res://Assets/Audio/Voices/survivors-samples/slot-05-normal-oh.wav" id="70_7t0mc"]
+[ext_resource type="AudioStream" uid="uid://b2pn3i7st33b8" path="res://Assets/Audio/Voices/survivors-samples/slot-05-normal-ooh.wav" id="71_qea6o"]
+[ext_resource type="AudioStream" uid="uid://cavw8a43mww76" path="res://Assets/Audio/Voices/survivors-samples/slot-05-normal-uh.wav" id="72_rpbnm"]
+[ext_resource type="AudioStream" uid="uid://beuf4a5pjte4v" path="res://Assets/Audio/Voices/survivors-samples/slot-05-normal-ih.wav" id="73_4wn71"]
+[ext_resource type="AudioStream" uid="uid://bgetmcu7lusa8" path="res://Assets/Audio/Voices/survivors-samples/slot-05-normal-mm.wav" id="74_eegce"]
+[ext_resource type="AudioStream" uid="uid://c3o7pdhe3g5xi" path="res://Assets/Audio/Voices/survivors-samples/slot-05-high-ah.wav" id="75_0lba5"]
+[ext_resource type="AudioStream" uid="uid://463l54mea5sp" path="res://Assets/Audio/Voices/survivors-samples/slot-05-high-eh.wav" id="76_phbmr"]
+[ext_resource type="AudioStream" uid="uid://dvmvc4kg8hamw" path="res://Assets/Audio/Voices/survivors-samples/slot-05-high-ee.wav" id="77_nlupu"]
+[ext_resource type="AudioStream" uid="uid://bt1k6vupdodln" path="res://Assets/Audio/Voices/survivors-samples/slot-05-high-oh.wav" id="78_xeey0"]
+[ext_resource type="AudioStream" uid="uid://dpwvsic75us8g" path="res://Assets/Audio/Voices/survivors-samples/slot-05-high-ooh.wav" id="79_r7xwt"]
+[ext_resource type="AudioStream" uid="uid://sxp542vli347" path="res://Assets/Audio/Voices/survivors-samples/slot-05-high-uh.wav" id="80_t7vj4"]
+[ext_resource type="AudioStream" uid="uid://dkrshc2bvs1g5" path="res://Assets/Audio/Voices/survivors-samples/slot-05-high-ih.wav" id="81_sk0fs"]
+[ext_resource type="AudioStream" uid="uid://cjcrvwrn2awku" path="res://Assets/Audio/Voices/survivors-samples/slot-05-high-mm.wav" id="82_xgnna"]
+[ext_resource type="AudioStream" uid="uid://bjphppcce6sha" path="res://Assets/Audio/Voices/survivors-samples/slot-06-normal-ah.wav" id="83_27btf"]
+[ext_resource type="AudioStream" uid="uid://bb5kj2cdsbuox" path="res://Assets/Audio/Voices/survivors-samples/slot-06-normal-eh.wav" id="84_44dm4"]
+[ext_resource type="AudioStream" uid="uid://b6x4vgxdspsfx" path="res://Assets/Audio/Voices/survivors-samples/slot-06-normal-ee.wav" id="85_08awg"]
+[ext_resource type="AudioStream" uid="uid://xjteie2dmtrc" path="res://Assets/Audio/Voices/survivors-samples/slot-06-normal-oh.wav" id="86_6lcyb"]
+[ext_resource type="AudioStream" uid="uid://hb1l7enm3fah" path="res://Assets/Audio/Voices/survivors-samples/slot-06-normal-ooh.wav" id="87_qw6no"]
+[ext_resource type="AudioStream" uid="uid://w37djy3lckvp" path="res://Assets/Audio/Voices/survivors-samples/slot-06-normal-uh.wav" id="88_urpkb"]
+[ext_resource type="AudioStream" uid="uid://dggbc1b7xhy7w" path="res://Assets/Audio/Voices/survivors-samples/slot-06-normal-ih.wav" id="89_l3tsy"]
+[ext_resource type="AudioStream" uid="uid://dv0vr1vgwk1yo" path="res://Assets/Audio/Voices/survivors-samples/slot-06-normal-mm.wav" id="90_xfodi"]
+[ext_resource type="AudioStream" uid="uid://c182cas013w0x" path="res://Assets/Audio/Voices/survivors-samples/slot-06-high-ah.wav" id="91_prblv"]
+[ext_resource type="AudioStream" uid="uid://2bgdsitijmci" path="res://Assets/Audio/Voices/survivors-samples/slot-06-high-eh.wav" id="92_g38nf"]
+[ext_resource type="AudioStream" uid="uid://bguj8ygl06qu8" path="res://Assets/Audio/Voices/survivors-samples/slot-06-high-ee.wav" id="93_smlhc"]
+[ext_resource type="AudioStream" uid="uid://b24iqmge5iy20" path="res://Assets/Audio/Voices/survivors-samples/slot-06-high-oh.wav" id="94_1mx55"]
+[ext_resource type="AudioStream" uid="uid://bk1rbeyteu7t7" path="res://Assets/Audio/Voices/survivors-samples/slot-06-high-ooh.wav" id="95_r0kju"]
+[ext_resource type="AudioStream" uid="uid://e6134d5de6m" path="res://Assets/Audio/Voices/survivors-samples/slot-06-high-uh.wav" id="96_37ue0"]
+[ext_resource type="AudioStream" uid="uid://b8rc8uga0qnun" path="res://Assets/Audio/Voices/survivors-samples/slot-06-high-ih.wav" id="97_5pbo0"]
+[ext_resource type="AudioStream" uid="uid://bcbm2cdgib32f" path="res://Assets/Audio/Voices/survivors-samples/slot-06-high-mm.wav" id="98_cjmq5"]
+
+[sub_resource type="Resource" id="Resource_ixfic"]
+script = ExtResource("1_rfmhr")
+name = &"Alarmed"
+beats = Array[Dictionary]([{
+"bend": 1.0,
+"end": 6.0,
+"gain": 64.0,
+"gap": 0.0,
+"join": "catch",
+"ms": 115.0,
+"shake": 0.0,
+"start": 3.0,
+"v": "ah"
+}, {
+"bend": 2.0,
+"end": 8.0,
+"gain": 76.0,
+"gap": 32.0,
+"join": "catch",
+"ms": 145.0,
+"shake": 0.0,
+"start": 5.0,
+"v": "ah"
+}, {
+"bend": 4.0,
+"end": 5.0,
+"gain": 99.0,
+"gap": 38.0,
+"join": "catch",
+"ms": 352.0,
+"shake": 22.0,
+"start": 7.0,
+"v": "ah"
+}])
+
+[sub_resource type="Resource" id="Resource_l2hgg"]
+script = ExtResource("1_rfmhr")
+name = &"Celebrating"
+beats = Array[Dictionary]([{
+"bend": -1.0,
+"end": 5.0,
+"gain": 71.0,
+"gap": 0.0,
+"join": "soft",
+"ms": 192.0,
+"shake": 0.0,
+"start": 1.0,
+"v": "ooh"
+}, {
+"bend": 2.0,
+"end": 9.0,
+"gain": 87.0,
+"gap": -45.0,
+"join": "glide",
+"ms": 227.0,
+"shake": 0.0,
+"start": 4.0,
+"v": "ee"
+}, {
+"bend": 3.0,
+"end": 3.0,
+"gain": 93.0,
+"gap": 58.0,
+"join": "catch",
+"ms": 448.0,
+"shake": 12.0,
+"start": 8.0,
+"v": "ooh"
+}])
+
+[sub_resource type="Resource" id="Resource_ryhit"]
+script = ExtResource("1_rfmhr")
+name = &"Complaining"
+beats = Array[Dictionary]([{
+"bend": 3.0,
+"end": -2.0,
+"gain": 91.0,
+"gap": 0.0,
+"join": "soft",
+"ms": 342.0,
+"shake": 0.0,
+"start": 3.0,
+"v": "oh"
+}, {
+"bend": 0.0,
+"end": 2.0,
+"gain": 60.0,
+"gap": 25.0,
+"join": "soft",
+"ms": 135.0,
+"shake": 0.0,
+"start": -1.0,
+"v": "ih"
+}, {
+"bend": -1.0,
+"end": -3.0,
+"gain": 81.0,
+"gap": -16.0,
+"join": "glide",
+"ms": 392.0,
+"shake": 0.0,
+"start": 3.0,
+"v": "ah"
+}])
+
+[sub_resource type="Resource" id="Resource_o0ccr"]
+script = ExtResource("1_rfmhr")
+name = &"Confused"
+beats = Array[Dictionary]([{
+"bend": -1.0,
+"end": -4.0,
+"gain": 55.0,
+"gap": 0.0,
+"join": "soft",
+"ms": 245.0,
+"shake": 0.0,
+"start": -2.0,
+"v": "mm"
+}, {
+"bend": -2.0,
+"end": 6.0,
+"gain": 78.0,
+"gap": -55.0,
+"join": "glide",
+"ms": 320.0,
+"shake": 0.0,
+"start": -3.0,
+"v": "eh"
+}])
+
+[sub_resource type="Resource" id="Resource_kcu2p"]
+script = ExtResource("1_rfmhr")
+name = &"Death"
+beats = Array[Dictionary]([{
+"bend": 1.0,
+"end": 7.0,
+"gain": 96.0,
+"gap": 0.0,
+"join": "catch",
+"ms": 125.0,
+"shake": 0.0,
+"start": 1.0,
+"v": "uh"
+}, {
+"bend": 2.0,
+"end": -4.0,
+"gain": 90.0,
+"gap": -30.0,
+"join": "glide",
+"ms": 460.0,
+"shake": 45.0,
+"start": 6.0,
+"v": "ah"
+}, {
+"bend": -2.0,
+"end": -9.0,
+"gain": 42.0,
+"gap": -60.0,
+"join": "air",
+"ms": 295.0,
+"shake": 22.0,
+"start": -4.0,
+"v": "oh"
+}])
+
+[sub_resource type="Resource" id="Resource_2052d"]
+script = ExtResource("1_rfmhr")
+name = &"Frustrated"
+beats = Array[Dictionary]([{
+"bend": -2.0,
+"end": 1.0,
+"gain": 60.0,
+"gap": 0.0,
+"join": "soft",
+"ms": 168.0,
+"shake": 0.0,
+"start": -2.0,
+"v": "mm"
+}, {
+"bend": 1.0,
+"end": -6.0,
+"gain": 99.0,
+"gap": -18.0,
+"join": "catch",
+"ms": 385.0,
+"shake": 30.0,
+"start": 5.0,
+"v": "uh"
+}])
+
+[sub_resource type="Resource" id="Resource_qqxmy"]
+script = ExtResource("1_rfmhr")
+name = &"Hurt"
+beats = Array[Dictionary]([{
+"bend": 0.0,
+"end": 1.0,
+"gain": 98.0,
+"gap": 0.0,
+"join": "catch",
+"ms": 117.0,
+"shake": 0.0,
+"start": 6.0,
+"v": "ah"
+}, {
+"bend": -2.0,
+"end": -6.0,
+"gain": 54.0,
+"gap": -23.0,
+"join": "glide",
+"ms": 258.0,
+"shake": 35.0,
+"start": 1.0,
+"v": "mm"
+}])
+
+[sub_resource type="Resource" id="Resource_ja3d4"]
+script = ExtResource("1_rfmhr")
+name = &"Panicking"
+beats = Array[Dictionary]([{
+"bend": 2.0,
+"end": 5.0,
+"gain": 69.0,
+"gap": 0.0,
+"join": "catch",
+"ms": 110.0,
+"shake": 0.0,
+"start": 1.0,
+"v": "uh"
+}, {
+"bend": 2.0,
+"end": 2.0,
+"gain": 82.0,
+"gap": 14.0,
+"join": "catch",
+"ms": 142.0,
+"shake": 0.0,
+"start": 5.0,
+"v": "eh"
+}, {
+"bend": 1.0,
+"end": 8.0,
+"gain": 72.0,
+"gap": 13.0,
+"join": "catch",
+"ms": 142.0,
+"shake": 0.0,
+"start": 4.0,
+"v": "ih"
+}, {
+"bend": 3.0,
+"end": 3.0,
+"gain": 100.0,
+"gap": 28.0,
+"join": "catch",
+"ms": 375.0,
+"shake": 65.0,
+"start": 8.0,
+"v": "ah"
+}])
+
+[sub_resource type="Resource" id="Resource_kafum"]
+script = ExtResource("1_rfmhr")
+name = &"Pleading"
+beats = Array[Dictionary]([{
+"bend": 1.0,
+"end": 6.0,
+"gain": 70.0,
+"gap": 0.0,
+"join": "soft",
+"ms": 159.0,
+"shake": 0.0,
+"start": 2.0,
+"v": "ih"
+}, {
+"bend": 2.0,
+"end": 0.0,
+"gain": 92.0,
+"gap": -53.0,
+"join": "glide",
+"ms": 451.0,
+"shake": 37.0,
+"start": 6.0,
+"v": "eh"
+}, {
+"bend": -2.0,
+"end": 3.0,
+"gain": 56.0,
+"gap": -46.0,
+"join": "glide",
+"ms": 265.0,
+"shake": 0.0,
+"start": 0.0,
+"v": "ooh"
+}])
+
+[sub_resource type="Resource" id="Resource_p8ofs"]
+script = ExtResource("1_rfmhr")
+name = &"Relieved"
+beats = Array[Dictionary]([{
+"bend": 1.0,
+"end": 1.0,
+"gain": 79.0,
+"gap": 0.0,
+"join": "air",
+"ms": 270.0,
+"shake": 0.0,
+"start": 3.0,
+"v": "ah"
+}, {
+"bend": 0.0,
+"end": -3.0,
+"gain": 55.0,
+"gap": -68.0,
+"join": "glide",
+"ms": 309.0,
+"shake": 0.0,
+"start": 1.0,
+"v": "oh"
+}, {
+"bend": 0.0,
+"end": -6.0,
+"gain": 33.0,
+"gap": -62.0,
+"join": "air",
+"ms": 382.0,
+"shake": 0.0,
+"start": -3.0,
+"v": "uh"
+}])
+
+[sub_resource type="Resource" id="Resource_jxv7o"]
+script = ExtResource("1_rfmhr")
+name = &"Startled"
+beats = Array[Dictionary]([{
+"bend": 3.0,
+"end": 9.0,
+"gain": 98.0,
+"gap": 0.0,
+"join": "catch",
+"ms": 225.0,
+"shake": 0.0,
+"start": -2.0,
+"v": "uh"
+}])
+
+[sub_resource type="Resource" id="Resource_xliwq"]
+script = ExtResource("1_rfmhr")
+name = &"Terrified"
+beats = Array[Dictionary]([{
+"bend": 1.0,
+"end": 8.0,
+"gain": 63.0,
+"gap": 0.0,
+"join": "catch",
+"ms": 126.0,
+"shake": 0.0,
+"start": 0.0,
+"v": "ih"
+}, {
+"bend": 3.0,
+"end": 4.0,
+"gain": 97.0,
+"gap": -56.0,
+"join": "glide",
+"ms": 1050.0,
+"shake": 94.0,
+"start": 8.0,
+"v": "ah"
+}, {
+"bend": 0.0,
+"end": -1.0,
+"gain": 48.0,
+"gap": -68.0,
+"join": "air",
+"ms": 260.0,
+"shake": 63.0,
+"start": 5.0,
+"v": "uh"
+}])
+
+[resource]
+script = ExtResource("2_xkvv5")
+bank_id = "bd661078a4936bf86bddb26e59b1be98"
+slots = {
+"slot-01": {
+"bases": {
+"high": 166.31208553331166,
+"normal": 111.0
+},
+"defaults": {
+"attack": 16,
+"blend": 23,
+"length": 169,
+"pitchCents": 0,
+"rate": 94,
+"release": 46,
+"variation": 45,
+"vibDepth": 13,
+"vibRate": 5.9
+},
+"id": "slot-01",
+"label": "Gravel",
+"samples": {
+"high-ah": ExtResource("11_mjh5f"),
+"high-ee": ExtResource("13_6p3f0"),
+"high-eh": ExtResource("12_k5fgm"),
+"high-ih": ExtResource("17_432or"),
+"high-mm": ExtResource("18_x7rnq"),
+"high-oh": ExtResource("14_jv2de"),
+"high-ooh": ExtResource("15_5l6g5"),
+"high-uh": ExtResource("16_c1v5u"),
+"normal-ah": ExtResource("3_yfg38"),
+"normal-ee": ExtResource("5_5eybk"),
+"normal-eh": ExtResource("4_30yn3"),
+"normal-ih": ExtResource("9_jc4t6"),
+"normal-mm": ExtResource("10_ragh3"),
+"normal-oh": ExtResource("6_hvqns"),
+"normal-ooh": ExtResource("7_l3sjd"),
+"normal-uh": ExtResource("8_wxo83")
+},
+"seed": 4149511474,
+"seeds": {
+"high-ah": 1551614124,
+"high-ee": 1366471935,
+"high-eh": 1416804792,
+"high-ih": 1552894052,
+"high-mm": 2038856623,
+"high-oh": 2156594146,
+"high-ooh": 3872087153,
+"high-uh": 1956248456,
+"normal-ah": 940152025,
+"normal-ee": 1393736118,
+"normal-eh": 1611845165,
+"normal-ih": 1475652737,
+"normal-mm": 1526677142,
+"normal-oh": 1006865143,
+"normal-ooh": 378304866,
+"normal-uh": 1077624381
+},
+"synth_version": 2,
+"voice": {
+"air": 10,
+"clarity": 93,
+"pitch": 111,
+"rasp": 27,
+"tract": 113
+}
+},
+"slot-02": {
+"bases": {
+"high": 311.64787199034976,
+"normal": 208.0
+},
+"defaults": {
+"attack": 24,
+"blend": 22,
+"length": 206,
+"pitchCents": 0,
+"rate": 114,
+"release": 51,
+"variation": 48,
+"vibDepth": 4,
+"vibRate": 5.9
+},
+"id": "slot-02",
+"label": "Sparrow",
+"samples": {
+"high-ah": ExtResource("27_mhglj"),
+"high-ee": ExtResource("29_lkrg6"),
+"high-eh": ExtResource("28_m68m3"),
+"high-ih": ExtResource("33_85j35"),
+"high-mm": ExtResource("34_lw88o"),
+"high-oh": ExtResource("30_blshy"),
+"high-ooh": ExtResource("31_fwq5o"),
+"high-uh": ExtResource("32_mrhiw"),
+"normal-ah": ExtResource("19_ihdeq"),
+"normal-ee": ExtResource("21_hexrt"),
+"normal-eh": ExtResource("20_ffh1t"),
+"normal-ih": ExtResource("25_jougl"),
+"normal-mm": ExtResource("26_nkjx3"),
+"normal-oh": ExtResource("22_lvj2r"),
+"normal-ooh": ExtResource("23_qsqs0"),
+"normal-uh": ExtResource("24_3jorg")
+},
+"seed": 875591683,
+"seeds": {
+"high-ah": 581673006,
+"high-ee": 4288732089,
+"high-eh": 178318602,
+"high-ih": 46069126,
+"high-mm": 666149481,
+"high-oh": 514856720,
+"high-ooh": 3511044807,
+"high-uh": 717865434,
+"normal-ah": 1019677729,
+"normal-ee": 1204819918,
+"normal-eh": 1154487061,
+"normal-ih": 484073849,
+"normal-mm": 1071878894,
+"normal-oh": 1089053871,
+"normal-ooh": 348538298,
+"normal-uh": 620266277
+},
+"synth_version": 2,
+"voice": {
+"air": 24,
+"clarity": 59,
+"pitch": 208,
+"rasp": 6,
+"tract": 88
+}
+},
+"slot-03": {
+"bases": {
+"high": 253.21389599215917,
+"normal": 169.0
+},
+"defaults": {
+"attack": 36,
+"blend": 28,
+"length": 213,
+"pitchCents": 0,
+"rate": 98,
+"release": 74,
+"variation": 31,
+"vibDepth": 16,
+"vibRate": 5.7
+},
+"id": "slot-03",
+"label": "Breeze",
+"samples": {
+"high-ah": ExtResource("43_v0f0n"),
+"high-ee": ExtResource("45_1q5yv"),
+"high-eh": ExtResource("44_23h2b"),
+"high-ih": ExtResource("49_dpueh"),
+"high-mm": ExtResource("50_u6aql"),
+"high-oh": ExtResource("46_dgoi6"),
+"high-ooh": ExtResource("47_5vhjb"),
+"high-uh": ExtResource("48_ruaho"),
+"normal-ah": ExtResource("35_jyqyr"),
+"normal-ee": ExtResource("37_k4ern"),
+"normal-eh": ExtResource("36_2pih7"),
+"normal-ih": ExtResource("41_eeamf"),
+"normal-mm": ExtResource("42_qctr7"),
+"normal-oh": ExtResource("38_4yw14"),
+"normal-ooh": ExtResource("39_8biim"),
+"normal-uh": ExtResource("40_rthfi")
+},
+"seed": 1551460324,
+"seeds": {
+"high-ah": 300459827,
+"high-ee": 754043920,
+"high-eh": 972152967,
+"high-ih": 301739755,
+"high-mm": 352660992,
+"high-oh": 503365373,
+"high-ooh": 3323636656,
+"high-uh": 432709303,
+"normal-ah": 488206824,
+"normal-ee": 706904251,
+"normal-eh": 623016156,
+"normal-ih": 4247570240,
+"normal-mm": 573963227,
+"normal-oh": 557582966,
+"normal-ooh": 1368132805,
+"normal-uh": 83572492
+},
+"synth_version": 2,
+"voice": {
+"air": 10,
+"clarity": 81,
+"pitch": 169,
+"rasp": 3,
+"tract": 101
+}
+},
+"slot-04": {
+"bases": {
+"high": 206.76637660898206,
+"normal": 138.0
+},
+"defaults": {
+"attack": 29,
+"blend": 38,
+"length": 195,
+"pitchCents": 0,
+"rate": 109,
+"release": 67,
+"variation": 23,
+"vibDepth": 12,
+"vibRate": 4.9
+},
+"id": "slot-04",
+"label": "Rivet",
+"samples": {
+"high-ah": ExtResource("59_dfdyl"),
+"high-ee": ExtResource("61_1juju"),
+"high-eh": ExtResource("60_fy5dk"),
+"high-ih": ExtResource("65_quift"),
+"high-mm": ExtResource("66_hakah"),
+"high-oh": ExtResource("62_073wd"),
+"high-ooh": ExtResource("63_w3mrg"),
+"high-uh": ExtResource("64_7d5qi"),
+"normal-ah": ExtResource("51_undxg"),
+"normal-ee": ExtResource("53_v5tld"),
+"normal-eh": ExtResource("52_7bhk3"),
+"normal-ih": ExtResource("57_1t4ng"),
+"normal-mm": ExtResource("58_s08k0"),
+"normal-oh": ExtResource("54_gnsom"),
+"normal-ooh": ExtResource("55_at44n"),
+"normal-uh": ExtResource("56_s8x6g")
+},
+"seed": 2572507829,
+"seeds": {
+"high-ah": 3248600108,
+"high-ee": 3063457919,
+"high-eh": 3113790776,
+"high-ih": 3249880036,
+"high-mm": 3735842607,
+"high-oh": 3853580130,
+"high-ooh": 2710154993,
+"high-uh": 3653234440,
+"normal-ah": 1592807058,
+"normal-ee": 2214167341,
+"normal-eh": 1996058294,
+"normal-ih": 2128307770,
+"normal-mm": 1541782653,
+"normal-oh": 2061594652,
+"normal-ooh": 3202452531,
+"normal-uh": 1456614630
+},
+"synth_version": 2,
+"voice": {
+"air": 9,
+"clarity": 93,
+"pitch": 138,
+"rasp": 17,
+"tract": 95
+}
+},
+"slot-05": {
+"bases": {
+"high": 283.1800375296928,
+"normal": 189.0
+},
+"defaults": {
+"attack": 20,
+"blend": 25,
+"length": 147,
+"pitchCents": 0,
+"rate": 105,
+"release": 56,
+"variation": 47,
+"vibDepth": 5,
+"vibRate": 3.4
+},
+"id": "slot-05",
+"label": "Ember",
+"samples": {
+"high-ah": ExtResource("75_0lba5"),
+"high-ee": ExtResource("77_nlupu"),
+"high-eh": ExtResource("76_phbmr"),
+"high-ih": ExtResource("81_sk0fs"),
+"high-mm": ExtResource("82_xgnna"),
+"high-oh": ExtResource("78_xeey0"),
+"high-ooh": ExtResource("79_r7xwt"),
+"high-uh": ExtResource("80_t7vj4"),
+"normal-ah": ExtResource("67_nclxl"),
+"normal-ee": ExtResource("69_j5bbr"),
+"normal-eh": ExtResource("68_5nj2r"),
+"normal-ih": ExtResource("73_4wn71"),
+"normal-mm": ExtResource("74_eegce"),
+"normal-oh": ExtResource("70_7t0mc"),
+"normal-ooh": ExtResource("71_qea6o"),
+"normal-uh": ExtResource("72_rpbnm")
+},
+"seed": 2999442990,
+"seeds": {
+"high-ah": 1040028446,
+"high-ee": 1525887849,
+"high-eh": 1710441658,
+"high-ih": 1578192182,
+"high-mm": 1124608089,
+"high-oh": 973212160,
+"high-ooh": 3276257943,
+"high-uh": 1170997994,
+"normal-ah": 631477505,
+"normal-ee": 816722862,
+"normal-eh": 766390005,
+"normal-ih": 95976793,
+"normal-mm": 683781838,
+"normal-oh": 700853647,
+"normal-ooh": 3354534682,
+"normal-uh": 232066053
+},
+"synth_version": 2,
+"voice": {
+"air": 20,
+"clarity": 67,
+"pitch": 189,
+"rasp": 22,
+"tract": 98
+}
+},
+"slot-06": {
+"bases": {
+"high": 187.2883846095852,
+"normal": 125.0
+},
+"defaults": {
+"attack": 23,
+"blend": 17,
+"length": 168,
+"pitchCents": 0,
+"rate": 88,
+"release": 72,
+"variation": 26,
+"vibDepth": 8,
+"vibRate": 5.2
+},
+"id": "slot-06",
+"label": "Moss",
+"samples": {
+"high-ah": ExtResource("91_prblv"),
+"high-ee": ExtResource("93_smlhc"),
+"high-eh": ExtResource("92_g38nf"),
+"high-ih": ExtResource("97_5pbo0"),
+"high-mm": ExtResource("98_cjmq5"),
+"high-oh": ExtResource("94_1mx55"),
+"high-ooh": ExtResource("95_r0kju"),
+"high-uh": ExtResource("96_37ue0"),
+"normal-ah": ExtResource("83_27btf"),
+"normal-ee": ExtResource("85_08awg"),
+"normal-eh": ExtResource("84_44dm4"),
+"normal-ih": ExtResource("89_l3tsy"),
+"normal-mm": ExtResource("90_xfodi"),
+"normal-oh": ExtResource("86_6lcyb"),
+"normal-ooh": ExtResource("87_qw6no"),
+"normal-uh": ExtResource("88_urpkb")
+},
+"seed": 4020490495,
+"seeds": {
+"high-ah": 1938635119,
+"high-ee": 1719937692,
+"high-eh": 1803825787,
+"high-ih": 1400471383,
+"high-mm": 1852775548,
+"high-oh": 1869258977,
+"high-ooh": 333263380,
+"high-uh": 1269501835,
+"normal-ah": 2814960779,
+"normal-ee": 3000206136,
+"normal-eh": 2949873279,
+"normal-ih": 2813680851,
+"normal-mm": 3401485896,
+"normal-oh": 3015306469,
+"normal-ooh": 1889405208,
+"normal-uh": 3484094063
+},
+"synth_version": 2,
+"voice": {
+"air": 15,
+"clarity": 56,
+"pitch": 125,
+"rasp": 8,
+"tract": 108
+}
+}
+}
+reactions = {
+"Alarmed": SubResource("Resource_ixfic"),
+"Celebrating": SubResource("Resource_l2hgg"),
+"Complaining": SubResource("Resource_ryhit"),
+"Confused": SubResource("Resource_o0ccr"),
+&"Death": SubResource("Resource_kcu2p"),
+"Frustrated": SubResource("Resource_2052d"),
+"Hurt": SubResource("Resource_qqxmy"),
+"Panicking": SubResource("Resource_ja3d4"),
+"Pleading": SubResource("Resource_kafum"),
+"Relieved": SubResource("Resource_p8ofs"),
+"Startled": SubResource("Resource_jxv7o"),
+"Terrified": SubResource("Resource_xliwq")
+}

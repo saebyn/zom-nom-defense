@@ -169,6 +169,53 @@ func test_surviving_profiles_carry_forward_their_name():
 
 # --- save / load round-trip ---
 
+func test_survivors_keep_distinct_voices_across_a_json_save_and_scenario_change():
+  SurvivorNameManager.add_name_to_priority_pool("Ada")
+  SurvivorNameManager.add_name_to_priority_pool("Kai")
+  var first := SurvivorNameManager.assign_next_profile()
+  var second := SurvivorNameManager.assign_next_profile()
+  var voice: Dictionary = SurvivorNameManager.get_profile(second).get("voice", {})
+  var other: Dictionary = SurvivorNameManager.get_profile(first).get("voice", {})
+  assert_ne(voice.get("slot_id"), other.get("slot_id"), "Living Survivors get distinct voices")
+  assert_false(voice.get("delivery", {}).is_empty(), "Save the Survivor's personal delivery")
+
+  SurvivorNameManager.mark_profile_dead(first)
+  var saved := JSON.stringify(SurvivorNameManager.get_save_data())
+  SurvivorNameManager.reset_data()
+  SurvivorNameManager.load_data(JSON.parse_string(saved))
+  SurvivorNameManager.prepare_for_scenario()
+  var returning := SurvivorNameManager.assign_next_profile()
+  var restored: Dictionary = SurvivorNameManager.get_profile(returning).get("voice", {})
+  # Godot reads all JSON numbers as floats.
+  assert_eq_deep(restored, JSON.parse_string(JSON.stringify(voice)))
+
+
+func test_pre_mumblish_save_gets_a_playable_voice_without_changing_the_survivor():
+  SurvivorNameManager.load_data({
+    "profiles": [{"id": "12", "name": "Kai", "status": "alive"}],
+    "next_profile_id": 12, "used_names": ["Kai"]
+  })
+  var id := SurvivorNameManager.assign_next_profile()
+  assert_eq(SurvivorNameManager.get_profile_name(id), "Kai")
+  var voice: Dictionary = SurvivorNameManager.get_profile(id).get("voice", {})
+  assert_false(voice.is_empty(), "Add a voice to a returning Survivor")
+  if not voice.is_empty():
+    assert_eq(SurvivorNameManager.VOICE_BANK.validate(MumblishVoiceProfile.from_dict(voice)), "")
+
+
+func test_a_stale_delivery_is_recast_without_taking_a_returning_survivors_slot():
+  var first := SurvivorNameManager.assign_next_profile()
+  var second := SurvivorNameManager.assign_next_profile()
+  var saved := SurvivorNameManager.get_save_data()
+  var reserved: Dictionary = saved.profiles[1].voice
+  saved.profiles[0].voice.delivery.erase("rate")
+  SurvivorNameManager.load_data(saved)
+  var restored: Dictionary = SurvivorNameManager.get_profile(first).voice
+  assert_eq(SurvivorNameManager.VOICE_BANK.validate(MumblishVoiceProfile.from_dict(restored)), "")
+  assert_ne(restored.slot_id, reserved.slot_id)
+  assert_eq_deep(SurvivorNameManager.get_profile(second).voice, reserved)
+
+
 func test_profiles_survive_save_load_round_trip():
   var id1 = SurvivorNameManager.assign_next_profile()
   var name1 = SurvivorNameManager.get_profile_name(id1)

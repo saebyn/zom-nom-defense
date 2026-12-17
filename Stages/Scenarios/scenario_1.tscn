@@ -295,6 +295,7 @@ shape = SubResource("ConcavePolygonShape3D_8k8bb")
 [node name="Survivor1" parent="." unique_id=49640128 instance=ExtResource("2_xxlxc")]
 transform = Transform3D(0.8162794, 0, -0.5776592, 0, 1, 0, 0.5776592, 0, 0.8162794, -10.176456, 1.6377602, -9.439327)
 skin_material = ExtResource("7_vi6mr")
+dialogue_character = &"Survivor1"
 
 [node name="Component_PanicBehavior" parent="Survivor1" index="3" unique_id=749990093]
 panic_move_radius = 0.0
