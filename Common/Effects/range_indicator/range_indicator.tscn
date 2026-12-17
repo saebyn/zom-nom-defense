@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Shader" uid="uid://03qkf3qo6xsh" path="res://Assets/Shaders/dithered_transparency.gdshader" id="1_shader"]
+[ext_resource type="Script" path="res://Common/Effects/range_indicator/range_indicator.gd" id="2_indicator"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_range"]
 top_radius = 1.0
@@ -15,6 +16,8 @@ shader_parameter/transparency = 0.1670000079325
 shader_parameter/dither_scale = 1.00000004424012
 
 [node name="RangeIndicator" type="MeshInstance3D"]
+visible = false
 cast_shadow = 0
 mesh = SubResource("CylinderMesh_range")
 surface_material_override/0 = SubResource("ShaderMaterial_range")
+script = ExtResource("2_indicator")

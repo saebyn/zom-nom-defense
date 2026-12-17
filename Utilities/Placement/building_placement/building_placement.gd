@@ -4,7 +4,7 @@ class_name Utility_BuildingPlacement
 const BLUEPRINT := preload("res://Entities/Buildings/Templates/building_blueprint/building_blueprint.tscn")
 const CONSTRUCTION_COMPLETE := preload("res://Common/Effects/construction_complete/construction_complete.tscn")
 const RANGE_INDICATOR := preload("res://Common/Effects/range_indicator/range_indicator.tscn")
-const RANGE_INDICATOR_LIFT := Vector3(0.0, 0.05, 0.0)
+const RangeIndicator := preload("res://Common/Effects/range_indicator/range_indicator.gd")
 const PREVIEW_RANGE_COLOR := Color(0.22, 0.78, 1.0)
 
 enum BuildingPlacementStatus {
@@ -56,7 +56,7 @@ var _place_building_type: Resource_BuildingType = null
 var _preview: Node3D = null
 var _last_placement_yaw: float = 0.0
 var _preview_bounds: AABB
-var _range_indicator: MeshInstance3D = null
+var _range_indicator: RangeIndicator = null
 var _ignore_customizer_input_through_frame := -1
 var _customizer_was_open := false
 var _internal_placement_status: BuildingPlacementStatus = BuildingPlacementStatus.NONE
@@ -115,7 +115,7 @@ func _update_preview_position() -> bool:
 
   _preview.global_position = raycast.get_collision_point()
   if _range_indicator:
-    _range_indicator.global_position = _preview.global_position + RANGE_INDICATOR_LIFT
+    _range_indicator.global_position = _preview.global_position + RangeIndicator.LIFT
   return true
 
 func _validate_placement(target_position: Vector3) -> BuildingPlacementStatus:
@@ -263,6 +263,8 @@ func _on_building_spawn_requested(building_type: Resource_BuildingType) -> void:
     _range_indicator.set_surface_override_material(0, material)
     _range_indicator.hide()
     add_child(_range_indicator)
+    if building_type.is_offensive:
+      _range_indicator.enable_turret_sight()
   placement_mode_entered.emit()
 
 func _place_building() -> void:
