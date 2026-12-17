@@ -38,6 +38,7 @@
 [ext_resource type="MultiMesh" uid="uid://dqlbbdunyufvb" path="res://Stages/Scenarios/scenario_2_rocks2.multimesh" id="33_uceal"]
 [ext_resource type="MultiMesh" uid="uid://dnhqs3abvsm0j" path="res://Stages/Scenarios/scenario_2_rocks3.multimesh" id="34_awj2v"]
 [ext_resource type="MultiMesh" uid="uid://dtv0lqm7bynv7" path="res://Stages/Scenarios/scenario_2_trees.multimesh" id="36_ese2c"]
+[ext_resource type="Script" path="res://Stages/Scenarios/forest_trunks.gd" id="trunks"]
 [ext_resource type="PackedScene" uid="uid://dmaheitw7drsh" path="res://Entities/Scrap/pile_of_boxes.tscn" id="38_awj2v"]
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0dvov"]
@@ -350,6 +351,7 @@ visible = false
 
 [node name="Trees_MultiMeshInstance3D" type="MultiMeshInstance3D" parent="landscape" unique_id=1105671987]
 multimesh = ExtResource("36_ese2c")
+script = ExtResource("trunks")
 
 [node name="Scrap" parent="." unique_id=59139454 instance=ExtResource("38_awj2v")]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -1.6179601, 0.0037416816, 3.366647)

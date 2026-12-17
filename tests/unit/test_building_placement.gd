@@ -181,7 +181,53 @@ func test_turret_preview_and_placed_building_use_configured_base_range() -> void
     assert_eq(turret.effect_range, 23.0)
     var placed_indicator := turret.effect_range_indicator
     assert_almost_eq(placed_indicator.get_aabb().size.x * placed_indicator.scale.x * 0.5, 23.0, 0.01)
+    assert_false(placed_indicator.is_visible_in_tree(), "Finishing construction should not show range")
+    turret.on_mouse_enter()
+    assert_true(placed_indicator.is_visible_in_tree())
+    turret.on_mouse_exit()
+    assert_false(placed_indicator.is_visible_in_tree())
   assert_false(is_instance_valid(indicator), "Confirming placement should free the preview indicator")
+
+
+func test_placement_coverage_follows_turret_past_wall_and_support_stays_circular() -> void:
+  var world := Node3D.new()
+  add_child_autofree(world)
+  var placement := _make_placement(world)
+  var ground := StaticBody3D.new()
+  ground.collision_layer = 17
+  var floor_shape := CollisionShape3D.new()
+  floor_shape.shape = WorldBoundaryShape3D.new()
+  ground.add_child(floor_shape)
+  world.add_child(ground)
+  var camera := Camera3D.new()
+  world.add_child(camera)
+  camera.position.y = 10.0
+  camera.rotation.x = -PI / 2
+  placement.camera = camera
+  placement._on_building_spawn_requested(TURRET_TYPE)
+  await wait_physics_frames(2)
+  var indicator := placement.get_node("PlacementRangeIndicator") as MeshInstance3D
+  var wall := CollisionShape3D.new()
+  var box := BoxShape3D.new()
+  box.size = Vector3(1, 2, 40)
+  wall.shape = box
+  wall.position = indicator.global_position + Vector3.RIGHT * 5
+  ground.add_child(wall)
+  camera.position.x += 1
+  await wait_physics_frames(3)
+  var coverage := indicator.global_transform * indicator.get_aabb()
+  assert_almost_eq(coverage.end.x, wall.position.x - 0.5, 0.05)
+
+  camera.position.x += 8
+  await wait_physics_frames(3)
+  coverage = indicator.global_transform * indicator.get_aabb()
+  assert_almost_eq(coverage.position.x, wall.position.x + 0.5, 0.05)
+
+  placement._on_building_spawn_requested(preload("res://Config/Buildings/range_amplifier.tres"))
+  await wait_physics_frames(3)
+  indicator = placement.get_node("PlacementRangeIndicator") as MeshInstance3D
+  coverage = indicator.global_transform * indicator.get_aabb()
+  assert_almost_eq(coverage.size.x, 30.0, 0.05)
 
 
 func test_blueprints_build_independently_after_pause_and_respect_game_speed() -> void:

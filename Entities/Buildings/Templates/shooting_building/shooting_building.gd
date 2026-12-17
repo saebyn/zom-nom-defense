@@ -1,6 +1,8 @@
 class_name Entity_ShootingBuilding
 extends Entity_RangedBuilding
 
+const TurretSight := preload("res://Entities/Buildings/Templates/shooting_building/turret_sight.gd")
+
 @export var enemy_group: String = "enemies"
 @export var detection_interval: float = 0.5
 
@@ -8,7 +10,7 @@ extends Entity_RangedBuilding
 var current_target: Node3D = null
 ## Whether the building is ready to attack (e.g., turret is aimed at target)
 var ready_to_attack: bool = true
-## Whether the current target is within attack range (updated by detection logic)
+## Whether the current Enemy is visible and in range
 var can_attack_current_target: bool = false
 var attack: Component_Attack
 
@@ -17,6 +19,7 @@ var attack: Component_Attack
 func _ready():
   # Call parent _ready first
   super._ready()
+  effect_range_indicator.enable_turret_sight()
   
   # Find Attack component via metadata
   if has_meta("attack_component"):
@@ -25,20 +28,24 @@ func _ready():
   # Set damage source for building attacks
   if attack:
     attack.damage_source = "building"
+    # The Enemy can move behind cover during the attack animation.
+    attack.hit_filter = func(enemy: Node, _is_splash: bool) -> bool:
+      return enemy is Node3D and can_hit_target(enemy)
 
   # Set up detection timer
   _setup_detection_timer()
 
 
 func can_hit_target(target: Node3D, max_distance: float = INF) -> bool:
-  if not target or not is_instance_valid(target):
+  if not is_instance_valid(target) or not target.is_inside_tree() or target.is_queued_for_deletion():
     return false
-  var distance := global_position.distance_to(target.global_position)
-
-  if distance > max_distance:
+  if global_position.distance_to(target.global_position) > minf(max_distance, effect_range):
     return false
 
-  return distance <= effect_range
+  var body := target.get_node_or_null("CollisionShape3D") as CollisionShape3D
+  var center := body.global_position if body else target.global_position + TurretSight.HEIGHT
+  var query := TurretSight.query(global_position, center)
+  return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 func place(navigation_region: NavigationRegion3D) -> void:
   super.place(navigation_region)
@@ -48,11 +55,20 @@ func place(navigation_region: NavigationRegion3D) -> void:
 func _setup_detection_timer() -> void:
   if not detection_timer:
     return
+  detection_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
   detection_timer.wait_time = detection_interval
   if not detection_timer.timeout.is_connected(_detect_and_attack_enemies):
     detection_timer.timeout.connect(_detect_and_attack_enemies)
   if detection_timer.is_stopped():
     detection_timer.start()
+
+
+func _physics_process(_delta: float) -> void:
+  # Between scans only the tracked Enemy needs a visibility check.
+  if can_attack_current_target and (not is_instance_valid(current_target) or not can_hit_target(current_target)):
+    current_target = null
+    can_attack_current_target = false
+    ready_to_attack = false
 
 
 func _detect_and_attack_enemies():

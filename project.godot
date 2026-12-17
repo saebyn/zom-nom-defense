@@ -314,6 +314,7 @@ advance_background_music_track={
 3d_physics/layer_4="Scrap Pickups"
 3d_physics/layer_5="Ground"
 3d_physics/layer_6="Buildings"
+3d_physics/layer_7="Sight Blockers"
 
 [navigation]
 
