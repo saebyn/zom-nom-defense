@@ -114,6 +114,8 @@ metadata/_custom_type_script = "uid://dd6iai4hse0g5"
 
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=2014435379]
 root_node = NodePath("../Zombie")
+callback_mode_process = 0
+callback_mode_method = 1
 tree_root = SubResource("AnimationNodeBlendTree_r8k8w")
 anim_player = NodePath("../Zombie/AnimationPlayer")
 parameters/Locomotion/Walk/TimeScale/scale = 1.0

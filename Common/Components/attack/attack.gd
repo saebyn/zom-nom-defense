@@ -41,7 +41,11 @@ var _attack_state: AttackState = AttackState.READY
 var is_ready: bool:
   get:
     return _attack_state == AttackState.READY
+var is_winding_up: bool:
+  get:
+    return _attack_state == AttackState.STARTUP
 var current_target: Node = null
+var hit_filter: Callable ## Optional (target, is_splash) -> bool check at impact.
 
 const CRITICAL_DAMAGE_SOURCE: String = "critical"
 
@@ -82,12 +86,16 @@ func perform_attack(target: Node) -> AttackResult:
   return AttackResult.ON_COOLDOWN
 
 
+func _can_hit(target: Node, is_splash := false) -> bool:
+  return is_instance_valid(target) and (not hit_filter.is_valid() or hit_filter.call(target, is_splash))
+
+
 func release_attack() -> void:
   if _attack_state != AttackState.STARTUP:
     MyLogger.warn("Attack", "Cannot release attack; not in STARTUP state.")
     return
 
-  if is_instance_valid(current_target):
+  if _can_hit(current_target):
     var health := _get_target_health_component(current_target)
 
     if health:
@@ -101,7 +109,7 @@ func release_attack() -> void:
     else:
       MyLogger.warn("Attack", "No Health component found on target. Cannot apply damage.")
   else:
-    MyLogger.info("Attack", "Current target is no longer valid. Cannot apply damage.")
+    MyLogger.debug("Attack", "Attack missed.")
 
   _attack_state = AttackState.RECOVERY
   attack_released.emit()
@@ -187,7 +195,7 @@ func _apply_aoe_splash(primary_target: Node, is_crit: bool) -> void:
       if target is not Node3D:
         continue
       var dist: float = (target as Node3D).global_position.distance_to(target_pos)
-      if dist > attack_effect.aoe_radius:
+      if dist > attack_effect.aoe_radius or not _can_hit(target, true):
         continue
       var falloff_mult := 1.0
       if attack_effect.aoe_falloff:
