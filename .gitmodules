@@ -2,3 +2,6 @@
   path = external/Gut
   url = https://github.com/bitwes/Gut.git
   ignore = dirty
+[submodule "external/Mumblish"]
+	path = external/Mumblish
+	url = /home/saebyn/Work/Projects/mumblish-godot-addon
