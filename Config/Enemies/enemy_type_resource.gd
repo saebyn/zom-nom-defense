@@ -14,9 +14,9 @@ extends Resource
 @export var attack_speed: float = 1.0 ## Cooldown between enemy attacks
 @export var uninterruptible_by_damage: bool = false ## Skip the hit reaction animation and its movement pause when taking damage.
 @export var scrap_reward: int = 10 ## Scrap awarded when enemy dies
-@export var target_desired_distance: float = 4.0 ## Desired distance to target when approaching (navigation stopping distance)
-@export var target_attack_range: float = 4.0 ## Range at which the enemy will attack the primary target
-@export var building_attack_range: float = 6.0 ## Range at which the enemy will start attacking buildings instead of the survivor (if they are closer than the survivor)
+@export var target_desired_distance: float = 1.0 ## Navigation stopping distance
+@export var target_attack_range: float = 2.0 ## Melee reach to a Survivor
+@export var building_attack_range: float = 2.5 ## Melee reach to the center of a Building
 @export var attack_effect: Resource_AttackEffect = null ## Attack effect resource for additional properties
 
 @export_category("Visual Properties")

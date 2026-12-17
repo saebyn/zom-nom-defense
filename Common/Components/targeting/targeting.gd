@@ -1,6 +1,10 @@
 extends Node3D
 class_name Component_Targeting
 
+const MELEE_BLOCKERS := 1 | 2 | 16 | 32 # World geometry, Ground and Buildings.
+const MELEE_HEIGHT := Vector3.UP * 0.9
+const MELEE_HALF_ANGLE := PI / 4.0
+
 enum TargetPreference {
   RANDOM_SURVIVOR,
   NEAREST_THREAT,
@@ -34,6 +38,7 @@ var target_attack_range: float:
     return get_parent().target_attack_range if get_parent() else 0.0
 
 func _ready() -> void:
+  attack.hit_filter = _can_hit_target
   retarget_timer = Timer.new()
   retarget_timer.name = "RetargetTimer"
   retarget_timer.wait_time = retarget_interval
@@ -55,20 +60,20 @@ func _actor_setup():
 
   retarget_timer.start()
 
-func _process(_delta: float) -> void:
-  _attack_target()
+func _physics_process(_delta: float) -> void:
+  if not is_instance_valid(current_target):
+    _refresh_target()
+    if not is_instance_valid(current_target):
+      return
 
-func _physics_process(_delta: float):
-  if navigation_agent.is_navigation_finished():
-    # Check if we reached the fallback building or if we need to recheck path
-    if fallback_building_target and is_instance_valid(fallback_building_target):
-      # We've reached the fallback building, stay here and attack it
-      MyLogger.trace("Component_Targeting", "Reached fallback building target.")
-    else:
-      # Check if we can now reach the main target
-      if current_target and is_instance_valid(current_target):
-        navigation_agent.set_target_position(current_target.global_position)
-        _check_and_set_fallback_target()
+  if not is_instance_valid(fallback_building_target):
+    var destination := current_target.global_position
+    if navigation_agent.target_position != destination or navigation_agent.is_navigation_finished():
+      navigation_agent.set_target_position(destination)
+    _check_and_set_fallback_target()
+
+  if attack.is_ready:
+    _attack_target()
 
 
 func _refresh_target() -> void:
@@ -226,6 +231,25 @@ func _get_attack_range_for_target(target: Node3D) -> float:
   return target_attack_range
 
 
+func _can_hit_target(target: Node3D, is_splash := false) -> bool:
+  if not target.is_inside_tree() or target.is_queued_for_deletion():
+    return false
+  var offset := target.global_position - global_position
+  # Splash uses the Attack Effect radius around the impact, but cannot reach behind the Enemy.
+  if not is_splash and offset.length() > _get_attack_range_for_target(target):
+    return false
+  offset.y = 0.0
+  var half_angle := PI / 2.0 if is_splash else MELEE_HALF_ANGLE
+  if global_basis.z.angle_to(offset) > half_angle:
+    return false
+
+  var query := PhysicsRayQueryParameters3D.create(
+    global_position + MELEE_HEIGHT, target.global_position + MELEE_HEIGHT, MELEE_BLOCKERS)
+  var hit := get_world_3d().direct_space_state.intersect_ray(query)
+  # A Survivor's HoverBody belongs to the Survivor; a Building is its own collider.
+  return hit.is_empty() or hit.collider == target or target.is_ancestor_of(hit.collider)
+
+
 func _sort_by_distance_to_self(a: Node3D, b: Node3D) -> bool:
   var dist_a := global_position.distance_to(a.global_position)
   var dist_b := global_position.distance_to(b.global_position)
@@ -237,14 +261,14 @@ func _sort_by_distance_to_self(a: Node3D, b: Node3D) -> bool:
 func _find_nearest_building_in_range() -> Node3D:
   var buildings := get_tree().get_nodes_in_group(building_group)
   var nearest_building: Node3D = null
-  var nearest_distance: float = building_attack_range + 1.0 # Start beyond max range
+  var nearest_distance := INF
   
   for building in buildings:
     if not building or not is_instance_valid(building):
       continue
       
     var distance := global_position.distance_to(building.global_position)
-    if distance <= building_attack_range and distance < nearest_distance:
+    if distance <= building_attack_range and distance < nearest_distance and _can_hit_target(building):
       nearest_distance = distance
       nearest_building = building
   
@@ -302,43 +326,12 @@ func _check_and_set_fallback_target() -> void:
       MyLogger.warn("Component_Targeting", "No path to target and no buildings found to attack!")
 
 
-func _attack_target():
-  MyLogger.debug("Component_Targeting", "Attempting to attack target. Current target: %s, Fallback building: %s" % [current_target, fallback_building_target])
-
-  if not current_target or not is_instance_valid(current_target):
-    MyLogger.trace("Component_Targeting", "No current target to attack.")
-    _refresh_target()
-    if not current_target or not is_instance_valid(current_target):
-      return
-  
-  # If we have a fallback building target, prioritize it
-  if fallback_building_target and is_instance_valid(fallback_building_target):
-    MyLogger.debug("Component_Targeting", "Fallback building target is valid, checking distance to attack.")
-    var distance_to_fallback: float = global_position.distance_to(fallback_building_target.global_position)
-    
-    # Attack the fallback building if in range
-    if distance_to_fallback <= building_attack_range:
-      MyLogger.debug("Component_Targeting", "Attacking fallback building at distance: %f" % distance_to_fallback)
-      attack.perform_attack(fallback_building_target)
-      return
+func _attack_target() -> void:
+  if is_instance_valid(fallback_building_target) and _can_hit_target(fallback_building_target):
+    attack.perform_attack(fallback_building_target)
+  elif _can_hit_target(current_target):
+    attack.perform_attack(current_target)
   else:
-    MyLogger.debug("Component_Targeting", "No valid fallback building target currently set.")
-    var destination := current_target.global_position
-    if navigation_agent.target_position != destination:
-      navigation_agent.set_target_position(destination)
-    _check_and_set_fallback_target()
-
-  # Attack primary target if in range (higher priority)
-  var distance_to_target: float = global_position.distance_to(current_target.global_position)
-  var current_target_attack_range := _get_attack_range_for_target(current_target)
-  MyLogger.debug("Component_Targeting", "Distance to primary target: %f. Minimum attack range: %f" % [distance_to_target, current_target_attack_range])
-  if distance_to_target <= current_target_attack_range:
-      attack.perform_attack(current_target)
-      return
-
-  # If no targets in range, check for nearby buildings to attack
-  var nearby_building = _find_nearest_building_in_range()
-  if nearby_building:
-    MyLogger.trace("Component_Targeting", "Attacking nearby building at distance: %f" % global_position.distance_to(nearby_building.global_position))
-    attack.perform_attack(nearby_building)
-    return
+    var nearby_building := _find_nearest_building_in_range()
+    if nearby_building:
+      attack.perform_attack(nearby_building)

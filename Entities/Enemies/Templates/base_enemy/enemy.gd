@@ -9,9 +9,9 @@ const MAX_PATH_STEERING_INTERVAL = 3.0
 @export_group("Overridable Properties")
 @export var movement_speed: float = 2.0
 @export var scrap_reward: int = 10 ## Scrap awarded when enemy dies (can be 0)
-@export var target_desired_distance: float = 4.0
+@export var target_desired_distance: float = 1.0
 @export var target_attack_range: float = 2.0
-@export var building_attack_range: float = 6.0
+@export var building_attack_range: float = 2.5
 @export var uninterruptible_by_damage: bool = false
 
 @export_group("Navigation")
@@ -153,42 +153,34 @@ func _physics_process(delta: float):
   _update_locomotion_animation()
 
 func _update_navigation(delta: float):
-  if navigation_agent.is_navigation_finished() or movement_disabled:
+  if movement_disabled or (attack and attack.is_winding_up):
     velocity = Vector3.ZERO
-  else:
-    var next_path_position := navigation_agent.get_next_path_position()
-    var to_waypoint := next_path_position - global_position
-    var remaining_xz := Vector2(to_waypoint.x, to_waypoint.z).length()
-    # Offset only the steering aim, and converge on the real waypoint to let the agent advance.
-    var steering_offset := _advance_path_steering(delta)
-    var steering_position := next_path_position + steering_offset.limit_length(remaining_xz * MAX_PATH_STEERING_RATIO)
+    return
 
-    var local_current_look_position := Vector3.MODEL_FRONT
+  if navigation_agent.is_navigation_finished():
+    velocity = Vector3.ZERO
+    _turn_toward(navigation_agent.target_position, delta)
+    return
 
-    var direction := global_position.direction_to(steering_position)
-    velocity = direction * movement_speed
+  var next_path_position := navigation_agent.get_next_path_position()
+  var to_waypoint := next_path_position - global_position
+  var remaining_xz := Vector2(to_waypoint.x, to_waypoint.z).length()
+  # Offset only the steering aim, and converge on the real waypoint to let the agent advance.
+  var steering_offset := _advance_path_steering(delta)
+  var steering_position := next_path_position + steering_offset.limit_length(remaining_xz * MAX_PATH_STEERING_RATIO)
+  velocity = global_position.direction_to(steering_position) * movement_speed
+  _turn_toward(steering_position, delta)
 
-    var global_target_look_position := steering_position
-    global_target_look_position.y = global_position.y # Keep the look direction horizontal
-    var local_target_look_position := to_local(global_target_look_position)
 
-    # If the target look vector is effectively zero, we are already aligned for this frame.
-    if local_target_look_position.length_squared() <= CMP_EPSILON * CMP_EPSILON:
-      return
-
-    local_target_look_position = local_target_look_position.normalized()
-
-    var radians_to_target := local_current_look_position.angle_to(local_target_look_position)
-
-    # Avoid division by zero and unnecessary interpolation when already facing the target.
-    if radians_to_target <= CMP_EPSILON:
-      return
-    var elapsed_rotation := rotation_speed * delta
-    var rotation_fraction := clampf(elapsed_rotation / radians_to_target, 0, 1)
-
-    var interpolated_look_position := to_global(local_current_look_position.slerp(local_target_look_position, rotation_fraction))
-
-    look_at(interpolated_look_position, Vector3.UP, true)
+func _turn_toward(destination: Vector3, delta: float) -> void:
+  var direction := destination - global_position
+  direction.y = 0.0
+  if direction.length_squared() <= CMP_EPSILON * CMP_EPSILON:
+    return
+  # Turn around the vertical axis even when the destination is directly behind us.
+  var turn := global_basis.z.signed_angle_to(direction, Vector3.UP)
+  var step := rotation_speed * delta
+  rotate_y(clampf(turn, -step, step))
 
 
 func _advance_path_steering(delta: float) -> Vector3:

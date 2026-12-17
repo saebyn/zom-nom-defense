@@ -30,17 +30,23 @@ var survivor: Node3D # Reference to the parent survivor node
 
 var _is_moving := false
 var _suspended := false
+var _motion_query := PhysicsShapeQueryParameters3D.new()
 
 func _ready() -> void:
   # Get reference to parent survivor
   survivor = get_parent() as Node3D
   if not survivor:
     MyLogger.error("PanicBehavior", "Parent must be a Node3D! PanicBehavior disabled.")
-    set_process(false) # Disable processing if parent is invalid
+    set_physics_process(false)
     return
   
-  # Store the initial position as the center point for panic movement
-  spawn_position = survivor.position
+  # Sweep the Survivor's width, leaving clearance for floors and door thresholds.
+  var body := CapsuleShape3D.new()
+  body.radius = 0.38
+  body.height = 1.4
+  _motion_query.shape = body
+  _motion_query.collision_mask = 16 | 32 # Ground (including Scenario walls) and Buildings.
+  spawn_position = survivor.global_position
   current_panic_destination = spawn_position
   
   MyLogger.debug("PanicBehavior", "PanicBehavior initialized successfully for survivor: %s" % survivor.name)
@@ -53,7 +59,7 @@ func set_suspended(suspended: bool) -> void:
     _stop_panic()
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
   if _suspended:
     return
 
@@ -123,7 +129,7 @@ func _update_panic_movement(delta: float) -> void:
     panic_timer = 0.0
   
   # Move towards the panic destination
-  var move := current_panic_destination - survivor.position
+  var move := current_panic_destination - survivor.global_position
   move.y = 0 # Keep movement on the horizontal plane
   var distance := move.length()
   if distance <= minimum_move_threshold or panic_move_speed <= 0.0:
@@ -131,8 +137,17 @@ func _update_panic_movement(delta: float) -> void:
     return
 
   var direction := move.normalized()
-  survivor.position += direction * minf(panic_move_speed * delta, distance)
-  survivor.look_at(survivor.position + direction, Vector3.UP, true)
+  _motion_query.transform = Transform3D(Basis.IDENTITY, survivor.global_position + Vector3.UP)
+  _motion_query.motion = direction * minf(panic_move_speed * delta, distance)
+  var space := survivor.get_world_3d().direct_space_state
+  var safe_fraction := space.cast_motion(_motion_query)[0]
+  var travel := _motion_query.motion * safe_fraction
+  if travel.is_zero_approx():
+    _set_moving(false)
+    return
+
+  survivor.global_position += travel
+  survivor.look_at(survivor.global_position + direction, Vector3.UP, true)
   _set_moving(true)
 
 func _set_moving(is_moving: bool) -> void:

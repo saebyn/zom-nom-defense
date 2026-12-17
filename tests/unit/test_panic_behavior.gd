@@ -119,19 +119,58 @@ func test_hit_stops_panic_until_the_hit_reaction_finishes():
   assert_gt(survivor.position.distance_to(position_before_hit), 0.05,
     "An Enemy still nearby should trigger a fresh panic after the hit reaction")
 
+func test_panicking_survivor_stops_at_a_wall_and_resumes_when_clear(
+  wall_type = use_parameters(["house", "crates"])
+) -> void:
+  var wall: Node3D
+  var midpoint := Vector3(0, 0, -1.5)
+  if wall_type == "house":
+    wall = preload("res://Stages/Scenarios/scenario_3/main_house.tscn").instantiate()
+    add_child_autofree(wall)
+    var panel: Node3D = wall.get_node("House/StaticBody3D/CollisionShape3D40")
+    wall.global_position += midpoint - panel.global_position
+  else:
+    wall = preload("res://Config/Buildings/wall.tres").scene.instantiate()
+    wall.position = midpoint
+    add_child_autofree(wall)
+    wall.place(add_child_autofree(NavigationRegion3D.new()))
+
+  # The Survivor's parent need not share the wall's orientation.
+  var group: Node3D = add_child_autofree(Node3D.new())
+  group.rotation.y = PI / 2.0
+  var survivor := _add_survivor()
+  survivor.reparent(group)
+  var panic: Component_PanicBehavior = survivor.panic_behavior
+  # Flee back to spawn in one tick, crossing the wall if the path isn't checked.
+  panic.panic_move_radius = 0.0
+  panic.panic_move_speed = 240.0
+  survivor.global_position.z = -3.0
+  watch_signals(panic)
+  enemy_node.position = Vector3(5, 0, 0)
+  await wait_physics_frames(5)
+
+  assert_gt(survivor.global_position.z, -3.0, "The Survivor can approach the wall")
+  assert_lt(survivor.global_position.z, -1.85, "Leave room for the Survivor's body")
+  assert_signal_emitted_with_parameters(panic.movement_changed, [false])
+
+  wall.queue_free()
+  await wait_physics_frames(4)
+  assert_almost_eq(survivor.global_position.z, 0.0, 0.1, "The Survivor can finish the run")
+
+
 func test_panic_stops_when_enemy_leaves():
   watch_signals(panic_behavior)
   # Arrange - start with enemy nearby to trigger panic
   enemy_node.global_position = Vector3(5, 0, 0)
-  panic_behavior._process(0.016)
+  panic_behavior._physics_process(0.016)
   panic_behavior.current_panic_destination = Vector3(2, 0, 0)
-  panic_behavior._process(0.016)
+  panic_behavior._physics_process(0.016)
   assert_true(panic_behavior.is_panicking, "Should be panicking with enemy nearby")
   assert_signal_emitted_with_parameters(panic_behavior, "movement_changed", [true])
   
   # Act - move enemy far away
   enemy_node.global_position = Vector3(20, 0, 0)
-  panic_behavior._process(0.016)
+  panic_behavior._physics_process(0.016)
   
   # Assert
   assert_false(panic_behavior.is_panicking, "Should stop panicking when enemy leaves")
@@ -143,11 +182,11 @@ func test_panic_movement_stays_within_radius():
   # Arrange
   var spawn_pos = survivor_node.global_position
   enemy_node.global_position = Vector3(5, 0, 0)
-  panic_behavior._process(0.016) # Start panic
+  panic_behavior._physics_process(0.016) # Start panic
   
   # Act - simulate multiple frames of movement
   for i in range(100):
-    panic_behavior._process(0.1)
+    panic_behavior._physics_process(0.1)
   
   # Assert - survivor should stay within panic_move_radius of spawn
   var distance_from_spawn = survivor_node.global_position.distance_to(spawn_pos)
