@@ -4,4 +4,4 @@
   ignore = dirty
 [submodule "external/Mumblish"]
 	path = external/Mumblish
-	url = /home/saebyn/Work/Projects/mumblish-godot-addon
+	url = https://github.com/saebyn/mumblish-godot-addon.git

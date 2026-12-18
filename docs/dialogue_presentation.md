@@ -44,9 +44,7 @@ and keep `survivors-samples/` and its `.import` files together with the bank.
 Existing Survivor profiles remember a slot ID and delivery. Rerolling a slot
 changes how those Survivors sound.
 
-For this local prototype `external/Mumblish` points at the local addon Git
-repository. On this machine, initialize it with
-`git -c protocol.file.allow=always submodule update --init external/Mumblish`.
+Initialize Mumblish with `git submodule update --init external/Mumblish`.
 
 ## Verification
 
