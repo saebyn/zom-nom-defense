@@ -274,5 +274,5 @@ func _on_ambience_timer_timeout() -> void:
 
   for ambience in ambience_sounds:
     if ambience.audio_stream and randf() < (1.0 / ambience.mean_time_until_plays_in_seconds):
-      AudioManager.play_ambience_sound(ambience.audio_stream)
-      MyLogger.debug("Scenario", "Playing ambience sound: %s" % ambience.audio_stream.resource_name)
+      AudioManager.play_ambience_sound(ambience.audio_stream, ambience.resource_name)
+      MyLogger.debug("Scenario", "Playing ambience sound: %s" % ambience.resource_name)

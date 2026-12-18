@@ -2,6 +2,9 @@ extends Node
 
 # Signal emitted when a sound effect is played (for debug/tracking purposes)
 signal sound_played(effect: Resource_SoundEffect.SoundEffect)
+## Named Survivor cues for the sound display. Dialogue never includes the line itself.
+signal survivor_voice_started(survivor_name: String, cue: StringName)
+signal ambience_played(description: String)
 # Signal emitted when a new song starts
 signal song_started(song_name: String)
 
@@ -172,10 +175,17 @@ func play_sound_2d(effect: Resource_SoundEffect.SoundEffect) -> void:
   play_sound(ui_audio_player, effect)
 
 
+func report_survivor_voice(survivor_name: String, cue: StringName) -> void:
+  survivor_voice_started.emit(survivor_name, cue)
 
-func play_ambience_sound(sound: AudioStream) -> void:
+
+func play_ambience_sound(sound: AudioStream, description: String = "") -> void:
+  if not sound:
+    return
   ambience_audio_player.stream = sound
   ambience_audio_player.play()
+  if ambience_audio_player.playing:
+    ambience_played.emit(description if not description.is_empty() else sound.resource_name)
 
 
 ## Get the configuration for a sound effect

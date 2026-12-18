@@ -227,14 +227,9 @@ func test_multiple_enemies_trigger_panic():
   # Act & Assert - one enemy nearby
   assert_true(panic_behavior._check_for_nearby_enemies(), "Should detect one nearby enemy")
 
-func test_play_yelp_sound_handles_missing_audio_player():
-  # This test verifies that panic behavior can handle survivors without audio_player
-  # by calling _play_yelp_sound which should gracefully handle missing audio_player
+func test_panic_requests_a_yelp_without_requiring_an_audio_player():
+  watch_signals(panic_behavior)
+  panic_behavior.yelp_sound_chance = 100.0
   enemy_node.global_position = Vector3(5, 0, 0)
-  
-  # Act - calling _play_yelp_sound should not crash even without audio_player
-  # This verifies the nil check at the start of _play_yelp_sound works
-  panic_behavior._play_yelp_sound()
-  
-  # Assert - no crash means the nil check passed
-  assert_true(true, "Should handle missing audio_player gracefully")
+  await wait_physics_frames(3)
+  assert_signal_emitted(panic_behavior, "yelp_requested")

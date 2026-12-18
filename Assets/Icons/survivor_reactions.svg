@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="64" viewBox="0 0 256 64">
+  <!-- Alarm, appeal, hurt, death. Each frame includes its own tail. -->
+  <g fill="#213044" stroke-linejoin="round">
+    <path d="M6 25Q6 4 33 4Q58 4 58 26Q58 45 38 48L26 59L26 48Q6 46 6 25Z"
+          fill="#ffd65b" stroke="#213044" stroke-width="4"/>
+    <path d="M13 22Q15 11 30 11" fill="none" stroke="#fff4bc" stroke-width="3" stroke-linecap="round"/>
+    <path d="M28 14Q32 12 39 14L35 31L29 31Z"/>
+    <circle cx="31.5" cy="37.5" r="4"/>
+    <g transform="translate(64)">
+      <path d="M6 25Q6 4 33 4Q58 4 58 26Q58 45 38 48L26 59L26 48Q6 46 6 25Z"
+            fill="#b9edff" stroke="#213044" stroke-width="4"/>
+      <path d="M13 22Q15 11 30 11" fill="none" stroke="#effaff" stroke-width="3" stroke-linecap="round"/>
+      <path d="M20 21Q22 12 33 12Q44 12 44 21Q44 26 37 29L35 32H28Q28 26 33 24Q39 20 33 19Q29 18 28 23Z"/>
+      <circle cx="31" cy="38" r="4"/>
+    </g>
+    <g transform="translate(128)">
+      <path d="M4 25L11 19L8 8L23 10L31 3L40 9L54 6L52 18L60 25L53 33L56 46L40 44L27 59L25 47L9 48L12 36Z"
+            fill="#ff8061" stroke="#213044" stroke-width="4"/>
+      <path d="M19 16L28 14L29 31L23 32ZM35 14L45 15L41 31L35 30Z"/>
+      <circle cx="27" cy="38" r="4"/>
+      <circle cx="37" cy="37" r="4"/>
+    </g>
+    <g transform="translate(192)">
+      <path d="M5 28Q5 10 32 10Q59 10 59 28Q59 45 38 46L26 57L26 46Q5 45 5 28Z"
+            fill="#fff2d5" stroke="#213044" stroke-width="4"/>
+      <circle cx="19" cy="29" r="4.5"/>
+      <circle cx="32" cy="29" r="4.5"/>
+      <circle cx="45" cy="29" r="4.5"/>
+    </g>
+  </g>
+</svg>

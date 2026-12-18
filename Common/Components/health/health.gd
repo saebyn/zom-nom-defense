@@ -123,8 +123,7 @@ func take_damage(amount: float, damage_source: String = "unknown", is_critical: 
 
   # Play hit sound if audio player is assigned
   if audio_player:
-    var pitch_override = _get_voice_pitch()
-    AudioManager.play_sound(audio_player, hit_sound, pitch_override)
+    AudioManager.play_sound(audio_player, hit_sound)
   
   assert(hitpoints >= 0, "Hitpoints should never be negative.")
 
@@ -142,7 +141,7 @@ func _ready():
   # Must happen in _ready so that sibling/parent scripts can find it during their own _ready
   var parent = get_parent()
 
-  if not audio_player:
+  if not audio_player and (hit_sound != Resource_SoundEffect.SoundEffect.NONE or death_sound != Resource_SoundEffect.SoundEffect.NONE):
     MyLogger.warn("Health", "No AudioStreamPlayer assigned for Health effect sounds.")
 
   if parent:
@@ -395,16 +394,8 @@ func _die(damage_source: String = "unknown"):
 
   # Play death sound if audio player is assigned
   if audio_player:
-    var pitch_override = _get_voice_pitch()
-    AudioManager.play_sound(audio_player, death_sound, pitch_override)
+    AudioManager.play_sound(audio_player, death_sound)
 
   dead = true
   hitpoints = 0
   died.emit(damage_source)
-
-## Get the voice pitch from parent if available (for survivors)
-func _get_voice_pitch() -> Variant:
-  var parent := get_parent()
-  if parent and "voice_pitch" in parent and parent.voice_pitch != null:
-    return parent.voice_pitch
-  return null # No override

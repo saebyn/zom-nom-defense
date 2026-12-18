@@ -208,6 +208,56 @@ func test_declining_keeps_tutorial_style_and_resumes_gameplay() -> void:
   assert_null(Dialogic.current_timeline)
 
 
+func test_only_the_car_defense_survivor_speaks_and_skip_stops_the_line() -> void:
+  var saved_profiles := SurvivorNameManager.get_save_data()
+  var scenario := preload("res://Stages/Scenarios/scenario_1.tscn").instantiate()
+  var speaker := scenario.get_node("Survivor1")
+  scenario.remove_child(speaker)
+  scenario.free()
+  add_child_autofree(speaker)
+  SurvivorNameManager.load_data(saved_profiles)
+  var dialogue: MumblishPlayer = speaker.dialogue_voice
+  assert_not_null(dialogue, "Car Defense binds its Survivor to Dialogic")
+  if not dialogue:
+    return
+
+  var timeline := DialogicTimeline.new()
+  timeline.events = [
+    "do GameManager.pause_game()",
+    "Survivor1: Another [b]day[/b], another horde of the undead...",
+    "Survivor1: They just keep coming.",
+    "system: Tutorial instructions."
+  ]
+  watch_signals(dialogue)
+  speaker.health.take_damage(1)
+  assert_true(await wait_for_signal(speaker.voice.started, 1.0))
+  var display: UI_SoundEffectDisplay = add_child_autofree(
+    preload("res://Common/UI/sound_effect_display/sound_effect_display.tscn").instantiate()
+  )
+  display.toggle_display()
+  await _start(timeline)
+  await wait_until(func(): return dialogue.current_score != null, 1.5)
+  assert_true(GameManager.is_paused())
+  assert_not_null(dialogue.current_score, "The Survivor speaks while gameplay is paused")
+  assert_true(display.container.get_children().any(func(label): return label.text == "%s is speaking" % speaker.survivor_name),
+    "F11 identifies the speaker without repeating the dialogue")
+  assert_false(speaker.reaction_bubble.is_visible_in_tree(), "Dialogue clears an interrupted reaction")
+  if dialogue.current_score:
+    assert_eq("".join(dialogue.current_score.chars), "Another day, another horde of the undead...")
+  speaker.health.take_damage(1)
+  assert_null(dialogue.current_score, "The Survivor cannot talk and cry out at the same time")
+  await _advance()
+  await wait_until(func(): return dialogue.current_score != null, 1.5)
+  assert_not_null(dialogue.current_score, "The next line can start after an interruption")
+  Dialogic.Inputs.input_block_timer.stop()
+  Dialogic.Inputs.handle_input()
+  assert_null(dialogue.current_score, "Skip stops the voice")
+  await _advance()
+  await wait_seconds(0.35)
+  assert_eq(Dialogic.Text.speaker_identifier, "system")
+  assert_signal_emit_count(dialogue, "started", 2, "The Tutorial is silent")
+
+
 func test_disabled_tutorial_only_plays_the_existing_intro() -> void:
   SettingsManager.tutorial_enabled = false
   await _start()
