@@ -61,9 +61,13 @@ func test_blueprint_stays_under_a_stationary_pointer_after_panning() -> void:
   # The camera can move again on the confirmation frame, before the next physics tick.
   await get_tree().process_frame
   rig.position.z += 5.0
-  Input.action_press("place_building")
+  for pressed in [true, false]:
+    var click := InputEventMouseButton.new()
+    click.position = motion.position
+    click.button_index = MOUSE_BUTTON_LEFT
+    click.pressed = pressed
+    viewport.push_input(click, true)
   await wait_process_frames(2)
-  Input.action_release("place_building")
   CurrencyManager.current_scrap = previous_scrap
 
   var blueprint := get_tree().get_first_node_in_group(Entity_BuildingBlueprint.GROUP) as Entity_BuildingBlueprint

@@ -80,14 +80,20 @@ func _process(_delta: float) -> void:
     if Input.is_action_just_pressed("place_cancel"):
       # Handle building placement cancellation
       _cancel_building_placement()
-    elif Input.is_action_just_pressed("place_building"):
-      # The camera can move after the last physics tick.
-      _update_preview_position()
-      _place_building()
     elif Input.is_action_just_pressed("place_rotate_left", true):
       _rotate_placement(-PI / 2.0)
     elif Input.is_action_just_pressed("place_rotate_right", true):
       _rotate_placement(PI / 2.0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+  # Confirm only after controls have had a chance to consume the press.
+  if not busy or not event.is_action_pressed("place_building"):
+    return
+  get_viewport().set_input_as_handled()
+  # The camera can move after the last physics tick.
+  _update_preview_position()
+  _place_building()
 
 
 func _rotate_placement(angle: float) -> void:
@@ -332,7 +338,7 @@ func _play_construction_complete(world: Node3D, footprint: Rect2, ground_height:
 
 func _on_game_state_changed(state: GameManager.GameState) -> void:
   if _customizer_was_open and state == GameManager.GameState.PLAYING:
-    # Input can still report a consumed Escape or click as just pressed after the modal closes.
+    # Input can still report a consumed Escape as just pressed after the modal closes.
     _ignore_customizer_input_through_frame = Engine.get_process_frames() + 1
   _customizer_was_open = state == GameManager.GameState.IN_HOTBAR_CUSTOMIZER
   if state == GameManager.GameState.GAME_OVER:
