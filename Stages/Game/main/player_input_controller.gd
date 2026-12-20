@@ -80,16 +80,18 @@ func _unhandled_input(event: InputEvent) -> void:
   # MainUI passes clicks on empty space through after its controls handle input.
   if building_placement.busy:
     return
-  if event.is_action_pressed("remove_building"):
-    if event is InputEventMouseButton:
-      _handle_building_remove_click(event.position)
-    else:
-      # Keyboard shortcuts can reach the world while the pointer is over a control.
-      var hovered := get_viewport().gui_get_hovered_control()
-      if not hovered or hovered == ui:
-        _handle_building_remove_click(get_viewport().get_mouse_position())
-  elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-    _handle_world_click(event.position)
+  # Require the exact shortcut so Shift+Q can rotate the camera when Q removes a Building.
+  var remove_pressed := event.is_action_pressed("remove_building", false, true)
+  if event is InputEventMouseButton:
+    if remove_pressed and _handle_building_remove_click(event.position):
+      return
+    if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+      _handle_world_click(event.position)
+  elif remove_pressed:
+    # Keyboard shortcuts can reach the world while the pointer is over a control.
+    var hovered := get_viewport().gui_get_hovered_control()
+    if not hovered or hovered == ui:
+      _handle_building_remove_click(get_viewport().get_mouse_position())
 
 
 func _set_mouse_cursor() -> void:
@@ -156,7 +158,8 @@ func _handle_world_click(click_position: Vector2) -> void:
       _set_mouse_cursor()
 
 
-func _handle_building_remove_click(click_position: Vector2) -> void:
+func _handle_building_remove_click(click_position: Vector2) -> bool:
+  var removed := false
   # Create a raycast from the camera to detect what was clicked
   var ray_origin := camera.project_ray_origin(click_position)
   var ray_direction := camera.project_ray_normal(click_position)
@@ -187,10 +190,12 @@ func _handle_building_remove_click(click_position: Vector2) -> void:
         hover_controller.clear_hover_for_entity(building)
 
       var refund := building.remove()
+      # Even a successful removal can return zero Scrap.
+      removed = building.is_queued_for_deletion()
       MyLogger.info("PlayerInput", "Removed building and recovered %d scrap" % refund)
 
       # Show UI feedback
-      if ui and ui.has_method("show_building_removed"):
+      if removed and ui and ui.has_method("show_building_removed"):
         ui.show_building_removed(refund)
     else:
       MyLogger.info("PlayerInput", "Clicked object is not a removable building")
@@ -199,6 +204,7 @@ func _handle_building_remove_click(click_position: Vector2) -> void:
 
   # Disable the building raycast after use
   _building_raycast.enabled = false
+  return removed
 
 
 func _on_tech_unlocked(tech_id: String) -> void:
