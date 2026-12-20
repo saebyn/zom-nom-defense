@@ -44,6 +44,24 @@ func _cleanup_test_slots():
   for system in SaveManager.managed_systems:
     system.reset_data()
 
+func test_slot_playtime_tracks_real_seconds_at_every_game_speed(
+  speed = use_parameters([1.0, 2.0, 4.0])
+) -> void:
+  var previous_speed := GameManager.get_game_speed()
+  GameManager.set_game_speed(speed)
+  assert_true(SaveManager.create_new_game(TEST_SLOT_1))
+  await get_tree().process_frame
+  var start := SaveManager.slot_playtime
+  # Compare the saved time to a clock that ignores game speed, including frame overshoot.
+  var clock := get_tree().create_timer(1.0, false, false, true)
+  while clock.time_left > 0.75:
+    await get_tree().process_frame
+  var elapsed := 1.0 - clock.time_left
+  GameManager.set_game_speed(previous_speed)
+  assert_true(SaveManager.save_current_slot(false))
+  var saved := SaveManager.get_slot_metadata(TEST_SLOT_1)
+  assert_almost_eq(saved.playtime - start, elapsed, 0.01)
+
 func test_malformed_slot_without_backup_preserves_active_slot(
   primary_text = use_parameters([
     '{"version":1,"metadata":{},"stats":[],"player_progression":{"current_xp":7}}',
