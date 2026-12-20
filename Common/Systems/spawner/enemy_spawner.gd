@@ -124,13 +124,13 @@ func find_random_spawn_position() -> Variant:
 
     MyLogger.debug("Spawner", "Selected spawn area: %s with bounds: %s" % [spawn_area_to_use.name, bounds])
 
-    var spawn_position = spawn_area_to_use.transform.basis * (Vector3(
-        randf_range(bounds.position.x, bounds.position.x + bounds.size.x),
-        randf_range(bounds.position.y, bounds.position.y + bounds.size.y),
-        randf_range(bounds.position.z, bounds.position.z + bounds.size.z)
-    ) + spawn_area_to_use.position)
-    MyLogger.debug("Spawner", "Local spawn position: %s" % spawn_position)
-    return spawn_position
+    var local_point := Vector3(
+        randf_range(bounds.position.x, bounds.end.x),
+        randf_range(bounds.position.y, bounds.end.y),
+        randf_range(bounds.position.z, bounds.end.z)
+    )
+    MyLogger.debug("Spawner", "Local spawn position: %s" % local_point)
+    return spawn_area_to_use.to_global(local_point)
 
 func get_current_wave_number() -> int:
     return _current_wave_index + 1
