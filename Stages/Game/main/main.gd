@@ -28,8 +28,8 @@ func _ready() -> void:
       GameManager.scrap_shooter_placed.emit()
   )
 
-  # Proxy wave_changed from ScenarioManager as wave_cleared
-  ScenarioManager.wave_changed.connect(func(_scenario_id, _wave): GameManager.wave_cleared.emit())
+  # Bind the callback to this scene so it disconnects when the Scenario exits.
+  ScenarioManager.wave_changed.connect(_on_wave_changed)
 
   # When scenarios end, make sure to stop any current dialog.
   # This is here because there's no existing dialog/dialogic manager for this.
@@ -40,6 +40,10 @@ func _ready() -> void:
   # Pool Party builds the pool and steps on deferred calls. Wait until the
   # geometry is ready before taking the first navigation snapshot.
   _prepare_navigation.call_deferred()
+
+
+func _on_wave_changed(_scenario_id: String, _wave: int) -> void:
+  GameManager.wave_cleared.emit()
 
 
 func _prepare_navigation() -> void:

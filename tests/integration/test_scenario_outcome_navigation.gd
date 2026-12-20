@@ -77,6 +77,19 @@ func _show_game_over() -> Control:
   return menu
 
 
+func test_restarting_a_scenario_announces_each_wave_clear_once() -> void:
+  GameManager.start_scenario("scenario_2")
+  assert_true(await wait_for_signal(ScenarioManager.scenario_started, 20.0))
+  watch_signals(GameManager)
+  ScenarioManager.set_current_wave(1)
+  assert_signal_emit_count(GameManager, "wave_cleared", 1)
+
+  GameManager.restart_scenario()
+  assert_true(await wait_for_signal(ScenarioManager.scenario_started, 20.0))
+  ScenarioManager.set_current_wave(1)
+  assert_signal_emit_count(GameManager, "wave_cleared", 2)
+
+
 func test_victory_names_and_opens_the_next_scenario_after_unlocking_it() -> void:
   ScenarioManager.mark_scenario_complete("scenario_1")
   assert_false(ScenarioManager.is_scenario_unlocked("scenario_4"))
