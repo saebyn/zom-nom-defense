@@ -73,6 +73,39 @@ func test_save_keybinds_writes_mouse_event_to_config():
   assert_eq(saved_data.get("type"), "mouse", "Saved type should be 'mouse'")
   assert_eq(saved_data.get("button_index"), int(MOUSE_BUTTON_LEFT), "Saved button_index should match")
 
+func test_mouse_shortcuts_keep_their_modifiers_after_reloading_settings(
+  modifier = use_parameters(["shift_pressed", "alt_pressed", "ctrl_pressed", "meta_pressed", "command_or_control_autoremap"])
+) -> void:
+  const ACTION := &"camera_zoom_in"
+  var previous_events := InputMap.action_get_events(ACTION)
+  var had_file := FileAccess.file_exists(SettingsManager.SETTINGS_FILE)
+  var original := FileAccess.get_file_as_bytes(SettingsManager.SETTINGS_FILE) if had_file else PackedByteArray()
+  var mouse := InputEventMouseButton.new()
+  mouse.button_index = MOUSE_BUTTON_XBUTTON1
+  mouse.set(modifier, true)
+  InputMap.action_erase_events(ACTION)
+  InputMap.action_add_event(ACTION, mouse)
+
+  assert_eq(SettingsManager.save_settings(), OK)
+  InputMap.action_erase_events(ACTION)
+  SettingsManager.load_settings()
+  var loaded := InputMap.action_get_events(ACTION)
+
+  InputMap.action_erase_events(ACTION)
+  for event in previous_events:
+    InputMap.action_add_event(ACTION, event)
+  if had_file:
+    var file := FileAccess.open(SettingsManager.SETTINGS_FILE, FileAccess.WRITE)
+    file.store_buffer(original)
+  else:
+    DirAccess.remove_absolute(SettingsManager.SETTINGS_FILE)
+
+  assert_eq(loaded.size(), 1)
+  if not loaded.is_empty():
+    assert_eq(loaded[0].button_index, MOUSE_BUTTON_XBUTTON1)
+    assert_eq(loaded[0].get_modifiers_mask(), mouse.get_modifiers_mask())
+    assert_eq(loaded[0].command_or_control_autoremap, mouse.command_or_control_autoremap)
+
 func test_load_keybinds_applies_key_event_to_input_map():
   # Arrange - create a config with a known keybind (array format)
   var test_action = "camera_move_left"
@@ -118,6 +151,8 @@ func test_load_keybinds_applies_mouse_event_to_input_map():
   assert_true(loaded_event is InputEventMouseButton, "Loaded event should be a mouse button event")
   if loaded_event is InputEventMouseButton:
     assert_eq(int(loaded_event.button_index), int(MOUSE_BUTTON_RIGHT), "Loaded button should be right mouse button")
+    assert_eq(loaded_event.get_modifiers_mask(), 0, "Legacy mouse bindings have no modifiers")
+    assert_false(loaded_event.command_or_control_autoremap)
 
 func test_load_keybinds_ignores_unknown_actions():
   # Arrange - config with an action that doesn't exist in InputMap

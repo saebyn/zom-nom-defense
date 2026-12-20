@@ -227,21 +227,19 @@ func _save_keybinds(config: ConfigFile) -> void:
       continue
     var bindings: Array = []
     for event in events:
+      var binding: Dictionary
       if event is InputEventKey:
-        bindings.append({
-          "type": "key",
-          "physical_keycode": event.physical_keycode,
-          "ctrl_pressed": event.ctrl_pressed,
-          "alt_pressed": event.alt_pressed,
-          "shift_pressed": event.shift_pressed,
-          "meta_pressed": event.meta_pressed,
-          "command_or_control_autoremap": event.command_or_control_autoremap
-        })
+        binding = {"type": "key", "physical_keycode": event.physical_keycode}
       elif event is InputEventMouseButton:
-        bindings.append({
-          "type": "mouse",
-          "button_index": int(event.button_index)
-        })
+        binding = {"type": "mouse", "button_index": int(event.button_index)}
+      else:
+        continue
+      binding.ctrl_pressed = event.ctrl_pressed
+      binding.alt_pressed = event.alt_pressed
+      binding.shift_pressed = event.shift_pressed
+      binding.meta_pressed = event.meta_pressed
+      binding.command_or_control_autoremap = event.command_or_control_autoremap
+      bindings.append(binding)
     if not bindings.is_empty():
       config.set_value("keybinds", action, bindings)
 
@@ -257,22 +255,21 @@ func _load_keybinds(config: ConfigFile) -> void:
       continue
     InputMap.action_erase_events(action)
     for binding_data in bindings:
-      var event: InputEvent = null
+      var event: InputEventWithModifiers
       if binding_data.get("type") == "key":
-        var key_event = InputEventKey.new()
-        key_event.physical_keycode = binding_data.get("physical_keycode", 0)
-        key_event.ctrl_pressed = binding_data.get("ctrl_pressed", false)
-        key_event.alt_pressed = binding_data.get("alt_pressed", false)
-        key_event.shift_pressed = binding_data.get("shift_pressed", false)
-        key_event.meta_pressed = binding_data.get("meta_pressed", false)
-        key_event.command_or_control_autoremap = binding_data.get("command_or_control_autoremap", false)
-        event = key_event
+        event = InputEventKey.new()
+        event.physical_keycode = binding_data.get("physical_keycode", 0)
       elif binding_data.get("type") == "mouse":
-        var mouse_event = InputEventMouseButton.new()
-        mouse_event.button_index = binding_data.get("button_index", MOUSE_BUTTON_LEFT)
-        event = mouse_event
-      if event != null:
-        InputMap.action_add_event(action, event)
+        event = InputEventMouseButton.new()
+        event.button_index = binding_data.get("button_index", MOUSE_BUTTON_LEFT)
+      else:
+        continue
+      event.ctrl_pressed = binding_data.get("ctrl_pressed", false)
+      event.alt_pressed = binding_data.get("alt_pressed", false)
+      event.shift_pressed = binding_data.get("shift_pressed", false)
+      event.meta_pressed = binding_data.get("meta_pressed", false)
+      event.command_or_control_autoremap = binding_data.get("command_or_control_autoremap", false)
+      InputMap.action_add_event(action, event)
   MyLogger.info("SettingsManager", "Keybinds loaded from file")
 
 
