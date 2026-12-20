@@ -317,11 +317,12 @@ func test_destroyed_building_does_not_leave_a_navigation_obstacle(
 
 
 func _press_placement_action(action: StringName) -> void:
-  # Press before nodes process so placement sees the action on this frame.
-  await get_tree().process_frame
-  Input.action_press(action)
-  await get_tree().process_frame
-  Input.action_release(action)
+  for pressed in [true, false]:
+    var event := InputEventAction.new()
+    event.action = action
+    event.pressed = pressed
+    Input.parse_input_event(event)
+    await get_tree().process_frame
 
 
 func _make_placement(world: Node3D) -> TestBuildingPlacement:

@@ -110,6 +110,49 @@ func test_clicking_a_control_does_not_attack_an_enemy_behind_it(
     assert_eq(GameManager.get_game_speed(), 2.0)
 
 
+func test_speed_button_does_not_place_a_blueprint_on_the_ground_behind_it() -> void:
+  var ground := StaticBody3D.new()
+  ground.collision_layer = 16
+  var surface := CollisionShape3D.new()
+  surface.shape = WorldBoundaryShape3D.new()
+  ground.add_child(surface)
+  _world.add_child(ground)
+  var placement := _player_input.building_placement
+  _player_input.ui.building_spawn_requested.connect(placement._on_building_spawn_requested)
+  var crates := preload("res://Config/Buildings/wall.tres")
+  CurrencyManager.current_scrap = crates.cost
+  _player_input.ui.request_building_spawn(crates)
+  watch_signals(placement)
+  await wait_physics_frames(2)
+
+  var speed: UI_SpeedControls = _player_input.ui.get_node("SpeedControls")
+  await _click_during_placement(speed.speed_2x_button.get_global_rect().get_center())
+  assert_eq(GameManager.get_game_speed(), 2.0)
+  assert_true(placement.busy)
+  assert_eq(CurrencyManager.get_scrap(), crates.cost)
+  assert_signal_not_emitted(placement, "blueprint_placed")
+
+  await _click_during_placement(Vector2(_viewport.size) / 2)
+  assert_false(placement.busy)
+  assert_eq(CurrencyManager.get_scrap(), 0)
+  assert_signal_emit_count(placement, "blueprint_placed", 1)
+
+
+func _click_during_placement(point: Vector2) -> void:
+  var motion := InputEventMouseMotion.new()
+  motion.position = point
+  _viewport.push_input(motion, true)
+  for pressed in [true, false]:
+    var event := InputEventMouseButton.new()
+    event.position = point
+    event.button_index = MOUSE_BUTTON_LEFT
+    event.pressed = pressed
+    # SubViewport.push_input alone doesn't update the global Input action state.
+    Input.parse_input_event(event)
+    _viewport.push_input(event, true)
+    await wait_process_frames(2)
+
+
 func test_enemy_and_scrap_box_can_be_clicked_in_either_order(
   first = use_parameters(["enemy", "scrap box"])
 ) -> void:
