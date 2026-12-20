@@ -92,6 +92,44 @@ func _assert_right_pan_speed(speed: float) -> void:
     assert_almost_eq(offset, Vector2.LEFT * expected_pixels, Vector2.ONE * 0.01)
 
 
+func test_camera_and_building_rotation_use_separate_shortcuts(
+  key = use_parameters([KEY_Q, KEY_E])
+) -> void:
+  rig.set_process(true)
+  var placement: Utility_BuildingPlacement = preload(
+    "res://Utilities/Placement/building_placement/building_placement.tscn"
+  ).instantiate()
+  placement.camera = rig.camera
+  viewport.add_child(placement)
+  var crates := preload("res://Config/Buildings/wall.tres")
+  placement._on_building_spawn_requested(crates)
+  var preview: Node3D
+  for child in placement.get_children():
+    if child.scene_file_path == crates.preview.resource_path:
+      preview = child
+  var camera_yaw := rig.yaw_pivot.rotation.y
+  var building_yaw := preview.rotation.y
+  var turn := -PI / 2 if key == KEY_Q else PI / 2
+
+  await _press_rotation_key(key, true)
+  assert_almost_eq(rig.yaw_pivot.rotation.y, camera_yaw + turn, 0.001)
+  assert_almost_eq(preview.rotation.y, building_yaw, 0.001, "Shift rotates only the camera")
+
+  await _press_rotation_key(key, false)
+  assert_almost_eq(rig.yaw_pivot.rotation.y, camera_yaw + turn, 0.001)
+  assert_almost_eq(preview.rotation.y, building_yaw + turn, 0.001)
+
+
+func _press_rotation_key(key: Key, shift: bool) -> void:
+  for pressed in [true, false]:
+    var event := InputEventKey.new()
+    event.physical_keycode = key
+    event.shift_pressed = shift
+    event.pressed = pressed
+    Input.parse_input_event(event)
+    await wait_process_frames(2)
+
+
 func test_middle_drag_keeps_ground_under_cursor_at_each_zoom_and_rotation() -> void:
   var grab := InputEventMouseButton.new()
   grab.button_index = MOUSE_BUTTON_MIDDLE
