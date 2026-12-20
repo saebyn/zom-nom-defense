@@ -219,9 +219,9 @@ func save_current_slot(capture_screenshot: bool = true) -> bool:
   
   return _write_current_slot(save_data, capture_screenshot)
 
-## Save lifetime activity without committing changes from an unsuccessful attempt.
+## Survivor profiles have already rolled back, keeping the updated viewer queue.
 func save_attempt_activity() -> bool:
-  return _save_slot_sections([StatsManager, AchievementManager])
+  return _save_slot_sections([StatsManager, AchievementManager, SurvivorNameManager])
 
 ## Save an explicit Tech Tree choice made outside a scenario attempt.
 func save_menu_tech_choices() -> bool:

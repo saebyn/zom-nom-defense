@@ -292,6 +292,14 @@ func get_save_data() -> Dictionary:
     "next_profile_id": _next_profile_id,
   }
 
+## Restore names consumed by this attempt ahead of viewers who joined during play.
+func rollback_attempt(snapshot: Dictionary) -> void:
+  var pending := priority_pool.duplicate()
+  load_data(snapshot)
+  for viewer in pending:
+    if viewer not in priority_pool:
+      priority_pool.append(viewer)
+
 func load_data(data: Dictionary) -> void:
   used_names.clear()
   priority_pool.clear()
