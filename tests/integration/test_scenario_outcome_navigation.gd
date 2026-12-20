@@ -120,7 +120,7 @@ func test_victory_names_and_opens_the_next_scenario_after_unlocking_it() -> void
   var region := game.get_node("NavigationRegion3D") as NavigationRegion3D
   assert_false(region.is_baking())
   var map := region.get_navigation_map()
-  var step: Vector3 = game.current_scenario.get_node("Yard/PoolSteps/step1").global_position
+  var step: Vector3 = game.current_scenario.get_node("MainHouseYard/PoolSteps/step1").global_position
   assert_eq(NavigationServer3D.map_get_closest_point_owner(map, step), region.get_rid())
   assert_gt(NavigationServer3D.map_get_closest_point(map, step).y, 0.9,
     "The initial bake includes the pool steps after deferred CSG assembly")

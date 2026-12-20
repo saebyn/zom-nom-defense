@@ -1,0 +1,151 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://o7germl3b7k2"
+path="res://.godot/imported/house1.glb-42144d3c101fe64f3c093ece63933aec.scn"
+
+[deps]
+
+source_file="res://Assets/Models/Scenario3/house1.glb"
+dest_files=["res://.godot/imported/house1.glb-42144d3c101fe64f3c093ece63933aec.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=true
+import_script/path=""
+materials/extract=1
+materials/extract_format=2
+materials/extract_path="res://Assets/Materials"
+_subresources={
+"materials": {
+"HouseFloor1": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/HouseFloor1.material",
+"use_external/path": "uid://b7nk3iodqndxe"
+},
+"MainHouseDoorJamb": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseDoorJamb.material",
+"use_external/path": "uid://bwurhx8lvj4ju"
+},
+"MainHouseFrostedGlass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseFrostedGlass.material",
+"use_external/path": "uid://dor7c04fhvxbv"
+},
+"MainHouseInterior1": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseInterior1.material",
+"use_external/path": "uid://ck3cefuxchm3e"
+},
+"MainHouseIvoryTrim.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseIvoryTrim.001.material",
+"use_external/path": "uid://baltqwb3c111l"
+},
+"MainHouseIvoryTrim.002": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseIvoryTrim.002.material",
+"use_external/path": "uid://620rsjj57nmk"
+},
+"MainHouseRoofRidge.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofRidge.001.material",
+"use_external/path": "uid://cy6xlr3rnqg53"
+},
+"MainHouseRoofTile0.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile0.001.material",
+"use_external/path": "uid://cu71ebdqxdv8s"
+},
+"MainHouseRoofTile1.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile1.001.material",
+"use_external/path": "uid://c8hk5qbpk6los"
+},
+"MainHouseRoofTile2.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile2.001.material",
+"use_external/path": "uid://co4u4ew60se17"
+},
+"MainHouseRoofTile3.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile3.001.material",
+"use_external/path": "uid://bsqmue27odqfj"
+},
+"MainHouseRoofTile4.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile4.001.material",
+"use_external/path": "uid://c1lis65w41gtg"
+},
+"MainHouseRoofUnderlay.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofUnderlay.001.material",
+"use_external/path": "uid://d22wrgxi4muh3"
+},
+"MainHouseWallExterior.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseWallExterior.001.material",
+"use_external/path": "uid://d1oa35tivwqaa"
+},
+"MainHouseWallExterior.002": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseWallExterior.002.material",
+"use_external/path": "uid://bamlmj3p2e5gn"
+},
+"MainHouseWindowGlass": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseWindowGlass.material",
+"use_external/path": "uid://b7uas10hiri8u"
+},
+"PP / d4c5b1": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/PP _ d4c5b1.material",
+"use_external/path": "uid://b47g7wk50m14x"
+},
+"metal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/metal.material",
+"use_external/path": "uid://b536awu00mcot"
+},
+"wood.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/wood.001.material",
+"use_external/path": "uid://dqifoa0bdlkan"
+}
+},
+"nodes": {
+"PATH:Wall_Standard": {
+"generate/physics": true,
+"physics/layer": 17,
+"physics/mask": 0
+}
+}
+}
+fix_animation_player_tracks=false
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

@@ -1,0 +1,126 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://btefrvuyi1gaf"
+path="res://.godot/imported/house4.glb-05ca4ef99aa1b0e7f574e74fdd2a4696.scn"
+
+[deps]
+
+source_file="res://Assets/Models/Scenario3/house4.glb"
+dest_files=["res://.godot/imported/house4.glb-05ca4ef99aa1b0e7f574e74fdd2a4696.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=true
+import_script/path=""
+materials/extract=1
+materials/extract_format=2
+materials/extract_path="res://Assets/Materials"
+_subresources={
+"materials": {
+"MainHouseInterior1": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseInterior1.material",
+"use_external/path": "uid://ck3cefuxchm3e"
+},
+"MainHouseIvoryTrim": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseIvoryTrim.material",
+"use_external/path": "uid://odee860fyeu4"
+},
+"MainHouseRoofFlashing": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofFlashing.material",
+"use_external/path": "uid://ddkv6em8xew4p"
+},
+"MainHouseRoofRidge": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofRidge.material",
+"use_external/path": "uid://d0m0nuwwr1xwv"
+},
+"MainHouseRoofTile0": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile0.material",
+"use_external/path": "uid://bobnwny8n58o6"
+},
+"MainHouseRoofTile1": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile1.material",
+"use_external/path": "uid://djrqyqqtndn4f"
+},
+"MainHouseRoofTile2": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile2.material",
+"use_external/path": "uid://isdokkn3ssis"
+},
+"MainHouseRoofTile3": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile3.material",
+"use_external/path": "uid://dhlpsts53bfa6"
+},
+"MainHouseRoofTile4": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile4.material",
+"use_external/path": "uid://gb7icdo58aqp"
+},
+"MainHouseRoofUnderlay": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofUnderlay.material",
+"use_external/path": "uid://64824brrqqws"
+},
+"MainHouseWallExterior": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseWallExterior.material",
+"use_external/path": "uid://dmptfp4vd8mef"
+},
+"MainHouseWallExterior.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/MainHouseWallExterior.001.material",
+"use_external/path": "uid://d1oa35tivwqaa"
+},
+"metal": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/metal.material",
+"use_external/path": "uid://b536awu00mcot"
+},
+"wood.001": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://Assets/Materials/wood.001.material",
+"use_external/path": "uid://dqifoa0bdlkan"
+}
+},
+"nodes": {
+"PATH:Walls": {
+"generate/physics": true,
+"physics/layer": 17,
+"physics/mask": 0
+}
+}
+}
+fix_animation_player_tracks=false
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

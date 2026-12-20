@@ -22,7 +22,7 @@ func before_each() -> void:
 func test_pool_party_roof_opens_where_the_gameplay_camera_is_focused() -> void:
   var scenario := POOL_PARTY.instantiate()
   var house: Node3D = scenario.get_node("MainHouse")
-  var pool_center: Vector3 = scenario.get_node("Yard/Pool").position
+  var pool_center: Vector3 = scenario.get_node("MainHouseYard/Pool").position
   pool_center.y = 0
   var roof := house.get_node_or_null("House/CutawayRoof") as Node3D
   assert_not_null(roof, "Pool Party has a cutaway roof over the central house")
@@ -51,6 +51,7 @@ func test_pool_party_roof_opens_where_the_gameplay_camera_is_focused() -> void:
 
   # The street-side eave is 12.58 m east of the imported model's origin.
   var halfway := house.to_global(Vector3(12.58, 0, 0)) + Vector3.RIGHT * 1.5
+  halfway.y = 0.0 # Gameplay focuses on the ground plane even when the house is elevated.
   rig.global_position = halfway
   await wait_process_frames(2)
   assert_true(visible_roof.is_visible_in_tree(), "The roof is visible within the fade band")
