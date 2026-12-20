@@ -37,6 +37,9 @@ func _exit_tree() -> void:
 
 ## Remove this building and return currency based on remaining health
 func remove() -> int:
+  if is_queued_for_deletion():
+    return 0
+
   MyLogger.info("Building", "Attempting to remove building. building_type: %s" % ("null" if not building_type else building_type.name))
   
   # If building_type is null, try to find it by matching the scene
@@ -65,7 +68,8 @@ func remove() -> int:
     health_percentage * 100, refund_amount, building_type.cost
   ])
   
-  # Return currency
+  # Mark the Building before refund listeners can request another removal.
+  queue_free()
   CurrencyManager.refund_scrap(refund_amount)
 
   # Play removal sound effect
@@ -74,9 +78,6 @@ func remove() -> int:
     Resource_SoundEffect.SoundEffect.BUILDING_REMOVED,
   )
 
-  # Remove from scene
-  queue_free()
-  
   return refund_amount
 
 

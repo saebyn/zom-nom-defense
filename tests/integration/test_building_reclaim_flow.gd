@@ -88,6 +88,19 @@ func test_removing_a_building_does_not_unlock_scrap_collector() -> void:
   AchievementManager.load_data(previous_achievements)
 
 
+func test_removing_a_damaged_building_twice_in_one_frame_refunds_once() -> void:
+  var turret: Entity_PlaceableBuilding = add_child_autofree(TURRET_TYPE.scene.instantiate())
+  turret.building_type = TURRET_TYPE
+  turret.health.take_damage(turret.health.max_hitpoints / 2)
+  CurrencyManager.current_scrap = 0
+  watch_signals(CurrencyManager)
+
+  assert_eq(turret.remove(), 10, "A half-health Scrap Shooter returns half of its 20 Scrap")
+  assert_eq(turret.remove(), 0)
+  assert_eq(CurrencyManager.get_scrap(), 10)
+  assert_signal_emit_count(CurrencyManager, "scrap_changed", 1)
+
+
 func test_victory_refunds_unfinished_blueprint_before_converting_scrap() -> void:
   var previous_paused := get_tree().paused
   var previous_completions := ScenarioManager.completed_scenarios.duplicate()

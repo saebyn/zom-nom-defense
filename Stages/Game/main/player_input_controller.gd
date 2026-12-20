@@ -177,8 +177,8 @@ func _handle_building_remove_click(click_position: Vector2) -> bool:
     var collider = _building_raycast.get_collider()
     MyLogger.info("PlayerInput", "Removal requested on: %s (type: %s)" % [collider.name, collider.get_class()])
 
-    # Check if the collider is a Entity_PlaceableBuilding
-    if collider is Entity_PlaceableBuilding:
+    # A second click can still hit the Building until the frame ends.
+    if collider is Entity_PlaceableBuilding and not collider.is_queued_for_deletion():
       var building := collider as Entity_PlaceableBuilding
       MyLogger.info("PlayerInput", "Confirmed Entity_PlaceableBuilding, calling remove()")
 
