@@ -5,7 +5,7 @@ class_name Main_PlayerInputController
 ##
 ## Manages player mouse input in the game world:
 ## - Enemy attacks and Scrap Pickup harvesting on left-click
-## - Building removal on right-click
+## - Building removal under the pointer
 ## - Hover state delegation to HoverController
 ## - Target-specific cooldown cursor management
 
@@ -78,12 +78,18 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
   # MainUI passes clicks on empty space through after its controls handle input.
-  if not event is InputEventMouseButton or not event.pressed or building_placement.busy:
+  if building_placement.busy:
     return
-  if event.button_index == MOUSE_BUTTON_LEFT:
+  if event.is_action_pressed("remove_building"):
+    if event is InputEventMouseButton:
+      _handle_building_remove_click(event.position)
+    else:
+      # Keyboard shortcuts can reach the world while the pointer is over a control.
+      var hovered := get_viewport().gui_get_hovered_control()
+      if not hovered or hovered == ui:
+        _handle_building_remove_click(get_viewport().get_mouse_position())
+  elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
     _handle_world_click(event.position)
-  elif event.button_index == MOUSE_BUTTON_RIGHT:
-    _handle_building_remove_click(event.position)
 
 
 func _set_mouse_cursor() -> void:
@@ -166,7 +172,7 @@ func _handle_building_remove_click(click_position: Vector2) -> void:
 
   if _building_raycast.is_colliding():
     var collider = _building_raycast.get_collider()
-    MyLogger.info("PlayerInput", "Right-clicked on: %s (type: %s)" % [collider.name, collider.get_class()])
+    MyLogger.info("PlayerInput", "Removal requested on: %s (type: %s)" % [collider.name, collider.get_class()])
 
     # Check if the collider is a Entity_PlaceableBuilding
     if collider is Entity_PlaceableBuilding:
@@ -189,7 +195,7 @@ func _handle_building_remove_click(click_position: Vector2) -> void:
     else:
       MyLogger.info("PlayerInput", "Clicked object is not a removable building")
   else:
-    MyLogger.info("PlayerInput", "Right-click raycast did not hit anything")
+    MyLogger.info("PlayerInput", "Building removal raycast did not hit anything")
 
   # Disable the building raycast after use
   _building_raycast.enabled = false

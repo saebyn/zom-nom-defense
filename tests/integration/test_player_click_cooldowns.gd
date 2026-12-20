@@ -60,6 +60,46 @@ func after_each() -> void:
   Input.set_custom_mouse_cursor(null)
 
 
+func test_removing_a_building_uses_the_rebound_shortcut(
+  keyboard = use_parameters([true, false])
+) -> void:
+  var crates := preload("res://Config/Buildings/wall.tres")
+  var building: Entity_PlaceableBuilding = crates.scene.instantiate()
+  building.building_type = crates
+  _world.add_child(building)
+  await wait_physics_frames(2)
+  var motion := InputEventMouseMotion.new()
+  motion.position = _camera.unproject_position(building.global_position + Vector3.UP * 0.5)
+  _viewport.push_input(motion, true)
+
+  var shortcut: InputEvent
+  if keyboard:
+    shortcut = InputEventKey.new()
+    shortcut.physical_keycode = KEY_R
+  else:
+    shortcut = InputEventMouseButton.new()
+    shortcut.position = motion.position
+    shortcut.button_index = MOUSE_BUTTON_XBUTTON1
+  var previous := InputMap.action_get_events("remove_building")
+  InputMap.action_erase_events("remove_building")
+  InputMap.action_add_event("remove_building", shortcut.duplicate())
+  var old_click := InputEventMouseButton.new()
+  old_click.button_index = MOUSE_BUTTON_RIGHT
+  old_click.position = motion.position
+  old_click.pressed = true
+  _viewport.push_input(old_click, true)
+  assert_false(building.is_queued_for_deletion(), "Right-click is no longer bound")
+  assert_eq(CurrencyManager.get_scrap(), _previous_scrap)
+
+  shortcut.pressed = true
+  _viewport.push_input(shortcut, true)
+  InputMap.action_erase_events("remove_building")
+  for event in previous:
+    InputMap.action_add_event("remove_building", event)
+  assert_true(building.is_queued_for_deletion())
+  assert_eq(CurrencyManager.get_scrap(), _previous_scrap + crates.cost)
+
+
 func test_cursor_returns_to_arrow_when_an_enemy_moves_out_from_under_it() -> void:
   var motion := InputEventMouseMotion.new()
   motion.position = _camera.unproject_position(_enemy.global_position)
