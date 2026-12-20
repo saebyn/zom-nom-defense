@@ -84,9 +84,9 @@ func _process(_delta: float) -> void:
       # The camera can move after the last physics tick.
       _update_preview_position()
       _place_building()
-    elif Input.is_action_just_pressed("place_rotate_left"):
+    elif Input.is_action_just_pressed("place_rotate_left", true):
       _rotate_placement(-PI / 2.0)
-    elif Input.is_action_just_pressed("place_rotate_right"):
+    elif Input.is_action_just_pressed("place_rotate_right", true):
       _rotate_placement(PI / 2.0)
 
 
