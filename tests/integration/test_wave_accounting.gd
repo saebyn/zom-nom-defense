@@ -67,3 +67,11 @@ func test_wave_indicator_counts_only_defeated_enemies_at_timeout() -> void:
   assert_string_contains(indicator.label.text, "\n2 enemies defeated")
   StatsManager.load_data(stats)
   AchievementManager.load_data(achievements)
+
+func test_spawning_and_freeing_enemies_leaves_no_orphaned_models() -> void:
+  add_child_autofree(spawner)
+  for i in 3:
+    var enemy: Node3D = spawner.spawn_enemy(ENEMY)
+    assert_not_null(enemy)
+    enemy.free()
+  assert_no_new_orphans()

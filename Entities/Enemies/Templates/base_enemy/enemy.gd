@@ -115,7 +115,7 @@ func _load_visual_properties(resource: Resource_EnemyType) -> void:
 
   # replace $Zombie with instance of resource.model_scene
   var model_instance := resource.model_scene.instantiate() as Node3D
-  remove_child($Zombie)
+  $Zombie.free()
   add_child(model_instance)
 
   # override skin material
