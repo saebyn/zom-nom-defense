@@ -4,7 +4,6 @@
 
 [node name="CharacterPortrait" type="Marker2D" unique_id=1169686378]
 script = ExtResource("1_3kpow")
-character_marker = null
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=2110414500]
 anchors_preset = 7
