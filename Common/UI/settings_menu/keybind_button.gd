@@ -30,23 +30,16 @@ func _update_display() -> void:
   action_label.text = display_name
   
   # Get current key binding
-  var events = InputMap.action_get_events(action_name)
-  if events.size() > 0:
-    var event = events[0]
-    if event is InputEventKey:
-      key_button.text = _format_key_with_modifiers(event)
-    elif event is InputEventMouseButton:
-      key_button.text = _get_mouse_button_name(event.button_index)
-    else:
-      key_button.text = "Unbound"
-  else:
-    key_button.text = "Unbound"
+  var events := InputMap.action_get_events(action_name)
+  key_button.text = "Unbound" if events.is_empty() else _format_binding(events[0])
 
-func _format_key_with_modifiers(event: InputEventKey) -> String:
+func _format_binding(event: InputEvent) -> String:
+  if not (event is InputEventKey or event is InputEventMouseButton):
+    return "Unbound"
+
   var parts: Array[String] = []
-  
-  # Add modifiers in a consistent order
-  if event.ctrl_pressed or event.command_or_control_autoremap:
+  # Godot resolves Command-or-Control to the platform's modifier.
+  if event.ctrl_pressed:
     parts.append("Ctrl")
   if event.alt_pressed:
     parts.append("Alt")
@@ -55,10 +48,10 @@ func _format_key_with_modifiers(event: InputEventKey) -> String:
   if event.meta_pressed:
     parts.append("Meta")
   
-  # Add the actual key
-  parts.append(OS.get_keycode_string(event.physical_keycode))
-  
-  # Join with "+" separator
+  if event is InputEventKey:
+    parts.append(OS.get_keycode_string(event.physical_keycode))
+  else:
+    parts.append(_get_mouse_button_name(event.button_index))
   return "+".join(parts)
 
 func _is_modifier_key(keycode: int) -> bool:
@@ -161,10 +154,4 @@ func _rebind_action(event: InputEvent) -> void:
   # Update display
   _update_display()
   
-  var binding_name = ""
-  if event is InputEventKey:
-    binding_name = _format_key_with_modifiers(event)
-  elif event is InputEventMouseButton:
-    binding_name = _get_mouse_button_name(event.button_index)
-  
-  MyLogger.info("KeybindButton", "Rebound '%s' to %s" % [action_name, binding_name])
+  MyLogger.info("KeybindButton", "Rebound '%s' to %s" % [action_name, key_button.text])
