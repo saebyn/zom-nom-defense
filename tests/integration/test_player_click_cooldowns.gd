@@ -18,6 +18,7 @@ var _previous_clicks: int
 var _previous_enemy_clicks: int
 var _previous_total_scrap: int
 var _previous_max_scrap: int
+var _previous_removal_events: Array[InputEvent]
 
 
 func before_each() -> void:
@@ -29,6 +30,7 @@ func before_each() -> void:
   _previous_enemy_clicks = StatsManager.enemy_clicks
   _previous_total_scrap = StatsManager.total_scrap_earned
   _previous_max_scrap = StatsManager.max_scrap_held
+  _previous_removal_events = InputMap.action_get_events("remove_building")
   GameManager.set_game_state(GameManager.GameState.PLAYING)
   GameManager.set_game_speed(1.0)
   GameManager.resume_game()
@@ -49,6 +51,9 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+  InputMap.action_erase_events("remove_building")
+  for event in _previous_removal_events:
+    InputMap.action_add_event("remove_building", event)
   GameManager.set_game_speed(_previous_speed)
   GameManager.set_game_state(_previous_state)
   get_tree().paused = _previous_pause
@@ -58,6 +63,95 @@ func after_each() -> void:
   StatsManager.total_scrap_earned = _previous_total_scrap
   StatsManager.max_scrap_held = _previous_max_scrap
   Input.set_custom_mouse_cursor(null)
+
+
+func _bind_removal(shortcut: InputEvent) -> void:
+  InputMap.action_erase_events("remove_building")
+  InputMap.action_add_event("remove_building", shortcut.duplicate())
+
+
+func _add_crates_under_pointer() -> Entity_PlaceableBuilding:
+  var crates := preload("res://Config/Buildings/wall.tres")
+  var building: Entity_PlaceableBuilding = crates.scene.instantiate()
+  building.building_type = crates
+  _world.add_child(building)
+  await wait_physics_frames(2)
+  var motion := InputEventMouseMotion.new()
+  motion.position = _camera.unproject_position(building.global_position + Vector3.UP * 0.5)
+  _viewport.push_input(motion, true)
+  return building
+
+
+func test_removing_a_building_uses_the_rebound_shortcut(
+  keyboard = use_parameters([true, false])
+) -> void:
+  var building := await _add_crates_under_pointer()
+  var shortcut: InputEvent
+  if keyboard:
+    shortcut = InputEventKey.new()
+    shortcut.physical_keycode = KEY_R
+  else:
+    shortcut = InputEventMouseButton.new()
+    shortcut.position = _viewport.get_mouse_position()
+    shortcut.button_index = MOUSE_BUTTON_XBUTTON1
+  _bind_removal(shortcut)
+  var old_click := InputEventMouseButton.new()
+  old_click.button_index = MOUSE_BUTTON_RIGHT
+  old_click.position = _viewport.get_mouse_position()
+  old_click.pressed = true
+  _viewport.push_input(old_click, true)
+  assert_false(building.is_queued_for_deletion(), "Right-click is no longer bound")
+  assert_eq(CurrencyManager.get_scrap(), _previous_scrap)
+
+  shortcut.pressed = true
+  _viewport.push_input(shortcut, true)
+  assert_true(building.is_queued_for_deletion())
+  assert_eq(CurrencyManager.get_scrap(), _previous_scrap + building.building_type.cost)
+
+
+func test_camera_rotation_does_not_trigger_plain_q_removal() -> void:
+  var building := await _add_crates_under_pointer()
+  var key := InputEventKey.new()
+  key.physical_keycode = KEY_Q
+  _bind_removal(key)
+  key.shift_pressed = true
+  key.pressed = true
+  assert_true(key.is_action_pressed("camera_rotate_left"))
+  _viewport.push_input(key, true)
+  assert_false(building.is_queued_for_deletion(), "Shift+Q only rotates the camera")
+  assert_eq(CurrencyManager.get_scrap(), _previous_scrap)
+
+
+func test_shift_click_removal_requires_shift() -> void:
+  var building := await _add_crates_under_pointer()
+  var click := InputEventMouseButton.new()
+  click.button_index = MOUSE_BUTTON_LEFT
+  click.shift_pressed = true
+  _bind_removal(click)
+
+  _click(building)
+  assert_false(building.is_queued_for_deletion())
+  click.position = _viewport.get_mouse_position()
+  click.pressed = true
+  _viewport.push_input(click, true)
+  assert_true(building.is_queued_for_deletion())
+
+
+func test_left_click_removal_still_allows_attacks_and_harvesting() -> void:
+  var building := await _add_crates_under_pointer()
+  var left := InputEventMouseButton.new()
+  left.button_index = MOUSE_BUTTON_LEFT
+  _bind_removal(left)
+
+  _click(_enemy)
+  _click(_scrap_box)
+  assert_eq(_hitpoints(_enemy), 90)
+  assert_eq(_hitpoints(_scrap_box), 2)
+  assert_eq(CurrencyManager.get_scrap(), _previous_scrap + 10)
+
+  _click(building)
+  assert_true(building.is_queued_for_deletion())
+  assert_eq(StatsManager.clicks_performed, _previous_clicks + 2, "Removal consumes the click")
 
 
 func test_cursor_returns_to_arrow_when_an_enemy_moves_out_from_under_it() -> void:
