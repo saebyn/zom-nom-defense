@@ -62,7 +62,7 @@ func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
   var spawn: Vector3 = scenario.get_node("System_EnemySpawner/SpawnArea5").position
   scenario.set_script(null)
   scenario.get_node("System_EnemySpawner").free()
-  scenario.get_node("Yard/Fence/Building9").free()
+  scenario.get_node("MainHouseYard/Fence/Building9").free()
   viewport.add_child(scenario)
   await wait_physics_frames(2)
   var navigation := Main_NavigationController.new()
@@ -103,7 +103,7 @@ func test_scenario_fences_and_gates_reopen_when_destroyed() -> void:
   viewport.add_child(navigation)
   # Preserve the real placement relative to the pool ground and navigation grid.
   var scenario := preload("res://Stages/Scenarios/scenario_pool_party.tscn").instantiate()
-  var fence: Node3D = scenario.get_node("Yard/Fence")
+  var fence: Node3D = scenario.get_node("MainHouseYard/Fence")
   var floor_body: StaticBody3D = scenario.get_node("landscape/StaticBody3D")
   fence.get_parent().remove_child(fence)
   floor_body.get_parent().remove_child(floor_body)
