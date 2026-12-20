@@ -153,14 +153,14 @@ func begin_scenario_attempt() -> void:
   StatsManager.reset_attempt()
   CurrencyManager.reset_scrap()
 
-## An unsuccessful attempt keeps only lifetime activity. Restore attempt-local
+## An unsuccessful attempt keeps lifetime activity and viewer requests. Restore attempt-local
 ## changes from memory even if writing the save fails or no slot is loaded.
 func abandon_scenario_attempt() -> void:
   if not _attempt_active:
     return
   _attempt_active = false
   TechTreeManager.load_data(_attempt_start_tech)
-  SurvivorNameManager.load_data(_attempt_start_survivors)
+  SurvivorNameManager.rollback_attempt(_attempt_start_survivors)
   _attempt_start_tech.clear()
   _attempt_start_survivors.clear()
   CurrencyManager.reset_scrap()

@@ -68,6 +68,30 @@ func test_game_over_restores_previous_tech_and_survivors() -> void:
   assert_eq(SurvivorNameManager.get_profile(profile).get("status"), "alive")
   assert_eq(CurrencyManager.get_scrap(), CurrencyManager.starting_scrap)
 
+func test_viewer_queue_survives_an_unsuccessful_attempt(
+  game_over = use_parameters([true, false])
+) -> void:
+  SurvivorNameManager.add_name_to_priority_pool("FirstViewer")
+  SurvivorNameManager.add_name_to_priority_pool("SecondViewer")
+  assert_true(SaveManager.save_current_slot(false))
+  var scenario := _start_attempt()
+  var profile := SurvivorNameManager.assign_next_profile()
+  assert_eq(SurvivorNameManager.get_profile_name(profile), "FirstViewer")
+  SurvivorNameManager.add_name_to_priority_pool("NewViewer")
+  SurvivorNameManager.add_name_to_priority_pool("FirstViewer")
+
+  if game_over:
+    scenario.on_survivor_died(null, "test")
+  else:
+    GameManager.abandon_scenario_attempt()
+
+  var expected: Array[String] = ["FirstViewer", "SecondViewer", "NewViewer"]
+  assert_eq(SurvivorNameManager.priority_pool, expected, "Keep queue order without duplicates")
+  assert_true(SurvivorNameManager.get_profile(profile).is_empty())
+  assert_true(SaveManager.load_save_slot(TEST_SLOT))
+  assert_eq(SurvivorNameManager.priority_pool, expected)
+  assert_true(SurvivorNameManager.get_profile(profile).is_empty())
+
 func test_victory_commits_once_and_a_replay_can_save_again() -> void:
   var scenario := _start_attempt()
   CurrencyManager.earn_scrap(100)

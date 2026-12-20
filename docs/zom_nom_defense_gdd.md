@@ -54,7 +54,7 @@ PC.
 - **Ten save slots** allow parallel playthroughs, including different tech tree paths.
 - Each save slot maintains independent progression: tech tree choices, in-game achievements, lifetime stats, scenario completion and records, XP, and survivor profiles.
 - Victory awards XP from reclaimed and leftover scrap plus the scenario completion bonus, and saves the result. Scrap itself never carries into a new attempt.
-- Game Over, Restart, and leaving through the pause menu preserve lifetime stats and achievements, but not XP, in-scenario tech choices, survivor changes, or a scenario clear.
+- Game Over, Restart, and leaving through the pause menu preserve lifetime stats, achievements and viewer queue entries, but not XP, in-Scenario Tech choices, Survivor changes, or a Scenario clear.
 - Main-menu tech choices save immediately. There are no timed saves or mid-scenario resumes.
 - Settings are shared across all save slots.
 

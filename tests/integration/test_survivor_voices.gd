@@ -95,9 +95,14 @@ func test_death_finishes_at_game_over_after_the_survivor_is_freed() -> void:
   assert_true(is_instance_valid(voice), "Death outlives the Survivor")
   if not is_instance_valid(voice):
     return
-  await get_tree().create_timer(0.25).timeout
+  # GUT measures timeouts in game seconds, but voice playback uses real seconds.
+  var timeout := 2.0 * Engine.time_scale
+  if not voice.current_score:
+    await wait_for_signal(voice.started, timeout)
   assert_not_null(voice.current_score, "Death starts while gameplay is paused")
-  if voice.current_score:
-    assert_eq(voice.current_score.events.map(func(beat): return beat.v), ["uh", "ah", "oh"])
-  await get_tree().create_timer(1.25).timeout
+  if not voice.current_score:
+    return
+  assert_eq(voice.current_score.events.map(func(beat): return beat.v), ["uh", "ah", "oh"])
+  assert_true(await wait_for_signal(voice.finished, timeout), "Death finishes while gameplay is paused")
+  await get_tree().process_frame
   assert_false(is_instance_valid(voice), "Release the player when the reaction finishes")

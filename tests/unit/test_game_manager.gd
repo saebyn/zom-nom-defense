@@ -3,7 +3,10 @@ extends GutTest
 ## Unit tests for GameManager functionality
 ## Tests state management, scenario ID tracking, and cleanup
 
+var previous_speed: float
+
 func before_each():
+  previous_speed = GameManager.get_game_speed()
   # Reset GameManager to known state
   GameManager.set_game_state(GameManager.GameState.MAIN_MENU)
   if Dialogic.paused:
@@ -13,6 +16,7 @@ func before_each():
 
 func after_each():
   # Restore default state
+  GameManager.set_game_speed(previous_speed)
   GameManager.set_game_state(GameManager.GameState.MAIN_MENU)
   if Dialogic.paused:
     Dialogic.paused = false

@@ -251,7 +251,7 @@ graph TB
 - **Automatic Backups**: Keep `.bak` files for recovery
 - **Per-Slot Reset**: `reset_data()` called on new game
 - **Victory**: Saves all progression after rewards and records are applied. This is the only outcome that awards XP.
-- **Game Over and abandoned attempts**: Save lifetime stats and achievements only. Restart, Return to Main Menu, and Quit from the pause menu all count as abandonment. In-scenario tech choices and survivor profile changes roll back.
+- **Game Over and abandoned attempts**: Save lifetime stats, achievements and the viewer queue. Restart, Return to Main Menu, and Quit from the pause menu all count as abandonment. In-Scenario Tech choices and Survivor profile changes roll back. Restore consumed names ahead of new viewer requests.
 - **Main-menu Tech Tree**: Saves explicit tech choices immediately without writing unrelated progression.
 - **No in-progress checkpoints**: A new attempt starts with the configured starting scrap and a fresh battlefield. No timer writes the slot during play; a crash or forced exit can lose the current attempt's activity.
 - **Corruption Recovery**: The slot picker and loader use the backup if the primary is missing or invalid. Only a valid primary can replace the backup.
