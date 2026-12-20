@@ -10,6 +10,11 @@ func before_each():
 func after_each():
   pass
 
+func _add_keybind_button(action: String) -> UI_KeybindButton:
+  var row: UI_KeybindButton = preload("res://Common/UI/settings_menu/keybind_button.tscn").instantiate()
+  row.action_name = action
+  return add_child_autofree(row)
+
 func test_default_viewer_names_enabled():
   # Assert - viewer names should be enabled by default
   assert_true(SettingsManager.viewer_names_enabled, "Viewer-submitted survivor names should be enabled by default")
@@ -74,7 +79,14 @@ func test_save_keybinds_writes_mouse_event_to_config():
   assert_eq(saved_data.get("button_index"), int(MOUSE_BUTTON_LEFT), "Saved button_index should match")
 
 func test_mouse_shortcuts_keep_their_modifiers_after_reloading_settings(
-  modifier = use_parameters(["shift_pressed", "alt_pressed", "ctrl_pressed", "meta_pressed", "command_or_control_autoremap"])
+  binding = use_parameters([
+    [["shift_pressed"], "Shift"],
+    [["alt_pressed"], "Alt"],
+    [["ctrl_pressed"], "Ctrl"],
+    [["meta_pressed"], "Meta"],
+    [["shift_pressed", "ctrl_pressed"], "Ctrl+Shift"],
+    [["command_or_control_autoremap"], "Meta" if OS.has_feature("macos") or OS.has_feature("ios") else "Ctrl"]
+  ])
 ) -> void:
   const ACTION := &"camera_zoom_in"
   var previous_events := InputMap.action_get_events(ACTION)
@@ -82,14 +94,20 @@ func test_mouse_shortcuts_keep_their_modifiers_after_reloading_settings(
   var original := FileAccess.get_file_as_bytes(SettingsManager.SETTINGS_FILE) if had_file else PackedByteArray()
   var mouse := InputEventMouseButton.new()
   mouse.button_index = MOUSE_BUTTON_XBUTTON1
-  mouse.set(modifier, true)
-  InputMap.action_erase_events(ACTION)
-  InputMap.action_add_event(ACTION, mouse)
+  for modifier in binding[0]:
+    mouse.set(modifier, true)
+  var row := _add_keybind_button(ACTION)
+  row.key_button.pressed.emit()
+  mouse.pressed = true
+  row._input(mouse)
+  var expected := "%s+Mouse X1" % binding[1]
+  assert_eq(row.key_button.text, expected, "Show the modifier immediately")
 
   assert_eq(SettingsManager.save_settings(), OK)
   InputMap.action_erase_events(ACTION)
   SettingsManager.load_settings()
   var loaded := InputMap.action_get_events(ACTION)
+  assert_eq(_add_keybind_button(ACTION).key_button.text, expected, "Show the modifier after reopening Settings")
 
   InputMap.action_erase_events(ACTION)
   for event in previous_events:
@@ -131,6 +149,7 @@ func test_load_keybinds_applies_key_event_to_input_map():
   if loaded_event is InputEventKey:
     assert_eq(loaded_event.physical_keycode, KEY_Z, "Loaded keycode should be KEY_Z")
     assert_eq(loaded_event.shift_pressed, true, "Loaded shift_pressed should be true")
+    assert_eq(_add_keybind_button(test_action).key_button.text, "Shift+Z")
 
 func test_load_keybinds_applies_mouse_event_to_input_map():
   # Arrange
@@ -153,6 +172,7 @@ func test_load_keybinds_applies_mouse_event_to_input_map():
     assert_eq(int(loaded_event.button_index), int(MOUSE_BUTTON_RIGHT), "Loaded button should be right mouse button")
     assert_eq(loaded_event.get_modifiers_mask(), 0, "Legacy mouse bindings have no modifiers")
     assert_false(loaded_event.command_or_control_autoremap)
+    assert_eq(_add_keybind_button(test_action).key_button.text, "Right Mouse")
 
 func test_load_keybinds_ignores_unknown_actions():
   # Arrange - config with an action that doesn't exist in InputMap
