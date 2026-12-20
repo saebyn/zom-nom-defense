@@ -75,9 +75,9 @@ func _ready() -> void:
   MyLogger.info("SaveManager", "Save Manager initialized - Max slots: %d" % MAX_SAVE_SLOTS)
 
 func _process(delta: float) -> void:
-  # Track playtime for current slot
-  if current_save_slot > 0:
-    slot_playtime += delta
+  # Frame delta includes game speed, but Save Slot playtime is in real seconds.
+  if current_save_slot > 0 and Engine.time_scale > 0.0:
+    slot_playtime += delta / Engine.time_scale
 
 ## Register a system that implements the SaveableSystem interface
 ## Required interface methods:
