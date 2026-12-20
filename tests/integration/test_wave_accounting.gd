@@ -29,6 +29,22 @@ func test_one_spawn_notifies_each_listener_once() -> void:
   assert_signal_emit_count(wave, "enemy_spawned", 1)
   assert_signal_emit_count(spawner, "enemy_spawned", 1)
 
+func test_enemy_spawns_inside_a_transformed_spawn_area() -> void:
+  spawner.position = Vector3(30, 3, 50)
+  spawner.rotation.y = PI / 2
+  var area := spawner.spawn_areas[0]
+  area.position = Vector3(4, 2, 6)
+  area.rotation.y = PI / 2
+  area.scale = Vector3(2, 1, 0.5)
+  # Offset the mesh so ignoring its rotation or scale always misses the surface.
+  (area.mesh as PlaneMesh).center_offset = Vector3(6, 0, 0)
+  add_child_autofree(spawner)
+
+  var enemy: Node3D = spawner.spawn_enemy(ENEMY)
+  var local_point := area.to_local(enemy.global_position)
+  assert_true(area.get_aabb().grow(0.001).has_point(local_point),
+    "Enemy must spawn on the selected surface, got local point %s" % local_point)
+
 func test_half_second_interval_spawns_twice_before_wave_cutoff() -> void:
   wave.spawn_rate_curve = null
   wave.spawn_interval = 0.5
