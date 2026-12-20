@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://cwlmpp53reghf" path="res://Config/Ambience/ambience.gd" id="2_pmk2l"]
 
 [resource]
+resource_name = "Ticking clock"
 script = ExtResource("2_pmk2l")
 audio_stream = ExtResource("1_bqfse")
 mean_time_until_plays_in_seconds = 150.0

@@ -5,6 +5,8 @@
 [ext_resource type="Material" path="res://Assets/Materials/Damage/damage_survivor.tres" id="3_damage"]
 [ext_resource type="PackedScene" uid="uid://dwc5ec3eiergk" path="res://Assets/Models/survivor1.glb" id="4_cn6ui"]
 [ext_resource type="Script" uid="uid://b81o4afla2kvg" path="res://Common/Components/panic_behavior/panic_behavior.gd" id="4_jt1q2"]
+[ext_resource type="Script" uid="uid://dnap7gos6u8pa" path="res://addons/mumblish/runtime/player_3d.gd" id="5_voice"]
+[ext_resource type="Texture2D" uid="uid://dqufrpbsbnlku" path="res://Assets/Icons/survivor_reactions.svg" id="6_reactions"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hover"]
 radius = 0.37841797
@@ -49,23 +51,34 @@ node_connections = [&"output", 0, &"HitReaction", &"Locomotion", 0, &"Idle", &"L
 transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 0, 0, 0)
 script = ExtResource("1_e1yvt")
 
-[node name="Health" parent="." unique_id=850190797 node_paths=PackedStringArray("audio_player") instance=ExtResource("2_5ebp1")]
+[node name="Health" parent="." unique_id=850190797 instance=ExtResource("2_5ebp1")]
 visible = false
 hitpoints = 50
 damage_overlay_material = ExtResource("3_damage")
-hit_sound = 19
-death_sound = 5
-audio_player = NodePath("../AudioStreamPlayer3D")
+hit_sound = 18
+death_sound = 18
 
 [node name="Survivor" parent="." unique_id=1831867918 instance=ExtResource("4_cn6ui")]
 
 [node name="AnimationPlayer" parent="Survivor" index="1" unique_id=2051304018]
 autoplay = &"survivor_idle"
 
-[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=1093904899]
-transform = Transform3D(0.9999998, 0, 0, 0, 1, 0, 0, 0, 0.9999998, -0.0522452, 2.7797458, 0.698045)
-visible = false
+[node name="Voice" type="Node3D" parent="."]
+position = Vector3(0, 1.7, 0)
+script = ExtResource("5_voice")
 bus = &"Sound Effects"
+
+[node name="ReactionBubble" type="Sprite3D" parent="Voice"]
+visible = false
+position = Vector3(0, 0.8, 0)
+layers = 2
+offset = Vector2(0, 79)
+pixel_size = 0.0017
+billboard = 1
+no_depth_test = true
+fixed_size = true
+texture = ExtResource("6_reactions")
+hframes = 4
 
 [node name="Component_PanicBehavior" type="Node" parent="." unique_id=749990093]
 script = ExtResource("4_jt1q2")
@@ -93,7 +106,10 @@ parameters/HitReaction/request = 0
 
 [connection signal="damaged" from="Health" to="." method="_on_health_damaged"]
 [connection signal="died" from="Health" to="." method="_on_died"]
+[connection signal="started" from="Voice" to="Voice/ReactionBubble" method="show"]
+[connection signal="finished" from="Voice" to="Voice/ReactionBubble" method="hide"]
 [connection signal="movement_changed" from="Component_PanicBehavior" to="." method="_on_panic_movement_changed"]
+[connection signal="yelp_requested" from="Component_PanicBehavior" to="." method="_on_yelp_requested"]
 [connection signal="animation_finished" from="AnimationTree" to="." method="_on_animation_tree_animation_finished"]
 
 [editable path="Survivor"]

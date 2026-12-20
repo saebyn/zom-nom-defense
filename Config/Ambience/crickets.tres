@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://cwlmpp53reghf" path="res://Config/Ambience/ambience.gd" id="1_xc8rp"]
 
 [resource]
+resource_name = "Crickets"
 script = ExtResource("1_xc8rp")
 audio_stream = ExtResource("1_8xwvr")
 mean_time_until_plays_in_seconds = 100.0

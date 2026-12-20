@@ -104,7 +104,7 @@ variables={
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/dialogic/plugin.cfg", "res://addons/gut/plugin.cfg", "res://addons/model_import_animation_fix/plugin.cfg", "res://addons/tech_tree_editor/plugin.cfg", "res://addons/twitcher/plugin.cfg")
+enabled=PackedStringArray("res://addons/dialogic/plugin.cfg", "res://addons/gut/plugin.cfg", "res://addons/model_import_animation_fix/plugin.cfg", "res://addons/mumblish/plugin.cfg", "res://addons/tech_tree_editor/plugin.cfg", "res://addons/twitcher/plugin.cfg")
 
 [global_group]
 

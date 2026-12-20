@@ -30,6 +30,8 @@ func _ready() -> void:
   # Connect to AudioManager signal for sound played events
   if not AudioManager.sound_played.is_connected(_on_sound_played):
     AudioManager.sound_played.connect(_on_sound_played)
+  AudioManager.survivor_voice_started.connect(_on_survivor_voice_started)
+  AudioManager.ambience_played.connect(_on_ambience_played)
   
   # Hide by default - this is an optional debug feature
   visible = false
@@ -45,10 +47,29 @@ func _process(_delta: float) -> void:
 
 ## Handle sound effect played event
 func _on_sound_played(effect: Resource_SoundEffect.SoundEffect) -> void:
+  _track_effect(_get_effect_name(effect))
+
+
+func _on_survivor_voice_started(survivor_name: String, cue: StringName) -> void:
+  match cue:
+    &"Speaking":
+      _track_effect("%s is speaking" % survivor_name)
+    &"Hurt":
+      _track_effect("%s is hurt" % survivor_name)
+    &"Death":
+      _track_effect("%s died" % survivor_name)
+    _:
+      _track_effect("%s is panicking" % survivor_name)
+
+
+func _on_ambience_played(description: String) -> void:
+  _track_effect("Ambience: %s" % description if not description.is_empty() else "Ambience")
+
+
+func _track_effect(effect_name: String) -> void:
   if not visible or not container:
     return
   
-  var effect_name = _get_effect_name(effect)
   var current_time = Time.get_ticks_msec() / 1000.0
   
   if effect_name in tracked_effects:
@@ -67,7 +88,7 @@ func _on_sound_played(effect: Resource_SoundEffect.SoundEffect) -> void:
       "count": 1,
       "timestamp": current_time,
       "label": label,
-      "effect": effect
+      "name": effect_name
     }
     tracked_effects[effect_name] = entry
     _update_label(entry)
@@ -77,7 +98,7 @@ func _on_sound_played(effect: Resource_SoundEffect.SoundEffect) -> void:
 
 ## Update label text for an entry
 func _update_label(entry: Dictionary) -> void:
-  var effect_name = _get_effect_name(entry.effect)
+  var effect_name: String = entry.name
   if entry.count > 1:
     entry.label.text = "%s (x%d)" % [effect_name, entry.count]
   else:

@@ -71,4 +71,3 @@ shape = SubResource("ConcavePolygonShape3D_7i27l")
 transform = Transform3D(0.685158, 0, -0.728396, 0, 1, 0, 0.728396, 0, 0.685158, 3.86399, 0, -3.75701)
 skin_material = ExtResource("26_3p75d")
 hitpoints_override = 100000000000
-voice_pitch = 1.255

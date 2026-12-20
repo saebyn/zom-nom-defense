@@ -30,6 +30,22 @@ Tutorial text and Continue accept mouse input; clicks outside the panel do not
 advance it.
 Enter/Space retain Dialogic's input delays and menu/Tech Tree pause handling.
 
+## Survivor voices
+
+Set `dialogue_character` on a Survivor instance to its Dialogic identifier
+(e.g. `Survivor1` in Car Defense). Mumblish performs the displayed plain text
+using the same voice as that Survivor's spatial panic, damage and death
+reactions. Dialogue plays on **Sound Effects** while the tutorial pauses
+gameplay. The `system` character has no voice.
+
+Open `Assets/Audio/Voices/recipe.tres` in the Mumblish editor to audition or
+edit the cast. Bake to `Assets/Audio/Voices/survivors.tres`, save the recipe,
+and keep `survivors-samples/` and its `.import` files together with the bank.
+Existing Survivor profiles remember a slot ID and delivery. Rerolling a slot
+changes how those Survivors sound.
+
+Initialize Mumblish with `git submodule update --init external/Mumblish`.
+
 ## Verification
 
 Run `./run_tests.sh -gselect=test_tutorial_presentation.gd` for the scenario-one
