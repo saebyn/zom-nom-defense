@@ -202,6 +202,26 @@ func test_cooldowns_wait_for_gameplay_to_resume() -> void:
   assert_eq(_hitpoints(_scrap_box), 1, "The harvest cooldown should advance after resuming")
 
 
+func test_two_removal_clicks_in_one_frame_keep_the_first_refund_message(
+  damaged = use_parameters([false, true])
+) -> void:
+  var crates := preload("res://Config/Buildings/wall.tres")
+  var building: Entity_PlaceableBuilding = crates.scene.instantiate()
+  building.building_type = crates
+  _world.add_child(building)
+  await wait_physics_frames(2)
+  if damaged:
+    # Stacked Crates with one hitpoint legitimately refund zero Scrap.
+    building.health.hitpoints = 1
+  var refund := 0 if damaged else crates.cost
+
+  for i in 2:
+    _click(building, MOUSE_BUTTON_RIGHT)
+    assert_true(building.is_queued_for_deletion())
+    assert_eq(CurrencyManager.get_scrap(), _previous_scrap + refund)
+    assert_string_contains(_player_input.ui.spawn_indicator.label.text, "Refund: %d scrap" % refund)
+
+
 func _add_enemy(at: Vector3) -> StaticBody3D:
   var enemy := StaticBody3D.new()
   enemy.position = at
@@ -228,11 +248,11 @@ func _hitpoints(entity: Node3D) -> int:
   return (entity.get_meta("health_component") as Component_Health).hitpoints
 
 
-func _click(entity: Node3D) -> void:
+func _click(entity: Node3D, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
   var point := _camera.unproject_position(entity.global_position + Vector3.UP * 0.25)
   for pressed: bool in [true, false]:
     var event := InputEventMouseButton.new()
     event.position = point
-    event.button_index = MOUSE_BUTTON_LEFT
+    event.button_index = button
     event.pressed = pressed
     _viewport.push_input(event, true)
