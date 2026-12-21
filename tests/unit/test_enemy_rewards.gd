@@ -43,7 +43,7 @@ func test_lethal_critical_hit_credits_only_player_attacks(
 func test_enemy_death_awards_scrap_without_xp_or_level_change() -> void:
   # TODO this is not a great way to construct the enemy,
   # because it leave out the resources from the scene.
-  var enemy = ENEMY_SCRIPT.new()
+  var enemy = autofree(ENEMY_SCRIPT.new())
   enemy.scrap_reward = 15
   enemy.enemy_type = "test_enemy"
 
