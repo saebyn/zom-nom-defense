@@ -60,6 +60,10 @@ func _ready() -> void:
 
   # Setup keybind buttons
   _setup_keybind_buttons()
+  %ResetKeybindings.pressed.connect(_reset_bindings.bind(keybinds_container))
+  %ResetController.pressed.connect(_reset_bindings.bind(controller_bindings))
+  for button: Button in [%ResetKeybindings, %ResetController, apply_button, cancel_button]:
+    button.gui_input.connect(_on_button_input.bind(button))
 
   # Setup Twitch status
   TwitchBridge.status_changed.connect(_update_twitch_status)
@@ -284,6 +288,17 @@ func _update_twitch_status() -> void:
 # ---------------------------------------------------------------------------
 # Keybinds
 # ---------------------------------------------------------------------------
+
+func _on_button_input(event: InputEvent, button: Button) -> void:
+  if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A:
+    button.accept_event()
+    button.pressed.emit()
+
+
+func _reset_bindings(container: VBoxContainer) -> void:
+  for row: UI_KeybindButton in container.get_children():
+    row.reset_to_defaults()
+
 
 func _store_original_keybinds() -> void:
   # Store the current keybinds so we can restore them if user cancels

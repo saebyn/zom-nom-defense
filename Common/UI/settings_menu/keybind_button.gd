@@ -201,11 +201,24 @@ func _input(event: InputEvent) -> void:
     get_viewport().set_input_as_handled()
     _rebind_action(event)
 
-func _rebind_action(event: InputEvent) -> void:
+func reset_to_defaults() -> void:
+  var defaults: Dictionary = ProjectSettings.get_setting("input/" + action_name, {})
+  if defaults.is_empty():
+    return
+  _stop_capture()
+  _clear_device_bindings()
+  for event in defaults.events:
+    if _matches_device(event):
+      InputMap.action_add_event(action_name, event)
+  _update_display()
+
+func _clear_device_bindings() -> void:
   for previous in InputMap.action_get_events(action_name):
     if _matches_device(previous):
       InputMap.action_erase_event(action_name, previous)
-  
+
+func _rebind_action(event: InputEvent) -> void:
+  _clear_device_bindings()
   InputMap.action_add_event(action_name, event)
   _stop_capture()
 
