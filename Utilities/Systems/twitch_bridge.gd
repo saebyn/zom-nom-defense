@@ -1,5 +1,4 @@
 extends Node
-class_name Main_TwitchGameBridge
 
 ## One connection and one chat command for the lifetime of the application.
 @export var joinqueue_command: TwitchCommand

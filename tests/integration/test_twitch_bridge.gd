@@ -1,6 +1,6 @@
 extends GutTest
 
-const BRIDGE := preload("res://Config/Twitch/twitch_bridge.tscn")
+const BRIDGE := preload("res://Utilities/Systems/twitch_bridge.tscn")
 
 class FakeTwitch extends RefCounted:
   signal unauthenticated
@@ -117,10 +117,8 @@ func test_join_queue_lives_outside_the_scenario() -> void:
   var main: Node = autofree(preload("res://Stages/Game/main/main.tscn").instantiate())
   assert_false(main.has_node("TwitchGameBridge"))
   assert_false(main.has_node("JoinQueueCommand"))
-  var bridge := get_node_or_null("/root/TwitchBridge") as Main_TwitchGameBridge
-  assert_not_null(bridge)
-  if bridge:
-    assert_eq(bridge.joinqueue_command.command, "joinqueue")
+  assert_true(TwitchBridge.is_inside_tree())
+  assert_eq(TwitchBridge.joinqueue_command.command, "joinqueue")
 
 func test_twitch_problem_message_can_be_dismissed(
   action = use_parameters(["confirm", "cancel"])

@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://h0qo6ac65db2" path="res://Stages/Game/main/twitch_game_bridge.gd" id="12_twitch_bridge"]
+[ext_resource type="Script" uid="uid://h0qo6ac65db2" path="res://Utilities/Systems/twitch_bridge.gd" id="12_twitch_bridge"]
 [ext_resource type="Script" uid="uid://bmluckfvgm1c2" path="res://addons/twitcher/chat/twitch_command.gd" id="10_hjeu7"]
 
 [node name="TwitchBridge" type="Node" unique_id=300000002 node_paths=PackedStringArray("joinqueue_command")]

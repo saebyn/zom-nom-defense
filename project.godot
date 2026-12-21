@@ -43,8 +43,8 @@ StatsManager="*res://Utilities/Systems/stats_manager.gd"
 ScenarioManager="*res://Utilities/Systems/scenario_manager.gd"
 DamageNumbersManager="*res://Utilities/Systems/damage_numbers_manager.gd"
 SurvivorNameManager="*res://Utilities/Systems/survivor_name_manager.gd"
-Twitch="*res://Config/Twitch/twitch_service.tscn"
-TwitchBridge="*res://Config/Twitch/twitch_bridge.tscn"
+Twitch="*res://Utilities/Systems/twitch_service.tscn"
+TwitchBridge="*res://Utilities/Systems/twitch_bridge.tscn"
 Dialogic="*uid://ds2q0uclmolvu"
 
 [dialogic]
