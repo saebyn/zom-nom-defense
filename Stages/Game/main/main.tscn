@@ -7,10 +7,8 @@
 [ext_resource type="Script" uid="uid://c474c2uw4525n" path="res://Stages/Game/main/camera.gd" id="5_hjeu7"]
 [ext_resource type="PackedScene" uid="uid://bpf2dmre1y8t0" path="res://Utilities/Placement/building_placement/building_placement.tscn" id="7_kek77"]
 [ext_resource type="Script" uid="uid://030vpwx2g048" path="res://Stages/Game/main/audio_listener.gd" id="8_audio_listener"]
-[ext_resource type="Script" uid="uid://bmluckfvgm1c2" path="res://addons/twitcher/chat/twitch_command.gd" id="10_hjeu7"]
 [ext_resource type="Script" uid="uid://0gr6apj8n785" path="res://Stages/Game/main/navigation_controller.gd" id="11_nav_ctrl"]
 [ext_resource type="Texture2D" uid="uid://cyiu2xufk5svo" path="res://Assets/Icons/fist.svg" id="12_qm00m"]
-[ext_resource type="Script" uid="uid://h0qo6ac65db2" path="res://Stages/Game/main/twitch_game_bridge.gd" id="12_twitch_bridge"]
 [ext_resource type="Script" uid="uid://n3ujk5q2bgka" path="res://Stages/Game/main/hover_controller.gd" id="13_hover_ctrl"]
 [ext_resource type="Script" uid="uid://bar612768j6wn" path="res://Stages/Game/main/player_input_controller.gd" id="14_player_input"]
 [ext_resource type="Script" uid="uid://bmn387qe5x7ti" path="res://Stages/Game/main/debug.gd" id="14_qyy2v"]
@@ -90,25 +88,10 @@ camera = NodePath("../CameraRig/YawPivot/PitchPivot/Camera3D")
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=704157109]
 bus = &"Sound Effects"
 
-[node name="JoinQueueCommand" type="Node" parent="." unique_id=111271248]
-script = ExtResource("10_hjeu7")
-aliases = Array[String](["join", "jq"])
-args_max = 0
-command = "joinqueue"
-description = "Join the queue to have a survivor named after you."
-permission_level = 31
-user_cooldown = 10.0
-metadata/_custom_type_script = "uid://bmluckfvgm1c2"
-
 [node name="NavigationController" type="Node" parent="." unique_id=300000001 node_paths=PackedStringArray("ui", "navigation_region")]
 script = ExtResource("11_nav_ctrl")
 ui = NodePath("../UI")
 navigation_region = NodePath("../NavigationRegion3D")
-
-[node name="TwitchGameBridge" type="Node" parent="." unique_id=300000002 node_paths=PackedStringArray("ui", "joinqueue_command")]
-script = ExtResource("12_twitch_bridge")
-ui = NodePath("../UI")
-joinqueue_command = NodePath("../JoinQueueCommand")
 
 [node name="HoverController" type="Node" parent="." unique_id=300000003 node_paths=PackedStringArray("camera", "ui")]
 script = ExtResource("13_hover_ctrl")

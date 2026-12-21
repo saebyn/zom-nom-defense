@@ -79,18 +79,6 @@ func show_building_removed(refund_amount: int) -> void:
   if spawn_indicator and spawn_indicator.has_method("show_building_removed"):
     spawn_indicator.show_building_removed(refund_amount)
 
-## Called to show a problem message to the user (e.g. Twitch setup failed)
-func show_problem_message(message: String) -> void:
-  # This can be used for any non-critical issues that the user should be aware of, 
-  # without disrupting gameplay with a modal dialog
-  var dialog = AcceptDialog.new()
-  dialog.dialog_text = message
-  dialog.title = "Problem"
-  dialog.confirmed.connect(dialog.queue_free)
-  dialog.canceled.connect(dialog.queue_free)
-  add_child(dialog)
-  dialog.popup_centered() # Make the dialog box visible and centered
-
 ## Toggle the tech tree UI visibility
 func _toggle_tech_tree() -> void:
   MyLogger.info("UI", "Toggling Tech Tree UI")
