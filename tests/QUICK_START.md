@@ -5,12 +5,12 @@ This guide helps you get started writing tests for the Zom Nom Defense project.
 ## Running Tests
 
 ```bash
-# Run all tests
+# Run all tests with temporary Save Slots and settings on Linux
 ./run_tests.sh
-
-# From Godot Editor
-# Open project → Bottom panel → Gut tab → Click "Run All"
 ```
+
+The tests delete Save Slots. Running GUT directly, including from the editor,
+can affect your local data. The script isolates each Linux run with `XDG_DATA_HOME`.
 
 ## Writing Your First Test
 

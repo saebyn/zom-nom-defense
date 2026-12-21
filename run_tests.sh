@@ -21,4 +21,9 @@ if [ ! -d ".godot/imported" ]; then
   exit 1
 fi
 
-$GODOT --headless -s addons/gut/gut_cmdln.gd  --path "$PWD" -gconfig=.gutconfig.json $@
+# Godot shares user:// across worktrees. Tests create and delete Save Slots.
+test_data=$(mktemp -d)
+trap 'rm -rf -- "$test_data"' EXIT
+export XDG_DATA_HOME="$test_data"
+
+"$GODOT" --headless -s addons/gut/gut_cmdln.gd --path "$PWD" -gconfig=.gutconfig.json "$@"

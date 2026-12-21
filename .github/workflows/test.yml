@@ -54,6 +54,9 @@ jobs:
           # Dialogic needs a second scan to populate its character and timeline indexes on a fresh checkout.
           godot --headless --import --path .
 
+      - name: Check test runner isolation
+        run: bash tests/test_runner.sh
+
       - name: Run Tests
         id: run_tests
         continue-on-error: true
