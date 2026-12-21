@@ -89,16 +89,14 @@ When in doubt, consult this document before introducing or reusing a term.
 
 | Canonical Term | Code Identifier(s) | Player-Facing Label | Do Not Use |
 |---|---|---|---|
-| **Unit Frame** | `unit_frame_enabled`, `show_unit_frame()`, `hide_unit_frame()` | "Health Bar" | "health bar" in code/exports[^u1], "HP bar" |
-| **Health Bar** | `health_bar` (`ProgressBar` node within the unit frame) | — | Do not use for the whole overlay |
+| **Unit Frame** | `unit_frame_enabled`, `show_unit_frame()`, `hide_unit_frame()` | "Health Bar" | "health bar" in code/exports, "HP bar" |
+| **Health Bar** | `health_bar` (`ProgressBar` node within the unit frame), `fill_color`, `use_custom_fill_color` | — | Do not use for the whole overlay |
 | **Hotbar** | `UI_Hotbar` | "Hotbar" | "toolbar", "building bar", "action bar" |
 | **Minimap** | `UI_Minimap` | "Minimap" | "map", "radar" |
 | **Wave Indicator** | `UI_SpawnIndicator` | "Wave Indicator" | "spawn timer", "enemy counter" |
 | **Enemy Indicator** | `UI_OffscreenIndicator` | "Enemy Indicator" | "arrow indicator", "offscreen marker" |
 | **Resource Display** | `UI_CurrencyDisplay` | "Resource Display" | "HUD", "currency bar" |
 | **Scenario Select** | `UI_ScenarioSelect` | "Scenario Selection" | "Level Select"[^g1], "Map Select" |
-
-[^u1]: `bar_color` and `use_custom_bar_color` exports in `Component_Health` are **pending rename** to `fill_color` / `use_custom_fill_color`. See [Pending Code Renames](#pending-code-renames).
 
 ---
 
@@ -114,13 +112,3 @@ When in doubt, consult this document before introducing or reusing a term.
 | **Wave SFX** | `WAVE_*` | `ROUND_*` |
 | **UI SFX** | `UI_*` | — |
 | **Scenario SFX** | `SCENARIO_*` | `LEVEL_*` |
-
----
-
-## Pending Code Renames
-
-These identifiers use the old terminology and are scheduled for renaming. Use the canonical term in new code; do not introduce further uses of the old names.
-
-| Current Identifier | Canonical Replacement | Scope | Priority |
-|---|---|---|---|
-| `bar_color` / `use_custom_bar_color` | `fill_color` / `use_custom_fill_color` | `Component_Health` exports | Low |

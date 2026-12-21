@@ -249,15 +249,15 @@ func test_survivor_group_yields_survivor_color():
   assert_eq(color, Component_Health.COLOR_SURVIVOR,
     "survivor group should yield COLOR_SURVIVOR")
 
-func test_explicit_bar_color_overrides_auto():
-  var health := _make_health()
-  health.use_custom_bar_color = true
-  health.bar_color = Color(1.0, 0.0, 0.0, 1.0) # bright red override
+func test_explicit_fill_color_overrides_auto():
+  var health: Component_Health = HEALTH_SCENE.instantiate()
+  health.use_custom_fill_color = true
+  health.fill_color = Color.RED
+  add_child_autofree(health)
   await get_tree().process_frame
 
-  var color := health._get_effective_bar_color()
-  assert_eq(color, Color(1.0, 0.0, 0.0, 1.0),
-    "Explicit bar_color should override auto-detection")
+  var fill: StyleBoxFlat = health.health_bar.get_theme_stylebox("fill")
+  assert_eq(fill.bg_color, Color.RED, "Explicit fill_color should override auto-detection")
 
 
 # ────────────────────────────────────────────────────────────────
