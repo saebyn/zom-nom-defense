@@ -15,7 +15,7 @@ const SPAWN_TEST_WAIT_FRAMES = 60 # Frames to wait during pause spawn test (~1 s
 class MockEnemySpawner extends System_EnemySpawner:
   var spawn_calls: int = 0
   
-  func spawn_enemy(enemy_type: Resource_EnemyType) -> Node3D:
+  func spawn_enemy(enemy_type: Resource_EnemyType, _areas: Array[MeshInstance3D] = []) -> Node3D:
     spawn_calls += 1
     var enemy = Node3D.new()
     enemy.set_meta("enemy_type", enemy_type)

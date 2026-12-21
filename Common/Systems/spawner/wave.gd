@@ -10,6 +10,7 @@ class_name System_Wave
 @export var allow_overlap: bool = false ## If true, allows this wave to overlap with the next wave
 
 @export_group("Enemy Configuration")
+@export var spawn_areas: Array[MeshInstance3D] = [] ## Leave empty to use the Enemy Spawner's areas.
 @export var enemy_types: Array[Resource_EnemyType] = [] ## Enemy types to spawn in this wave
 @export var enemy_counts: Array[int] = [] ## Number of each enemy type to spawn
 @export var spawn_interval: float = 2.0 ## Time between individual enemy spawns (used to auto-generate a flat spawn_rate_curve when none is set)
@@ -139,7 +140,7 @@ func _do_spawn_one_enemy() -> void:
   # Let the parent spawner handle the actual instantiation and positioning
   var spawner := get_parent() as System_EnemySpawner
   if spawner:
-    var enemy = spawner.spawn_enemy(enemy_type)
+    var enemy = spawner.spawn_enemy(enemy_type, spawn_areas)
     if enemy:
       var health := enemy.get("health") as Component_Health
       if health:

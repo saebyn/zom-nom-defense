@@ -84,6 +84,28 @@ func test_wave_indicator_counts_only_defeated_enemies_at_timeout() -> void:
   StatsManager.load_data(stats)
   AchievementManager.load_data(achievements)
 
+func test_wave_uses_its_own_spawn_areas_without_changing_the_default() -> void:
+  var selected := MeshInstance3D.new()
+  selected.mesh = PlaneMesh.new()
+  selected.position = Vector3(25, 0, 0)
+  spawner.add_child(selected)
+  wave.spawn_areas = [selected]
+  add_child_autofree(spawner)
+  assert_true(await wait_for_signal(wave.enemy_spawned, 2.0))
+  var enemy := spawner.current_enemies[0]
+  assert_almost_eq(enemy.global_position.x, 25.0, 1.01)
+  var next_enemy: Node3D = spawner.spawn_enemy(ENEMY)
+  assert_almost_eq(next_enemy.global_position.x, 0.0, 1.01)
+
+func test_missing_spawn_area_leaves_no_orphaned_enemy() -> void:
+  spawner.spawn_areas.clear()
+  add_child_autofree(spawner)
+  watch_signals(spawner)
+  assert_null(spawner.spawn_enemy(ENEMY))
+  assert_signal_not_emitted(spawner, "enemy_spawned")
+  assert_eq(spawner.get_spawned_enemy_count(), 0)
+  assert_no_new_orphans()
+
 func test_spawning_and_freeing_enemies_leaves_no_orphaned_models() -> void:
   add_child_autofree(spawner)
   for i in 3:
