@@ -58,10 +58,10 @@ const DAMAGE_AMOUNT_PARAMETER: StringName = &"damage_amount"
 @export_group("Visual Settings")
 ## When false the unit frame sprite is hidden entirely (health is still tracked).
 @export var unit_frame_enabled: bool = true
-## Override the health bar fill color. Requires use_custom_bar_color = true.
-@export var bar_color: Color = Color(0.0, 0.0, 0.0, 0.0)
-## When true, bar_color is used instead of automatic type-based color detection.
-@export var use_custom_bar_color: bool = false
+## Override the Health Bar fill color. Requires use_custom_fill_color = true.
+@export var fill_color: Color = Color(0.0, 0.0, 0.0, 0.0)
+## When true, fill_color is used instead of automatic type-based color detection.
+@export var use_custom_fill_color: bool = false
 
 @export_group("SFX Settings")
 @export var hit_sound: Resource_SoundEffect.SoundEffect = Resource_SoundEffect.SoundEffect.DEFAULT
@@ -296,10 +296,10 @@ func hide_unit_frame() -> void:
   _update_display()
 
 ## Determine the fill color for the health bar based on the entity type.
-## Returns bar_color if use_custom_bar_color is true, otherwise infers from parent entity type.
+## Returns the custom fill color or infers it from the parent entity type.
 func _get_effective_bar_color() -> Color:
-  if use_custom_bar_color:
-    return bar_color
+  if use_custom_fill_color:
+    return fill_color
 
   var parent = get_parent()
   if not parent:
