@@ -124,6 +124,47 @@ func test_mouse_shortcuts_keep_their_modifiers_after_reloading_settings(
     assert_eq(loaded[0].get_modifiers_mask(), mouse.get_modifiers_mask())
     assert_eq(loaded[0].command_or_control_autoremap, mouse.command_or_control_autoremap)
 
+func test_controller_bindings_survive_reload_alongside_keyboard_and_mouse() -> void:
+  const ACTION := &"test_mixed_bindings"
+  var path := SettingsManager.SETTINGS_FILE
+  var had_file := FileAccess.file_exists(path)
+  var original := FileAccess.get_file_as_bytes(path) if had_file else PackedByteArray()
+  InputMap.add_action(ACTION)
+  var key := InputEventKey.new()
+  key.physical_keycode = KEY_K
+  var button := InputEventJoypadButton.new()
+  button.button_index = JOY_BUTTON_RIGHT_SHOULDER
+  button.device = 2
+  var mouse := InputEventMouseButton.new()
+  mouse.button_index = MOUSE_BUTTON_RIGHT
+  var stick := InputEventJoypadMotion.new()
+  stick.axis = JOY_AXIS_RIGHT_Y
+  stick.axis_value = -1.0
+  stick.device = -1
+  for event in [key, button, mouse, stick]:
+    InputMap.action_add_event(ACTION, event)
+
+  assert_eq(SettingsManager.save_settings(), OK)
+  InputMap.action_erase_events(ACTION)
+  SettingsManager.load_settings()
+  var loaded := InputMap.action_get_events(ACTION)
+  InputMap.erase_action(ACTION)
+  if had_file:
+    var file := FileAccess.open(path, FileAccess.WRITE)
+    file.store_buffer(original)
+  else:
+    DirAccess.remove_absolute(path)
+
+  assert_eq(loaded.size(), 4)
+  if loaded.size() == 4:
+    assert_eq(loaded[0].physical_keycode, KEY_K)
+    assert_eq(loaded[1].button_index, JOY_BUTTON_RIGHT_SHOULDER)
+    assert_eq(loaded[1].device, 2)
+    assert_eq(loaded[2].button_index, MOUSE_BUTTON_RIGHT)
+    assert_eq(loaded[3].axis, JOY_AXIS_RIGHT_Y)
+    assert_eq(loaded[3].axis_value, -1.0)
+    assert_eq(loaded[3].device, -1)
+
 func test_load_keybinds_applies_key_event_to_input_map():
   # Arrange - create a config with a known keybind (array format)
   var test_action = "camera_move_left"
