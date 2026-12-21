@@ -10,8 +10,8 @@ signal closed()
 
 @onready var tab_container: TabContainer = $Panel/MarginContainer/VBoxContainer/TabContainer
 
-# Keybinds tab controls
-@onready var keybinds_container: VBoxContainer = $Panel/MarginContainer/VBoxContainer/TabContainer/Keybinds/ScrollContainer/KeybindsContainer
+@onready var keybinds_container: VBoxContainer = %KeybindsContainer
+@onready var controller_bindings: VBoxContainer = %ControllerBindings
 
 # Bottom buttons
 @onready var apply_button: Button = $Panel/MarginContainer/VBoxContainer/ButtonContainer/ApplyButton
@@ -146,10 +146,11 @@ func _setup_keybind_buttons() -> void:
     if action.begins_with("ui_") or action.begins_with("spatial_editor") or action == "dialogic_default_action":
       continue
 
-    # Create keybind button for this action
-    var keybind_button = KeybindButtonScene.instantiate()
-    keybind_button.action_name = action
-    keybinds_container.add_child(keybind_button)
+    for container in [keybinds_container, controller_bindings]:
+      var row: UI_KeybindButton = KeybindButtonScene.instantiate()
+      row.controller = container == controller_bindings
+      row.action_name = action
+      container.add_child(row)
 
 
 # ---------------------------------------------------------------------------
@@ -312,10 +313,8 @@ func _restore_original_keybinds() -> void:
     for event in original_keybinds[action]:
       InputMap.action_add_event(action, event)
 
-  # Update the display of all keybind buttons
-  if keybinds_container:
-    for child in keybinds_container.get_children():
-      if child.has_method("_update_display"):
-        child._update_display()
+  for container in [keybinds_container, controller_bindings]:
+    for row in container.get_children():
+      row._update_display()
 
   MyLogger.debug("SettingsMenu", "Keybinds restored to original state")
