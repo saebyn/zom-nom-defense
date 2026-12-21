@@ -298,6 +298,25 @@ func test_switching_to_a_wall_clears_the_range_indicator() -> void:
   assert_null(placement.get_node_or_null("PlacementRangeIndicator"), "A Wall should not have a range indicator")
 
 
+func test_building_registers_its_own_damage_component_at_runtime(
+  config = use_parameters([
+    {"id": "electric_fence", "child": "DotEffect", "key": "dot_effect_component"},
+    {"id": "spike_barricade", "child": "PassiveDamage", "key": "passive_damage_component"},
+  ])
+) -> void:
+  var building_type := BuildingRegistry.get_building_type(config.id)
+  var building := building_type.scene.instantiate()
+  # Check before _ready() can overwrite a copy saved by the editor.
+  assert_false(building.has_meta(config.key), "The scene must not store a copy of the damage component")
+
+  add_child_autofree(building)
+  var component := building.get_node(config.child)
+  assert_eq(building.get_meta(config.key), component)
+  assert_eq(component.audio_player, building.get_node("AudioStreamPlayer3D"))
+  if component is Component_DotEffect:
+    assert_false(component._tick_timer.is_stopped())
+
+
 func test_destroyed_building_does_not_leave_a_navigation_obstacle(
   building_type = use_parameters([WALL_TYPE, TURRET_TYPE])
 ) -> void:

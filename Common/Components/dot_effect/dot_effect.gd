@@ -27,6 +27,9 @@ var _tick_timer: Timer
 
 
 func _ready():
+  if Engine.is_editor_hint():
+    return
+
   # Configure area to detect bodies on layer 4 (enemies)
   collision_mask = 4
   monitoring = true
