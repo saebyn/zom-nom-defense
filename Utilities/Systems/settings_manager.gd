@@ -289,6 +289,13 @@ func _load_keybinds(config: ConfigFile) -> void:
       event.meta_pressed = binding_data.get("meta_pressed", false)
       event.command_or_control_autoremap = binding_data.get("command_or_control_autoremap", false)
       InputMap.action_add_event(action, event)
+
+    # Older settings saved only keyboard and mouse shortcuts for each action.
+    if not bindings.any(func(binding): return binding.get("type") in ["joy_button", "joy_axis"]):
+      var defaults: Dictionary = ProjectSettings.get_setting("input/" + action, {})
+      for default_event in defaults.get("events", []):
+        if default_event is InputEventJoypadButton or default_event is InputEventJoypadMotion:
+          InputMap.action_add_event(action, default_event)
   MyLogger.info("SettingsManager", "Keybinds loaded from file")
 
 
