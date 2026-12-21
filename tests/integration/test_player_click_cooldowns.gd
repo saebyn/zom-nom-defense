@@ -70,6 +70,55 @@ func _bind_removal(shortcut: InputEvent) -> void:
   InputMap.action_add_event("remove_building", shortcut.duplicate())
 
 
+func _press_pad_at(point: Vector2, button := JOY_BUTTON_A) -> void:
+  var motion := InputEventMouseMotion.new()
+  motion.position = point
+  _viewport.push_input(motion, true)
+  for pressed in [true, false]:
+    var event := InputEventJoypadButton.new()
+    event.button_index = button
+    event.pressed = pressed
+    _viewport.push_input(event, true)
+
+
+func test_controller_attacks_and_collects_at_the_pointer_with_separate_cooldowns() -> void:
+  for i in 2:
+    _press_pad_at(_camera.unproject_position(_enemy.global_position))
+    _press_pad_at(_camera.unproject_position(_scrap_box.global_position))
+  assert_eq(_hitpoints(_enemy), 90)
+  assert_eq(_hitpoints(_scrap_box), 2)
+  assert_eq(CurrencyManager.get_scrap(), _previous_scrap + 10)
+  assert_signal_emit_count(_player_input, "enemy_attacked", 1)
+  var button := _player_input.ui.hotbar.slot_buttons[0]
+  _press_pad_at(button.get_global_rect().get_center())
+  assert_eq(StatsManager.clicks_performed, _previous_clicks + 4, "The Hotbar blocks world input")
+  GameManager.pause_game()
+  _press_pad_at(_camera.unproject_position(_enemy.global_position))
+  assert_eq(StatsManager.clicks_performed, _previous_clicks + 4)
+
+
+func test_rebinding_attack_moves_the_mouse_shortcut_and_keeps_the_controller() -> void:
+  var previous := InputMap.action_get_events("attack_or_collect")
+  var button := InputEventMouseButton.new()
+  button.button_index = MOUSE_BUTTON_XBUTTON1
+  for event in previous:
+    if event is InputEventMouseButton:
+      InputMap.action_erase_event("attack_or_collect", event)
+  InputMap.action_add_event("attack_or_collect", button)
+  _click(_enemy)
+  assert_eq(_hitpoints(_enemy), 100)
+  _press_pad_at(_camera.unproject_position(_enemy.global_position))
+  assert_eq(_hitpoints(_enemy), 90)
+  var mouse := button.duplicate() as InputEventMouseButton
+  mouse.position = _camera.unproject_position(_scrap_box.global_position)
+  mouse.pressed = true
+  _viewport.push_input(mouse, true)
+  assert_eq(_hitpoints(_scrap_box), 2)
+  InputMap.action_erase_events("attack_or_collect")
+  for event in previous:
+    InputMap.action_add_event("attack_or_collect", event)
+
+
 func _add_crates_under_pointer() -> Entity_PlaceableBuilding:
   var crates := preload("res://Config/Buildings/wall.tres")
   var building: Entity_PlaceableBuilding = crates.scene.instantiate()

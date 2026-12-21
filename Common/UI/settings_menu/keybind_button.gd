@@ -22,8 +22,6 @@ var pending_modifier_event: InputEventKey = null
 func _ready() -> void:
   _update_display()
   key_button.pressed.connect(_on_key_button_pressed)
-  if controller:
-    key_button.gui_input.connect(_on_controller_gui_input)
   key_button.focus_exited.connect(_stop_capture)
   visibility_changed.connect(_stop_capture)
   set_process_input(false)
@@ -49,6 +47,11 @@ func _matches_device(event: InputEvent) -> bool:
   return event is InputEventKey or event is InputEventMouseButton
 
 func _format_binding(event: InputEvent) -> String:
+  if controller:
+    return controller_label(event)
+  return _keyboard_label(event)
+
+static func controller_label(event: InputEvent) -> String:
   if event is InputEventJoypadButton:
     return _controller_button_name(event.button_index)
   if event is InputEventJoypadMotion:
@@ -61,7 +64,9 @@ func _format_binding(event: InputEvent) -> String:
       JOY_AXIS_TRIGGER_LEFT: return "Left Trigger"
       JOY_AXIS_TRIGGER_RIGHT: return "Right Trigger"
       _: return event.as_text()
+  return "Unbound"
 
+func _keyboard_label(event: InputEvent) -> String:
   var parts: Array[String] = []
   # Godot resolves Command-or-Control to the platform's modifier.
   if event.ctrl_pressed:
@@ -79,7 +84,7 @@ func _format_binding(event: InputEvent) -> String:
     parts.append(_get_mouse_button_name(event.button_index))
   return "+".join(parts)
 
-func _controller_button_name(index: JoyButton) -> String:
+static func _controller_button_name(index: JoyButton) -> String:
   match index:
     JOY_BUTTON_A: return "A / Cross"
     JOY_BUTTON_B: return "B / Circle"
@@ -132,12 +137,6 @@ func _get_mouse_button_name(button_index: int) -> String:
       return "Mouse X2"
     _:
       return "Mouse Button %d" % button_index
-
-# ui_accept only has keyboard bindings. Let A / Cross start capture on a focused row.
-func _on_controller_gui_input(event: InputEvent) -> void:
-  if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A:
-    key_button.accept_event()
-    _on_key_button_pressed()
 
 func _on_key_button_pressed() -> void:
   if is_remapping:

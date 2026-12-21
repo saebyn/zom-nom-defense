@@ -138,6 +138,24 @@ func test_all_paused_shortcuts_show_feedback_without_selecting() -> void:
     assert_false(hotbar.slot_buttons[5]._tooltip_panel.visible)
   assert_signal_not_emitted(hotbar, "building_selected")
 
+func test_controller_cycles_occupied_slots_and_honors_direct_bindings() -> void:
+  for slot in [0, 2, 3, 5]:
+    hotbar.clear_slot(slot)
+  var shortcut := InputEventJoypadButton.new()
+  shortcut.button_index = JOY_BUTTON_PADDLE1
+  InputMap.action_add_event("hotbar_slot_5", shortcut)
+  for button in [JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_RIGHT,
+      JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_PADDLE1]:
+    var event := InputEventJoypadButton.new()
+    event.button_index = button
+    event.pressed = true
+    viewport.push_input(event, true)
+  InputMap.action_erase_event("hotbar_slot_5", shortcut)
+  assert_signal_emit_count(hotbar, "building_selected", 5)
+  var expected := [1, 4, 1, 4, 4]
+  for i in expected.size():
+    assert_signal_emitted_with_parameters(hotbar, "building_selected", [buildings[expected[i]]], i)
+
 func test_unpaused_mouse_and_shortcuts_select_the_requested_building() -> void:
   click_slot(0)
   assert_signal_emitted_with_parameters(hotbar, "building_selected", [buildings[0]])

@@ -142,7 +142,11 @@ func test_first_run_unlocks_ambience_and_saves_it_on_continue() -> void:
     var was_paused := get_tree().paused
     var wanted_music := AudioManager.want_bg_music
     SaveManager.current_save_slot = SaveManager.DEFAULT_SLOT
-    continue_button.pressed.emit()
+    for pressed in [true, false]:
+      var confirm := InputEventJoypadButton.new()
+      confirm.button_index = JOY_BUTTON_A
+      confirm.pressed = pressed
+      viewport.push_input(confirm)
     await wait_process_frames(2)
     var config := ConfigFile.new()
     assert_eq(config.load(SettingsManager.SETTINGS_FILE), OK)

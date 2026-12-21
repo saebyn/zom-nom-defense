@@ -62,8 +62,6 @@ func _ready() -> void:
   _setup_keybind_buttons()
   %ResetKeybindings.pressed.connect(_reset_bindings.bind(keybinds_container))
   %ResetController.pressed.connect(_reset_bindings.bind(controller_bindings))
-  for button: Button in [%ResetKeybindings, %ResetController, apply_button, cancel_button]:
-    button.gui_input.connect(_on_button_input.bind(button))
 
   # Setup Twitch status
   TwitchBridge.status_changed.connect(_update_twitch_status)
@@ -162,12 +160,28 @@ func _setup_keybind_buttons() -> void:
 # ---------------------------------------------------------------------------
 
 func show_menu() -> void:
+  focus_behavior_recursive = Control.FOCUS_BEHAVIOR_ENABLED
   visible = true
   _store_original_keybinds()
   for binding in _get_all_bindings():
     (binding as SettingBinding).load_value()
   if tab_container:
     tab_container.current_tab = 0
+    tab_container.get_tab_bar().grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+  if not is_visible_in_tree() or video_confirm_dialog.visible:
+    return
+  if event.is_action_pressed("ui_cancel"):
+    get_viewport().set_input_as_handled()
+    cancel()
+  elif event is InputEventJoypadButton and event.pressed and event.button_index in [
+      JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+    get_viewport().set_input_as_handled()
+    var step := 1 if event.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1
+    tab_container.current_tab = posmod(tab_container.current_tab + step, tab_container.get_tab_count())
+    tab_container.get_tab_bar().grab_focus()
 
 
 func hide_menu() -> void:
@@ -288,12 +302,6 @@ func _update_twitch_status() -> void:
 # ---------------------------------------------------------------------------
 # Keybinds
 # ---------------------------------------------------------------------------
-
-func _on_button_input(event: InputEvent, button: Button) -> void:
-  if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A:
-    button.accept_event()
-    button.pressed.emit()
-
 
 func _reset_bindings(container: VBoxContainer) -> void:
   for row: UI_KeybindButton in container.get_children():

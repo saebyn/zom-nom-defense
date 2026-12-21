@@ -23,7 +23,7 @@ func _ready() -> void:
   _update_button_states()
 
 func _process(_delta: float) -> void:
-  if not GameManager.is_playing():
+  if not GameManager.is_playing() or Dialogic.Text.is_textbox_visible():
     return
   if Input.is_action_just_pressed("game_speed_increase"):
     var current_speed = GameManager.get_game_speed()

@@ -50,11 +50,17 @@ func _reset_current_tab(use_controller := false) -> void:
     if button.text == "Reset to Defaults":
       if use_controller:
         button.grab_focus()
-        get_viewport().push_input(_pad(JOY_BUTTON_A))
+        _accept()
       else:
         button.pressed.emit()
       return
   fail_test("Missing Reset to Defaults button")
+
+func _accept() -> void:
+  var event := _pad(JOY_BUTTON_A)
+  get_viewport().push_input(event)
+  event.pressed = false
+  get_viewport().push_input(event)
 
 func test_reset_only_changes_the_selected_tab_and_cancel_undoes_both() -> void:
   var key := _select("Keybindings")
@@ -96,7 +102,7 @@ func test_apply_controller_reset_clears_actions_without_a_default() -> void:
   var had_file := FileAccess.file_exists(path)
   var previous := FileAccess.get_file_as_bytes(path) if had_file else PackedByteArray()
   menu.apply_button.grab_focus()
-  get_viewport().push_input(_pad(JOY_BUTTON_A))
+  _accept()
   assert_false(menu.visible)
   InputMap.action_erase_events(ACTION)
   SettingsManager.load_settings()

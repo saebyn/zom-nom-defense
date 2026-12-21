@@ -3,7 +3,7 @@ class_name Main_PlayerInputController
 
 ## PlayerInputController
 ##
-## Manages player mouse input in the game world:
+## Manages pointer input in the game world:
 ## - Enemy attacks and Scrap Pickup harvesting on left-click
 ## - Building removal under the pointer
 ## - Hover state delegation to HoverController
@@ -78,20 +78,24 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
   # MainUI passes clicks on empty space through after its controls handle input.
-  if building_placement.busy:
+  if building_placement.busy or GameManager.is_paused():
     return
   # Require the exact shortcut so Shift+Q can rotate the camera when Q removes a Building.
   var remove_pressed := event.is_action_pressed("remove_building", false, true)
+  var attack_pressed := event.is_action_pressed("attack_or_collect", false, true)
+  if not remove_pressed and not attack_pressed:
+    return
+  var point := ControllerPointer.position_for(get_viewport())
   if event is InputEventMouseButton:
-    if remove_pressed and _handle_building_remove_click(event.position):
-      return
-    if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-      _handle_world_click(event.position)
-  elif remove_pressed:
-    # Keyboard shortcuts can reach the world while the pointer is over a control.
+    point = event.position
+  else:
     var hovered := get_viewport().gui_get_hovered_control()
-    if not hovered or hovered == ui:
-      _handle_building_remove_click(get_viewport().get_mouse_position())
+    if hovered and hovered != ui:
+      return
+  if remove_pressed and _handle_building_remove_click(point):
+    return
+  if attack_pressed:
+    _handle_world_click(point)
 
 
 func _set_mouse_cursor() -> void:
@@ -101,7 +105,7 @@ func _set_mouse_cursor() -> void:
   if not GameManager.is_playing() or GameManager.is_paused() or building_placement.busy or (hovered and hovered != ui):
     _restore_pointer()
     return
-  var collider := _get_click_target(get_viewport().get_mouse_position())
+  var collider := _get_click_target(ControllerPointer.position_for(get_viewport()))
   var ready: bool
   if collider is Entity_Scrap and scrap_click_timer:
     ready = scrap_click_timer.is_stopped()

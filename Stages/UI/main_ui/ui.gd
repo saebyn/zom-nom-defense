@@ -6,6 +6,8 @@ signal minimap_ground_updated(regions: Array[PackedVector3Array])
 
 @onready var spawn_indicator: Control = $SpawnIndicator
 @onready var hotbar: UI_Hotbar = $Hotbar
+@onready var controller_hint: Label = $ControllerHint
+var _hint_placing := false
 @onready var stats_display: Control = $StatsDisplay
 @onready var fps_overlay: Control = $FpsOverlay
 @onready var sound_effect_display: Control = $SoundEffectDisplay
@@ -29,7 +31,8 @@ func _update_focus(state: GameManager.GameState) -> void:
 func _unhandled_input(event: InputEvent) -> void:
   if GameManager.current_state == GameManager.GameState.IN_HOTBAR_CUSTOMIZER:
     return
-  if event.is_action_pressed("toggle_in_game_menu"):
+  if event.is_action_pressed("toggle_in_game_menu") or (
+      GameManager.current_state == GameManager.GameState.IN_GAME_MENU and event.is_action_pressed("ui_cancel")):
     get_viewport().set_input_as_handled()
     if not pause_menu.close_submenu():
       GameManager.toggle_in_game_menu()
@@ -39,6 +42,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+  if not GameManager.is_playing() or Dialogic.Text.is_textbox_visible():
+    controller_hint.hide()
+    return
+  _update_controller_hint()
   if Input.is_action_just_pressed("toggle_stats"):
     _toggle_stats_display()
   elif Input.is_action_just_pressed("toggle_fps"):
@@ -46,6 +53,29 @@ func _process(_delta: float) -> void:
   elif Input.is_action_just_pressed("toggle_sound_effects"):
     _toggle_sound_effect_display()
 
+
+func _update_controller_hint() -> void:
+  if not ControllerPointer.using_controller or hotbar.pause_feedback.visible:
+    controller_hint.hide()
+    return
+  var placing := hotbar.placement != null and hotbar.placement.busy
+  if controller_hint.visible and placing == _hint_placing:
+    return
+  _hint_placing = placing
+  controller_hint.show()
+  if placing:
+    controller_hint.text = "%s: Place    %s / %s: Rotate    %s: Cancel" % [
+      _pad_label("place_building"), _pad_label("place_rotate_left"),
+      _pad_label("place_rotate_right"), _pad_label("place_cancel")]
+  else:
+    controller_hint.text = "Right stick: Aim    %s: Attack or collect    %s / %s: Hotbar" % [
+      _pad_label("attack_or_collect"), _pad_label("hotbar_previous"), _pad_label("hotbar_next")]
+
+func _pad_label(action: StringName) -> String:
+  for event in InputMap.action_get_events(action):
+    if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+      return UI_KeybindButton.controller_label(event)
+  return "Unbound"
 
 func _input(event: InputEvent) -> void:
   if event is InputEventMouseMotion:

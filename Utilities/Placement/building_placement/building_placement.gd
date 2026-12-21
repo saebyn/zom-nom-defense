@@ -55,6 +55,7 @@ var busy: bool:
 var _place_building_type: Resource_BuildingType = null
 var _preview: Node3D = null
 var _last_placement_yaw: float = 0.0
+var _opened_with_rotation_shortcut := false
 var _preview_bounds: AABB
 var _range_indicator: RangeIndicator = null
 var _ignore_customizer_input_through_frame := -1
@@ -80,6 +81,8 @@ func _process(_delta: float) -> void:
     if Input.is_action_just_pressed("place_cancel"):
       # Handle building placement cancellation
       _cancel_building_placement()
+    elif _opened_with_rotation_shortcut:
+      _opened_with_rotation_shortcut = false
     elif Input.is_action_just_pressed("place_rotate_left", true):
       _rotate_placement(-PI / 2.0)
     elif Input.is_action_just_pressed("place_rotate_right", true):
@@ -110,7 +113,7 @@ func _update_preview_position() -> bool:
   if not camera:
     return false
   # Panning, rotation and zoom can move the ground under a stationary pointer.
-  var pointer := get_viewport().get_mouse_position()
+  var pointer := ControllerPointer.position_for(get_viewport())
   raycast.position = camera.project_ray_origin(pointer)
   raycast.target_position = camera.project_ray_normal(pointer) * raycast_length
   raycast.force_raycast_update()
@@ -251,6 +254,9 @@ func _on_building_spawn_requested(building_type: Resource_BuildingType) -> void:
     _cancel_building_placement()
 
   _place_building_type = building_type
+  # D-pad left/right select a slot before placement and rotate only on the next press.
+  _opened_with_rotation_shortcut = Input.is_action_just_pressed("place_rotate_left", true) \
+    or Input.is_action_just_pressed("place_rotate_right", true)
   _preview = building_type.preview.instantiate()
   _preview.rotate_y(_last_placement_yaw)
   MyLogger.info("Placement", "Created preview for building: %s" % building_type.name)

@@ -5,12 +5,6 @@
 [ext_resource type="Script" uid="uid://c1g3vqaakxkv2" path="res://Common/UI/settings_menu/SettingBinding.gd" id="3_binding"]
 [ext_resource type="PackedScene" path="res://Common/UI/volume_slider_preview/volume_slider_preview.tscn" id="4_preview"]
 
-[sub_resource type="InputEventJoypadButton" id="InputEventJoypadButton_continue"]
-button_index = 0
-
-[sub_resource type="Shortcut" id="Shortcut_continue"]
-events = [SubResource("InputEventJoypadButton_continue")]
-
 [node name="FirstRunAudioSetup" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -165,8 +159,6 @@ label_format = "Ambience: %d%%"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-shortcut = SubResource("Shortcut_continue")
-shortcut_in_tooltip = false
 text = "Continue"
 metadata/skip_audio_manager = true
 

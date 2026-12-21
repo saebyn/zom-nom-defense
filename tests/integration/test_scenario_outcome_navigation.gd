@@ -90,6 +90,13 @@ func test_restarting_a_scenario_announces_each_wave_clear_once() -> void:
   assert_signal_emit_count(GameManager, "wave_cleared", 2)
 
 
+func _confirm_with_controller() -> void:
+  for pressed in [true, false]:
+    var event := InputEventJoypadButton.new()
+    event.button_index = JOY_BUTTON_A
+    event.pressed = pressed
+    get_viewport().push_input(event)
+
 func test_victory_names_and_opens_the_next_scenario_after_unlocking_it() -> void:
   ScenarioManager.mark_scenario_complete("scenario_1")
   assert_false(ScenarioManager.is_scenario_unlocked("scenario_4"))
@@ -104,7 +111,7 @@ func test_victory_names_and_opens_the_next_scenario_after_unlocking_it() -> void
   assert_true(next_button.has_focus(), "Next Scenario is the primary action")
   assert_not_null(_find_visible_button(menu, "Scenario Selection"))
 
-  next_button.pressed.emit()
+  _confirm_with_controller()
   var tree := get_tree()
   await tree.scene_changed # Loading screen
   await tree.scene_changed # Main, still covered while paused
@@ -202,7 +209,7 @@ func test_game_over_retry_starts_the_same_scenario_fresh_and_keeps_prior_progres
   assert_true(retry_button.has_focus())
   assert_true(retry_button.can_process(), "Retry works while the game is paused")
 
-  retry_button.pressed.emit()
+  _confirm_with_controller()
   assert_true(await wait_for_signal(ScenarioManager.scenario_started, 20.0))
 
   assert_not_null(get_tree().current_scene, "A fresh gameplay scene is loaded")

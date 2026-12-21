@@ -55,6 +55,7 @@ func _on_resume_pressed():
 func _on_settings_pressed():
   MyLogger.info("PauseMenu", "Settings button pressed")
   if settings_menu:
+    $VBoxContainer.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
     settings_menu.show_menu()
 
 
@@ -63,6 +64,7 @@ func _on_achievements_pressed():
   _show_achievements()
 
 func _show_achievements():
+  $VBoxContainer.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
   # Create achievement list UI if not already open
   if achievement_list_ui == null:
     achievement_list_ui = AchievementListScene.instantiate()
@@ -72,11 +74,13 @@ func _show_achievements():
     achievement_list_ui.visible = true
 
 func _on_achievement_list_closed():
+  $VBoxContainer.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
   MyLogger.debug("PauseMenu", "Achievement list closed")
   achievement_list_ui = null
   achievements_button.grab_focus()
 
 func _on_settings_menu_closed():
+  $VBoxContainer.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
   MyLogger.debug("PauseMenu", "Settings menu closed")
   settings_button.grab_focus()
 

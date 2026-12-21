@@ -178,7 +178,7 @@ func position_tooltip(mouse_pos: Vector2) -> void:
 ## Update tooltip position to follow mouse
 func _process(_delta: float) -> void:
   if visible and current_building:
-    var mouse_pos = get_viewport().get_mouse_position()
+    var mouse_pos = ControllerPointer.position_for(get_viewport())
     position_tooltip(mouse_pos)
 
 ## Format stat name for display
