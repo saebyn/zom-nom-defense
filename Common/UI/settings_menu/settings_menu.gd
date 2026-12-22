@@ -62,7 +62,8 @@ func _ready() -> void:
   _setup_keybind_buttons()
 
   # Setup Twitch status
-  await _update_twitch_status()
+  TwitchBridge.status_changed.connect(_update_twitch_status)
+  _update_twitch_status()
 
   # Connect bottom buttons
   apply_button.pressed.connect(_on_apply_pressed)
@@ -70,8 +71,6 @@ func _ready() -> void:
 
   # Connect Twitch auth button
   twitch_auth_button.pressed.connect(_on_twitch_auth_pressed)
-  if SettingsManager.twitch_enabled and is_instance_valid(Twitch.api):
-    Twitch.api.unauthenticated.connect(_on_twitch_unauthenticated)
 
   # Connect binding signals that require menu-level side effects
   _connect_binding_signals()
@@ -194,6 +193,8 @@ func _on_apply_pressed() -> void:
   # Apply Twitch settings
   for binding in _get_bindings_by_group("twitch"):
     (binding as SettingBinding).apply_value()
+  if SettingsManager.twitch_enabled:
+    TwitchBridge.ensure_connected()
 
   # Apply Gameplay settings
   for binding in _get_bindings_by_group("gameplay"):
@@ -256,64 +257,27 @@ func _on_audio_binding_changed(_value: Variant) -> void:
 
 
 func _on_twitch_enabled_changed(_value: Variant) -> void:
-  await _update_twitch_status()
+  _update_twitch_status()
 
 
 # ---------------------------------------------------------------------------
 # Twitch
 # ---------------------------------------------------------------------------
 
-func _on_twitch_unauthenticated() -> void:
-  MyLogger.warn("SettingsMenu", "Twitch token lost - re-authentication required")
-  twitch_status_label.text = "Twitch: Disconnected"
-  twitch_auth_button.disabled = false
-
-
 func _on_twitch_auth_pressed() -> void:
-  # Start Twitch authentication process
-  MyLogger.info("SettingsMenu", "Starting Twitch authentication process")
-
-  # Disable the auth button while authenticating to prevent multiple clicks
-  twitch_auth_button.disabled = true
-  twitch_status_label.text = "Twitch: Authenticating..."
-
-  var setup_successful: bool = await Twitch.setup()
-
-  if setup_successful:
-    MyLogger.info("SettingsMenu", "Twitch authentication successful")
-    twitch_status_label.text = "Twitch: Connected"
-    twitch_auth_button.disabled = true
-  else:
-    MyLogger.warn("SettingsMenu", "Twitch authentication failed")
-    twitch_status_label.text = "Twitch: Connection Failed"
-    twitch_auth_button.disabled = false
-
-  # if the signal wasn't connected in _ready (because Twitch.api wasn't valid at that time), connect it now
-  if SettingsManager.twitch_enabled and is_instance_valid(Twitch.api) and not Twitch.api.unauthenticated.is_connected(_on_twitch_unauthenticated):
-    Twitch.api.unauthenticated.connect(_on_twitch_unauthenticated)
+  TwitchBridge.ensure_connected()
 
 
 func _update_twitch_status() -> void:
+  twitch_auth_button.disabled = not SettingsManager.twitch_enabled or TwitchBridge.connecting or TwitchBridge.connected
   if not SettingsManager.twitch_enabled:
     twitch_status_label.text = "Twitch: Disabled"
-    twitch_auth_button.disabled = true
-  elif Twitch.auth != null and Twitch.auth.is_authenticated:
-    var display_name: String = await _get_twitch_display_name()
-    if display_name.is_empty():
-      twitch_status_label.text = "Twitch: Connected (unknown user)"
-    else:
-      twitch_status_label.text = "Twitch: Connected as %s" % display_name
-    twitch_auth_button.disabled = false
+  elif TwitchBridge.connecting:
+    twitch_status_label.text = "Twitch: Authenticating..."
+  elif TwitchBridge.connected:
+    twitch_status_label.text = "Twitch: Connected as %s" % TwitchBridge.display_name
   else:
     twitch_status_label.text = "Twitch: Not Connected"
-    twitch_auth_button.disabled = false
-
-
-func _get_twitch_display_name() -> String:
-  var current_user: TwitchUser = await Twitch.get_current_user()
-  if is_instance_valid(current_user) and not current_user.display_name.is_empty():
-    return current_user.display_name
-  return ""
 
 
 # ---------------------------------------------------------------------------

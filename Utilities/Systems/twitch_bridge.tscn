@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://h0qo6ac65db2" path="res://Utilities/Systems/twitch_bridge.gd" id="12_twitch_bridge"]
+[ext_resource type="Script" uid="uid://bmluckfvgm1c2" path="res://addons/twitcher/chat/twitch_command.gd" id="10_hjeu7"]
+
+[node name="TwitchBridge" type="Node" unique_id=300000002 node_paths=PackedStringArray("joinqueue_command")]
+process_mode = 3
+script = ExtResource("12_twitch_bridge")
+joinqueue_command = NodePath("JoinQueueCommand")
+
+[node name="JoinQueueCommand" type="Node" parent="." unique_id=111271248]
+script = ExtResource("10_hjeu7")
+aliases = Array[String](["join", "jq"])
+args_max = 0
+command = "joinqueue"
+description = "Join the queue to have a survivor named after you."
+permission_level = 31
+user_cooldown = 10.0
+metadata/_custom_type_script = "uid://bmluckfvgm1c2"
