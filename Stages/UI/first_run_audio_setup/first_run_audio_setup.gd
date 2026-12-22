@@ -20,8 +20,6 @@ func _ready() -> void:
     binding.value_changed.connect(_on_volume_changed)
     _preview.bind_volume_slider(binding)
   _continue_button.pressed.connect(_on_continue_pressed)
-  # Godot's default ui_accept has no controller binding.
-  _continue_button.shortcut_context = _continue_button
   _update_slider_availability()
   _master_slider.grab_focus()
 

@@ -28,7 +28,8 @@ Scrap Shooter. When the Wave 3 Zombie enters view, the Survivor speaks once
 without pausing the encounter, even if the tutorial was declined or disabled.
 Tutorial text and Continue accept mouse input; clicks outside the panel do not
 advance it.
-Enter/Space retain Dialogic's input delays and menu/Tech Tree pause handling.
+Enter, Space and A / Cross advance dialogue. Use the D-pad to highlight a response
+and A / Cross to select it. Menu and Tech Tree pauses block dialogue input.
 
 ## Survivor voices
 

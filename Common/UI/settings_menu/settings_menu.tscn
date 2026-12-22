@@ -276,7 +276,7 @@ control_property = &"button_pressed"
 apply_group = "audio"
 live_preview = true
 
-[node name="Keybinds" type="MarginContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer" unique_id=1532866151]
+[node name="Keybindings" type="MarginContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer" unique_id=1532866151]
 visible = false
 layout_mode = 2
 theme_override_constants/margin_left = 10
@@ -285,13 +285,58 @@ theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 metadata/_tab_index = 2
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Keybinds" unique_id=480797218]
+[node name="Layout" type="VBoxContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Keybindings"]
 layout_mode = 2
+theme_override_constants/separation = 10
 
-[node name="KeybindsContainer" type="VBoxContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Keybinds/ScrollContainer" unique_id=135800830]
+[node name="ScrollContainer" type="ScrollContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Keybindings/Layout" unique_id=480797218]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+
+[node name="KeybindsContainer" type="VBoxContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Keybindings/Layout/ScrollContainer" unique_id=135800830]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
+
+[node name="ResetKeybindings" type="Button" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Keybindings/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+tooltip_text = "Restore the default keyboard and mouse shortcuts."
+text = "Reset to Defaults"
+
+[node name="Controller" type="MarginContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+metadata/_tab_index = 3
+
+[node name="Layout" type="VBoxContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Controller"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Controller/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+
+[node name="ControllerBindings" type="VBoxContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Controller/Layout/ScrollContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="ResetController" type="Button" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Controller/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+tooltip_text = "Restore the default controller bindings."
+text = "Reset to Defaults"
 
 [node name="Twitch" type="MarginContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer" unique_id=181260752]
 visible = false
@@ -300,7 +345,7 @@ theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
-metadata/_tab_index = 3
+metadata/_tab_index = 4
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Twitch" unique_id=1442256660]
 layout_mode = 2
@@ -400,7 +445,7 @@ theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
-metadata/_tab_index = 4
+metadata/_tab_index = 5
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer/VBoxContainer/TabContainer/Gameplay" unique_id=901234562]
 layout_mode = 2

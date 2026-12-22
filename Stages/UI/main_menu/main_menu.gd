@@ -19,6 +19,8 @@ const TIP_SECONDS_PER_WORD := 2.0
 @onready var tip_timer: Timer = $TipTimer
 @onready var save_slot_button: Button = $CurrentSave
 @onready var play_button: Button = $LeftMenu/ButtonInset/Actions/Play
+@onready var achievements_button: Button = $LeftMenu/ButtonInset/Actions/SecondaryInset/SecondaryActions/AchievementsButton
+@onready var settings_button: Button = $LeftMenu/ButtonInset/Actions/SecondaryInset/SecondaryActions/UtilityRow/SettingsButton
 
 var settings_menu = null
 var tech_tree_ui = null
@@ -37,6 +39,11 @@ func _ready():
   # This must happen before clearing scenario state
   var has_save_slot := SaveManager.initialize_active_slot()
   play_button.disabled = not has_save_slot
+  achievements_button.focus_neighbor_bottom = achievements_button.get_path_to(settings_button)
+  if has_save_slot:
+    play_button.grab_focus()
+  else:
+    save_slot_button.grab_focus()
   if has_save_slot:
     save_slot_button.text = "Save Slot %d" % SaveManager.current_save_slot
     save_slot_button.tooltip_text = "Change Save Slot"
@@ -103,9 +110,12 @@ func _on_start_button_pressed():
 func _on_settings_button_pressed():
   MyLogger.info("MainMenu", "Settings button pressed")
   if settings_menu:
+    focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
     settings_menu.show_menu()
 
 func _on_settings_menu_closed():
+  focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+  settings_button.grab_focus()
   MyLogger.debug("MainMenu", "Settings menu closed")
 
 func _on_tech_tree_button_pressed():
@@ -130,6 +140,7 @@ func _on_achievements_button_pressed():
   _show_achievements()
 
 func _show_achievements():
+  focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
   # Create achievement list UI if not already open
   if achievement_list_ui == null:
     achievement_list_ui = AchievementListScene.instantiate()
@@ -139,6 +150,8 @@ func _show_achievements():
     achievement_list_ui.visible = true
 
 func _on_achievement_list_closed():
+  focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+  achievements_button.grab_focus()
   MyLogger.debug("MainMenu", "Achievement list closed")
   achievement_list_ui = null
 

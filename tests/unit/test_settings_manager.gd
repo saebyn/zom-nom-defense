@@ -2,13 +2,15 @@ extends GutTest
 
 ## Unit tests for SettingsManager functionality
 
+var original_move_left: Array[InputEvent]
+
 func before_each():
-  # Note: We cannot fully reset SettingsManager between tests since it's an autoload
-  # Tests should be designed to be independent despite this limitation
-  pass
+  original_move_left = InputMap.action_get_events("camera_move_left")
 
 func after_each():
-  pass
+  InputMap.action_erase_events("camera_move_left")
+  for event in original_move_left:
+    InputMap.action_add_event("camera_move_left", event)
 
 func _add_keybind_button(action: String) -> UI_KeybindButton:
   var row: UI_KeybindButton = preload("res://Common/UI/settings_menu/keybind_button.tscn").instantiate()
@@ -106,7 +108,7 @@ func test_mouse_shortcuts_keep_their_modifiers_after_reloading_settings(
   assert_eq(SettingsManager.save_settings(), OK)
   InputMap.action_erase_events(ACTION)
   SettingsManager.load_settings()
-  var loaded := InputMap.action_get_events(ACTION)
+  var loaded := InputMap.action_get_events(ACTION).filter(func(event): return event is InputEventMouseButton)
   assert_eq(_add_keybind_button(ACTION).key_button.text, expected, "Show the modifier after reopening Settings")
 
   InputMap.action_erase_events(ACTION)
@@ -123,6 +125,97 @@ func test_mouse_shortcuts_keep_their_modifiers_after_reloading_settings(
     assert_eq(loaded[0].button_index, MOUSE_BUTTON_XBUTTON1)
     assert_eq(loaded[0].get_modifiers_mask(), mouse.get_modifiers_mask())
     assert_eq(loaded[0].command_or_control_autoremap, mouse.command_or_control_autoremap)
+
+func test_default_controller_directions_do_not_overlap_opposite_actions() -> void:
+  var stick := InputEventJoypadMotion.new()
+  stick.device = 2
+  stick.axis = JOY_AXIS_LEFT_X
+  stick.axis_value = -1.0
+  assert_true(stick.is_action_pressed("camera_move_left", false, true))
+  assert_false(stick.is_action_pressed("camera_move_right", false, true))
+  stick.axis_value = 1.0
+  assert_true(stick.is_action_pressed("camera_move_right", false, true))
+
+  var button := InputEventJoypadButton.new()
+  button.device = 2
+  button.pressed = true
+  button.button_index = JOY_BUTTON_LEFT_SHOULDER
+  assert_true(button.is_action_pressed("camera_rotate_left"))
+  assert_false(button.is_action_pressed("place_rotate_left"))
+  button.button_index = JOY_BUTTON_DPAD_LEFT
+  assert_true(button.is_action_pressed("place_rotate_left"))
+  assert_false(button.is_action_pressed("camera_rotate_left"))
+
+func test_keyboard_only_settings_gain_defaults_but_custom_controller_bindings_win() -> void:
+  const ACTION := &"camera_move_left"
+  var path := SettingsManager.SETTINGS_FILE
+  var had_file := FileAccess.file_exists(path)
+  var original := FileAccess.get_file_as_bytes(path) if had_file else PackedByteArray()
+  var config := ConfigFile.new()
+  var custom_key := {"type": "key", "physical_keycode": KEY_J}
+  config.set_value("keybinds", ACTION, [custom_key])
+  assert_eq(config.save(path), OK)
+  SettingsManager.load_settings()
+  var left := InputEventJoypadMotion.new()
+  left.axis = JOY_AXIS_LEFT_X
+  left.axis_value = -1.0
+  assert_true(left.is_action_pressed(ACTION))
+  assert_eq(_add_keybind_button(ACTION).key_button.text, "J")
+
+  config.set_value("keybinds", ACTION, [custom_key, {"type": "joy_button", "button_index": JOY_BUTTON_Y}])
+  assert_eq(config.save(path), OK)
+  SettingsManager.load_settings()
+  var button := InputEventJoypadButton.new()
+  button.button_index = JOY_BUTTON_Y
+  button.pressed = true
+  assert_true(button.is_action_pressed(ACTION))
+  assert_false(left.is_action_pressed(ACTION))
+  if had_file:
+    var file := FileAccess.open(path, FileAccess.WRITE)
+    file.store_buffer(original)
+  else:
+    DirAccess.remove_absolute(path)
+
+func test_controller_bindings_survive_reload_alongside_keyboard_and_mouse() -> void:
+  const ACTION := &"test_mixed_bindings"
+  var path := SettingsManager.SETTINGS_FILE
+  var had_file := FileAccess.file_exists(path)
+  var original := FileAccess.get_file_as_bytes(path) if had_file else PackedByteArray()
+  InputMap.add_action(ACTION)
+  var key := InputEventKey.new()
+  key.physical_keycode = KEY_K
+  var button := InputEventJoypadButton.new()
+  button.button_index = JOY_BUTTON_RIGHT_SHOULDER
+  button.device = 2
+  var mouse := InputEventMouseButton.new()
+  mouse.button_index = MOUSE_BUTTON_RIGHT
+  var stick := InputEventJoypadMotion.new()
+  stick.axis = JOY_AXIS_RIGHT_Y
+  stick.axis_value = -1.0
+  stick.device = -1
+  for event in [key, button, mouse, stick]:
+    InputMap.action_add_event(ACTION, event)
+
+  assert_eq(SettingsManager.save_settings(), OK)
+  InputMap.action_erase_events(ACTION)
+  SettingsManager.load_settings()
+  var loaded := InputMap.action_get_events(ACTION)
+  InputMap.erase_action(ACTION)
+  if had_file:
+    var file := FileAccess.open(path, FileAccess.WRITE)
+    file.store_buffer(original)
+  else:
+    DirAccess.remove_absolute(path)
+
+  assert_eq(loaded.size(), 4)
+  if loaded.size() == 4:
+    assert_eq(loaded[0].physical_keycode, KEY_K)
+    assert_eq(loaded[1].button_index, JOY_BUTTON_RIGHT_SHOULDER)
+    assert_eq(loaded[1].device, 2)
+    assert_eq(loaded[2].button_index, MOUSE_BUTTON_RIGHT)
+    assert_eq(loaded[3].axis, JOY_AXIS_RIGHT_Y)
+    assert_eq(loaded[3].axis_value, -1.0)
+    assert_eq(loaded[3].device, -1)
 
 func test_load_keybinds_applies_key_event_to_input_map():
   # Arrange - create a config with a known keybind (array format)

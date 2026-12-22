@@ -27,6 +27,17 @@ func _ready():
   
   # Populate scenario list
   _populate_scenarios()
+  scenario_container.get_parent().follow_focus = true
+  for card in scenario_container.get_children():
+    if not card.play_button.disabled:
+      card.play_button.grab_focus()
+      return
+  back_button.grab_focus()
+
+func _unhandled_input(event: InputEvent) -> void:
+  if is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+    get_viewport().set_input_as_handled()
+    _on_back_button_pressed()
 
 ## Populate the scenario container with scenario cards
 func _populate_scenarios():

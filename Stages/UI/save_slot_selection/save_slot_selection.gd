@@ -27,7 +27,13 @@ func _ready():
   get_tree().paused = false
   
   # Populate slot list
+  slot_container.get_parent().follow_focus = true
   _populate_slots()
+
+func _unhandled_input(event: InputEvent) -> void:
+  if is_visible_in_tree() and not confirm_dialog.visible and event.is_action_pressed("ui_cancel"):
+    get_viewport().set_input_as_handled()
+    _on_back_button_pressed()
 
 ## Populate the slot container with save slot cards
 func _populate_slots():
@@ -45,6 +51,8 @@ func _populate_slots():
     
     # Configure the card
     slot_card.configure(slot_num, metadata)
+    if slot_num == 1:
+      slot_card.action_button.grab_focus()
     
     # Connect signals
     slot_card.slot_selected.connect(_on_slot_selected)

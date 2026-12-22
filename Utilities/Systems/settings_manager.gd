@@ -232,6 +232,12 @@ func _save_keybinds(config: ConfigFile) -> void:
         binding = {"type": "key", "physical_keycode": event.physical_keycode}
       elif event is InputEventMouseButton:
         binding = {"type": "mouse", "button_index": int(event.button_index)}
+      elif event is InputEventJoypadButton:
+        bindings.append({"type": "joy_button", "button_index": int(event.button_index), "device": event.device})
+        continue
+      elif event is InputEventJoypadMotion:
+        bindings.append({"type": "joy_axis", "axis": int(event.axis), "axis_value": event.axis_value, "device": event.device})
+        continue
       else:
         continue
       binding.ctrl_pressed = event.ctrl_pressed
@@ -262,6 +268,19 @@ func _load_keybinds(config: ConfigFile) -> void:
       elif binding_data.get("type") == "mouse":
         event = InputEventMouseButton.new()
         event.button_index = binding_data.get("button_index", MOUSE_BUTTON_LEFT)
+      elif binding_data.get("type") == "joy_button":
+        var button := InputEventJoypadButton.new()
+        button.button_index = binding_data.button_index
+        button.device = binding_data.get("device", -1)
+        InputMap.action_add_event(action, button)
+        continue
+      elif binding_data.get("type") == "joy_axis":
+        var motion := InputEventJoypadMotion.new()
+        motion.axis = binding_data.axis
+        motion.axis_value = binding_data.axis_value
+        motion.device = binding_data.get("device", -1)
+        InputMap.action_add_event(action, motion)
+        continue
       else:
         continue
       event.ctrl_pressed = binding_data.get("ctrl_pressed", false)
@@ -270,6 +289,13 @@ func _load_keybinds(config: ConfigFile) -> void:
       event.meta_pressed = binding_data.get("meta_pressed", false)
       event.command_or_control_autoremap = binding_data.get("command_or_control_autoremap", false)
       InputMap.action_add_event(action, event)
+
+    # Older settings saved only keyboard and mouse shortcuts for each action.
+    if not bindings.any(func(binding): return binding.get("type") in ["joy_button", "joy_axis"]):
+      var defaults: Dictionary = ProjectSettings.get_setting("input/" + action, {})
+      for default_event in defaults.get("events", []):
+        if default_event is InputEventJoypadButton or default_event is InputEventJoypadMotion:
+          InputMap.action_add_event(action, default_event)
   MyLogger.info("SettingsManager", "Keybinds loaded from file")
 
 

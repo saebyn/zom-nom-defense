@@ -27,6 +27,8 @@ var slot_building_ids: Array[String] = [] ## Building IDs for each slot
 var slot_buttons: Array[HotbarButton] = [] ## Button references for each slot
 var _last_rejection_sound_ms := -REJECTION_SOUND_COOLDOWN_MS
 var _pending_landings: Array[int] = []
+var placement: Utility_BuildingPlacement
+var _last_slot := -1
 
 func _ready() -> void:
   _setup_ui()
@@ -186,6 +188,7 @@ func _on_slot_pressed(slot_index: int) -> void:
     _show_pause_feedback(slot_index)
     return
   
+  _last_slot = slot_index
   slot_buttons[slot_index].show_selection_feedback()
   AudioManager.play_sound_2d(Resource_SoundEffect.SoundEffect.UI_CONFIRM)
   MyLogger.info("Hotbar", "Selected building: %s from slot %d" % [building.name, slot_index + 1])
@@ -243,13 +246,37 @@ func _move_slot_building(source: int, destination: int) -> void:
   set_slot_building(source, get_slot_building(destination))
   set_slot_building(destination, building)
 
+func _pressed(event: InputEvent, action: StringName) -> bool:
+  if event is InputEventJoypadMotion:
+    return Input.is_action_just_pressed_by_event(action, event, true)
+  return event.is_action_pressed(action, false, true)
+
 func _input(event: InputEvent) -> void:
-  # Handle keyboard shortcuts for hotbar slots (1-6)
-  if event is InputEventKey and event.pressed and not event.echo:
-    for slot_index in range(mini(max_slots, 6)):
-      if event.is_action_pressed("hotbar_slot_%d" % (slot_index + 1)):
-        _on_slot_pressed(slot_index)
-        break
+  if not GameManager.is_playing() or not is_visible_in_tree() or Dialogic.Text.is_textbox_visible():
+    return
+  if event is InputEventMouseMotion or not event.is_pressed() or event.is_echo():
+    return
+  for slot_index in range(mini(max_slots, 6)):
+    if _pressed(event, "hotbar_slot_%d" % (slot_index + 1)):
+      get_viewport().set_input_as_handled()
+      _on_slot_pressed(slot_index)
+      return
+  if placement and placement.busy:
+    return
+  var direction := 0
+  if _pressed(event, "hotbar_next"):
+    direction = 1
+  elif _pressed(event, "hotbar_previous"):
+    direction = -1
+  if direction == 0:
+    return
+  get_viewport().set_input_as_handled()
+  var index := _last_slot if _last_slot >= 0 or direction > 0 else 0
+  for step in max_slots:
+    index = posmod(index + direction, max_slots)
+    if get_slot_building(index):
+      _on_slot_pressed(index)
+      return
 
 func _on_building_types_updated(added_types: Array[Resource_BuildingType], removed_types: Array[Resource_BuildingType]) -> void:
   MyLogger.info("Hotbar", "Building types updated. Added: %d, Removed: %d" % [added_types.size(), removed_types.size()])

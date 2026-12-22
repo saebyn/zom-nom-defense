@@ -14,6 +14,7 @@ var scenario_scene: PackedScene
 var current_scenario: Stage_Scenario = null
 
 func _ready() -> void:
+  ui.hotbar.placement = building_placement
   # Connect to building placement signals for showing all shooting building ranges
   building_placement.placement_mode_entered.connect(_on_placement_mode_entered)
   building_placement.placement_mode_exited.connect(_on_placement_mode_exited)

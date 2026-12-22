@@ -10,8 +10,8 @@ signal closed()
 
 @onready var tab_container: TabContainer = $Panel/MarginContainer/VBoxContainer/TabContainer
 
-# Keybinds tab controls
-@onready var keybinds_container: VBoxContainer = $Panel/MarginContainer/VBoxContainer/TabContainer/Keybinds/ScrollContainer/KeybindsContainer
+@onready var keybinds_container: VBoxContainer = %KeybindsContainer
+@onready var controller_bindings: VBoxContainer = %ControllerBindings
 
 # Bottom buttons
 @onready var apply_button: Button = $Panel/MarginContainer/VBoxContainer/ButtonContainer/ApplyButton
@@ -60,6 +60,8 @@ func _ready() -> void:
 
   # Setup keybind buttons
   _setup_keybind_buttons()
+  %ResetKeybindings.pressed.connect(_reset_bindings.bind(keybinds_container))
+  %ResetController.pressed.connect(_reset_bindings.bind(controller_bindings))
 
   # Setup Twitch status
   TwitchBridge.status_changed.connect(_update_twitch_status)
@@ -146,10 +148,11 @@ func _setup_keybind_buttons() -> void:
     if action.begins_with("ui_") or action.begins_with("spatial_editor") or action == "dialogic_default_action":
       continue
 
-    # Create keybind button for this action
-    var keybind_button = KeybindButtonScene.instantiate()
-    keybind_button.action_name = action
-    keybinds_container.add_child(keybind_button)
+    for container in [keybinds_container, controller_bindings]:
+      var row: UI_KeybindButton = KeybindButtonScene.instantiate()
+      row.controller = container == controller_bindings
+      row.action_name = action
+      container.add_child(row)
 
 
 # ---------------------------------------------------------------------------
@@ -157,12 +160,28 @@ func _setup_keybind_buttons() -> void:
 # ---------------------------------------------------------------------------
 
 func show_menu() -> void:
+  focus_behavior_recursive = Control.FOCUS_BEHAVIOR_ENABLED
   visible = true
   _store_original_keybinds()
   for binding in _get_all_bindings():
     (binding as SettingBinding).load_value()
   if tab_container:
     tab_container.current_tab = 0
+    tab_container.get_tab_bar().grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+  if not is_visible_in_tree() or video_confirm_dialog.visible:
+    return
+  if event.is_action_pressed("ui_cancel"):
+    get_viewport().set_input_as_handled()
+    cancel()
+  elif event is InputEventJoypadButton and event.pressed and event.button_index in [
+      JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]:
+    get_viewport().set_input_as_handled()
+    var step := 1 if event.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1
+    tab_container.current_tab = posmod(tab_container.current_tab + step, tab_container.get_tab_count())
+    tab_container.get_tab_bar().grab_focus()
 
 
 func hide_menu() -> void:
@@ -284,6 +303,11 @@ func _update_twitch_status() -> void:
 # Keybinds
 # ---------------------------------------------------------------------------
 
+func _reset_bindings(container: VBoxContainer) -> void:
+  for row: UI_KeybindButton in container.get_children():
+    row.reset_to_defaults()
+
+
 func _store_original_keybinds() -> void:
   # Store the current keybinds so we can restore them if user cancels
   original_keybinds.clear()
@@ -312,10 +336,8 @@ func _restore_original_keybinds() -> void:
     for event in original_keybinds[action]:
       InputMap.action_add_event(action, event)
 
-  # Update the display of all keybind buttons
-  if keybinds_container:
-    for child in keybinds_container.get_children():
-      if child.has_method("_update_display"):
-        child._update_display()
+  for container in [keybinds_container, controller_bindings]:
+    for row in container.get_children():
+      row._update_display()
 
   MyLogger.debug("SettingsMenu", "Keybinds restored to original state")

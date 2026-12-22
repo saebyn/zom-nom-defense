@@ -67,6 +67,21 @@ func _ready() -> void:
   continue_button.pressed.connect(_on_continue_pressed)
 
 
+func _input(event: InputEvent) -> void:
+  if not event is InputEventJoypadButton or not event.pressed or event.button_index != JOY_BUTTON_A:
+    return
+  if Engine.is_editor_hint() or Dialogic.paused or not Dialogic.current_timeline:
+    return
+
+  # A / Cross also places Buildings. Only capture it while dialogue owns the press.
+  if Dialogic.current_state == Dialogic.States.AWAITING_CHOICE:
+    get_viewport().set_input_as_handled()
+    Dialogic.Choices.select_focused_choice()
+  elif continue_button.is_visible_in_tree() and Dialogic.current_state in [Dialogic.States.IDLE, Dialogic.States.REVEALING_TEXT]:
+    get_viewport().set_input_as_handled()
+    Dialogic.Inputs.handle_input()
+
+
 func _on_continue_pressed() -> void:
   # The conversation style keeps Dialogic's existing click-anywhere input.
   if tutorial_side_panel and continue_button.is_visible_in_tree():

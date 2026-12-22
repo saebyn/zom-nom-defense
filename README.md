@@ -8,7 +8,7 @@
 
 A lighthearted zombie tower defense game with a click-to-kill twist, built with Godot 4.
 
-> 🧟‍♂️ Defend helpless survivors from waves of zombies using nothing but your mouse and some scrap-built defenses. Click zombies for scrap, build automated turrets, and make permanent tech tree choices that shape your playstyle.
+> 🧟‍♂️ Defend Survivors from Waves of zombies with a mouse or controller. Defeat zombies for Scrap, build automated Turrets, and make permanent Tech Tree choices that shape your playstyle.
 
 ---
 
@@ -66,7 +66,24 @@ Come hang out, watch the chaos unfold, and see how the sausage gets made! 🧟�
 2. Open the project in Godot by importing the `project.godot` file
 3. Press F5 or click the "Play" button to run the game
 
-Control rebinding is **Partially implemented**: Settings lets you change some bindings, but left-click attacks, right-click building removal, and middle-mouse camera dragging are fixed.
+### Controller
+
+Move the pointer with the right stick. Aim at a zombie and press **A / Cross** to attack, or aim at a Scrap Pickup to collect Scrap.
+
+| Control | Default action |
+|---|---|
+| Left stick | Pan the camera |
+| Bumpers / triggers | Rotate the camera / zoom out and in |
+| Left / right stick click | Focus on Survivors / zoom all the way out |
+| D-pad left / right | Select the previous / next occupied Hotbar slot. During placement, rotate the Building. |
+| A / Cross | Attack, collect Scrap, place a Building, confirm a choice, or advance dialogue |
+| B / Circle | Cancel placement or go back |
+| X / Square | Remove a Building, or customize a Hotbar slot under the pointer |
+| Y / Triangle | Toggle the Tech Tree |
+| D-pad up / down | Speed up / slow down, including pause at the lowest speed |
+| Start / Back | Pause menu / statistics |
+
+In menus, use the D-pad to move focus or the right stick to point and **A / Cross** to click. Hold it to drag. Use the bumpers to switch Settings tabs. **Settings → Controller** and **Settings → Keybindings** can be changed and reset separately.
 
 For development, enable `zom_nom_defense/debug/enable_tools` in Project Settings to make Test Scenario available in Scenario Select.
 

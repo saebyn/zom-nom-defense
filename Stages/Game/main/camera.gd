@@ -102,7 +102,7 @@ func _process(delta: float) -> void:
   # Keep the same screen speed as the starting view while the camera zooms.
   var pan_scale := camera.size / _starting_camera_size
   var dragging := enable_middle_mouse_drag and Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE)
-  if enable_edge_scroll and not dragging:
+  if enable_edge_scroll and not dragging and not ControllerPointer.using_controller:
     var viewport := get_viewport()
     if viewport:
       var viewport_size := viewport.get_visible_rect().size
@@ -135,7 +135,7 @@ func _process(delta: float) -> void:
 
   if input_vector != Vector2.ZERO:
     _move_focus(
-      _convert_screen_to_world_movement(input_vector.normalized())
+      _convert_screen_to_world_movement(input_vector)
       * camera_move_speed * pan_scale
       * delta
     )

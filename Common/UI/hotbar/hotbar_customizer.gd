@@ -77,7 +77,7 @@ func _start_slot_drag(_at: Vector2, button: HotbarButton, slot_index: int) -> Va
     return null
   button.set_drag_preview(_make_drag_preview(button.building_icon.texture))
   _drag_source_slot = slot_index
-  _update_slot_hint(get_viewport().get_mouse_position())
+  _update_slot_hint(ControllerPointer.position_for(get_viewport()))
   return slot_index
 
 
@@ -109,7 +109,7 @@ func _set_assignment_slot(slot_index: int) -> void:
   _assignment_slot = slot_index
   for button: HotbarButton in _slots.get_children():
     button.set_customizing(true, button.get_index() == slot_index)
-  _update_slot_hint(get_viewport().get_mouse_position())
+  _update_slot_hint(ControllerPointer.position_for(get_viewport()))
 
 
 func _update_slot_hint(mouse_position: Vector2) -> void:
@@ -131,7 +131,7 @@ func _input(event: InputEvent) -> void:
   if not is_visible_in_tree():
     return
   var viewport := get_viewport()
-  if event.is_action_pressed("toggle_in_game_menu", true):
+  if event.is_action_pressed("toggle_in_game_menu", true) or event.is_action_pressed("ui_cancel"):
     viewport.set_input_as_handled()
     if event.is_echo():
       return

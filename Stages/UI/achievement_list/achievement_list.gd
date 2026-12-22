@@ -19,6 +19,8 @@ var achievement_cards: Array[UI_AchievementCard] = []
 func _ready() -> void:
   # Connect signals
   close_button.pressed.connect(close)
+  focus_behavior_recursive = Control.FOCUS_BEHAVIOR_ENABLED
+  close_button.grab_focus()
   
   # Refresh the achievement list
   refresh_achievements()
@@ -86,6 +88,11 @@ func _update_stats(all_achievements: Array[Resource_Achievement]) -> void:
     percentage = int((float(unlocked_count) / float(total_count)) * 100.0)
   
   stats_label.text = "Achievements Unlocked: %d / %d (%d%%)" % [unlocked_count, total_count, percentage]
+
+func _unhandled_input(event: InputEvent) -> void:
+  if is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+    get_viewport().set_input_as_handled()
+    close()
 
 func close() -> void:
   MyLogger.info("AchievementList", "Closing achievement list")

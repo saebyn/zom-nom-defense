@@ -29,7 +29,8 @@ func _update_focus(state: GameManager.GameState) -> void:
 func _unhandled_input(event: InputEvent) -> void:
   if GameManager.current_state == GameManager.GameState.IN_HOTBAR_CUSTOMIZER:
     return
-  if event.is_action_pressed("toggle_in_game_menu"):
+  if event.is_action_pressed("toggle_in_game_menu") or (
+      GameManager.current_state == GameManager.GameState.IN_GAME_MENU and event.is_action_pressed("ui_cancel")):
     get_viewport().set_input_as_handled()
     if not pause_menu.close_submenu():
       GameManager.toggle_in_game_menu()
@@ -39,6 +40,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+  if not GameManager.is_playing() or Dialogic.Text.is_textbox_visible():
+    return
   if Input.is_action_just_pressed("toggle_stats"):
     _toggle_stats_display()
   elif Input.is_action_just_pressed("toggle_fps"):

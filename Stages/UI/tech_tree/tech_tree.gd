@@ -80,7 +80,7 @@ func _on_confirmation_input(event: InputEvent) -> void:
   _handle_close_input(event, confirmation_dialog)
 
 func _handle_close_input(event: InputEvent, viewport: Viewport) -> void:
-  var escape := event.is_action_pressed("toggle_in_game_menu", true)
+  var escape := event.is_action_pressed("toggle_in_game_menu", true) or event.is_action_pressed("ui_cancel")
   if not escape and not event.is_action_pressed("toggle_tech_tree", true):
     return
   viewport.set_input_as_handled()

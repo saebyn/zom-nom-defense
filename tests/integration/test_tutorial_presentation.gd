@@ -304,6 +304,44 @@ func _key(keycode: Key) -> void:
     await _settle()
 
 
+func _pad(button: JoyButton) -> void:
+  for pressed in [true, false]:
+    var event := InputEventJoypadButton.new()
+    event.button_index = button
+    event.pressed = pressed
+    Input.parse_input_event(event)
+    Input.flush_buffered_events()
+    await _settle()
+
+
+func test_controller_advances_the_welcome_and_tutorial_but_not_through_menus() -> void:
+  await _start()
+  Dialogic.Text.skip_text_reveal()
+  Dialogic.Inputs.input_block_timer.stop()
+  var index: int = Dialogic.current_event_idx
+  await _pad(JOY_BUTTON_A)
+  assert_eq(Dialogic.current_event_idx, index + 1, "Advance one line of the opening conversation")
+
+  if not await _advance_until(func(): return Dialogic.current_state == Dialogic.States.AWAITING_CHOICE):
+    return
+  await wait_seconds(0.25)
+  await _pad(JOY_BUTTON_DPAD_DOWN)
+  assert_true(Dialogic.Choices.get_choice_button(2).has_focus())
+  await _pad(JOY_BUTTON_DPAD_UP)
+  assert_true(Dialogic.Choices.get_choice_button(1).has_focus())
+  await _pad(JOY_BUTTON_A)
+  assert_true(_textbox().continue_button.is_visible_in_tree())
+  Dialogic.Text.skip_text_reveal()
+  Dialogic.Inputs.input_block_timer.stop()
+  index = Dialogic.current_event_idx
+  GameManager.set_game_state(GameManager.GameState.IN_GAME_MENU)
+  await _pad(JOY_BUTTON_A)
+  assert_eq(Dialogic.current_event_idx, index)
+  GameManager.set_game_state(GameManager.GameState.PLAYING)
+  await _pad(JOY_BUTTON_A)
+  assert_gt(Dialogic.current_event_idx, index, "Resume tutorial dialogue")
+
+
 func test_side_panel_input_and_menu_blocking() -> void:
   await _choose_tutorial()
   Dialogic.Text.skip_text_reveal()
