@@ -50,7 +50,8 @@ The easiest way to run tests is using the provided script:
 ./run_tests.sh
 ```
 
-This will run all tests in the `tests/` directory and display results in the console.
+On Linux the script isolates Save Slots and settings in a temporary directory
+for each run. Running GUT directly or through the editor can delete local Save Slots.
 
 ### From Godot Editor
 
