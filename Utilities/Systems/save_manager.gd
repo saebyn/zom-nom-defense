@@ -11,7 +11,7 @@ extends Node
 ## Data Safety Features:
 ##   - Atomic saves using temp file + rename pattern
 ##   - Automatic backup creation before overwriting saves
-##   - Verification after save completion
+##   - Verification before replacing either copy
 ##   - Backup restoration on corrupted primary save
 ##   - Best-effort backup creation (warns but doesn't fail save)
 ##
@@ -467,89 +467,43 @@ func _load_json_file(path: String):
   
   return json.get_data()
 
-## Helper: Save JSON file atomically with backup
-## Writes to temp file first, then renames. Keeps backup of previous save.
-## Returns true on success, false on failure
-func _save_json_file_atomic(primary_path: String, backup_path: String, data: Dictionary) -> bool:
-  var temp_path = primary_path + ".tmp"
-  
-  # Extract filenames once at the beginning for clarity
-  var primary_filename = primary_path.get_file()
-  var backup_filename = backup_path.get_file()
-  var temp_filename = temp_path.get_file()
-  
-  # Write to temporary file
-  var file = FileAccess.open(temp_path, FileAccess.WRITE)
+## Check the bytes on disk with the same validation used to load a Save Slot.
+func _write_verified_temp(temp_path: String, contents: String) -> bool:
+  var file := FileAccess.open(temp_path, FileAccess.WRITE)
   if not file:
     MyLogger.error("SaveManager", "Could not open temp file for writing: %s" % temp_path)
     return false
-  
-  var json_string = JSON.stringify(data, "  ") # Pretty print with 2-space indent
-  file.store_string(json_string)
+  var written := file.store_string(contents)
   file.close()
-  
-  # Verify temp file was written successfully
-  if not FileAccess.file_exists(temp_path):
-    MyLogger.error("SaveManager", "Temp file was not created: %s" % temp_path)
+  if not written or _read_valid_save(temp_path).is_empty():
+    MyLogger.error("SaveManager", "Could not verify save: %s" % temp_path)
+    DirAccess.remove_absolute(temp_path)
     return false
-  
-  var dir = DirAccess.open("user://saves/")
-  if not dir:
-    MyLogger.error("SaveManager", "Could not access save directory")
-    # Clean up temp file
-    var cleanup_result = DirAccess.remove_absolute(temp_path)
-    if cleanup_result != OK:
-      MyLogger.warn("SaveManager", "Failed to cleanup temp file (error %d): %s" % [cleanup_result, temp_path])
+  return true
+
+func _save_json_file_atomic(primary_path: String, backup_path: String, data: Dictionary) -> bool:
+  var temp_path := primary_path + ".tmp"
+  if not _write_verified_temp(temp_path, JSON.stringify(data, "  ")):
     return false
-  
-  # Never copy a damaged primary over the recovery copy.
-  if not _read_valid_save(primary_path).is_empty():
-    # Copy primary to backup - this is a best-effort operation
-    # We log errors but don't fail the save since the backup is for recovery, not primary storage
-    # 
-    # Note: Using manual file copy instead of DirAccess.copy() because:
-    # - DirAccess.copy() generates internal engine errors when it fails, even if we handle the error
-    # - These engine errors cause test failures in GUT (which treats any engine error as a test failure)
-    # - Manual copy via FileAccess doesn't generate these internal engine errors
-    # - For JSON save files, we don't need to preserve file permissions or metadata
-    var source_file = FileAccess.open(primary_path, FileAccess.READ)
-    if source_file:
-      var content = source_file.get_as_text()
-      source_file.close()
-      
-      var dest_file = FileAccess.open(backup_path, FileAccess.WRITE)
-      if dest_file:
-        dest_file.store_string(content)
-        dest_file.close()
-        MyLogger.debug("SaveManager", "Created backup: %s" % backup_filename)
-      else:
-        MyLogger.warn("SaveManager", "Failed to create backup file: %s - save will continue" % backup_path)
-    else:
-      MyLogger.warn("SaveManager", "Failed to read source for backup: %s - save will continue" % primary_path)
-  
-  # Rename temp file to primary (atomic operation on most filesystems)
-  var rename_result = dir.rename(temp_filename, primary_filename)
-  if rename_result != OK:
-    MyLogger.error("SaveManager", "Failed to rename temp file to primary (error %d): %s -> %s" % [rename_result, temp_filename, primary_filename])
-    # Clean up temp file
-    var cleanup_result = DirAccess.remove_absolute(temp_path)
-    if cleanup_result != OK:
-      MyLogger.warn("SaveManager", "Failed to cleanup temp file (error %d): %s" % [cleanup_result, temp_path])
+
+  # Backup is best effort. Never truncate a usable backup to write a damaged primary.
+  var previous := FileAccess.open(primary_path, FileAccess.READ)
+  if previous:
+    var contents := previous.get_as_text()
+    previous.close()
+    var backup_temp := backup_path + ".tmp"
+    if _write_verified_temp(backup_temp, contents):
+      if DirAccess.rename_absolute(backup_temp, backup_path) != OK:
+        DirAccess.remove_absolute(backup_temp)
+        MyLogger.warn("SaveManager", "Could not replace backup: %s" % backup_path)
+  elif FileAccess.file_exists(primary_path):
+    MyLogger.warn("SaveManager", "Could not read previous save: %s" % primary_path)
+
+  var error := DirAccess.rename_absolute(temp_path, primary_path)
+  if error != OK:
+    MyLogger.error("SaveManager", "Could not replace %s (error %d)" % [primary_path, error])
+    DirAccess.remove_absolute(temp_path)
     return false
-  
-  # Final verification that the save file exists and is readable
-  if not FileAccess.file_exists(primary_path):
-    MyLogger.error("SaveManager", "Save file does not exist after rename: %s" % primary_path)
-    return false
-  
-  # Verify the saved file is valid JSON
-  var verify_file = FileAccess.open(primary_path, FileAccess.READ)
-  if not verify_file:
-    MyLogger.error("SaveManager", "Cannot read saved file for verification: %s" % primary_path)
-    return false
-  verify_file.close()
-  
-  MyLogger.debug("SaveManager", "Successfully saved and verified: %s" % primary_filename)
   return true
 
 ## Helper: Capture screenshot for save slot

@@ -145,6 +145,28 @@ func test_save_and_load_slot():
   assert_eq(mock_system.loaded_data.get("value"), 100, "Loaded value should match saved")
   assert_eq(mock_system.loaded_data.get("name"), "updated", "Loaded name should match saved")
 
+func test_unreadable_save_keeps_both_previous_versions():
+  var system := MockSaveableSystem.new("test_system")
+  SaveManager.register_system(system)
+  assert_true(SaveManager.create_new_game(TEST_SLOT))
+  system.save_data = {"value": 42}
+  assert_true(SaveManager.save_current_slot(false))
+  system.save_data = {"value": 100}
+  assert_true(SaveManager.save_current_slot(false))
+
+  # JSON turns Vector3 into a string. The system can't load it as a Vector3.
+  system.save_data = {"value": Vector3.ZERO}
+  watch_signals(SaveManager)
+  assert_false(SaveManager.save_current_slot(false))
+  assert_signal_emit_count(SaveManager, "save_failed", 1)
+  assert_signal_not_emitted(SaveManager, "save_completed")
+  system.save_data = {"value": 0}
+  assert_true(SaveManager.load_save_slot(TEST_SLOT))
+  assert_eq(system.loaded_data.get("value"), 100.0)
+  assert_eq(DirAccess.remove_absolute(SaveManager.SAVE_SLOT_PATH % TEST_SLOT), OK)
+  assert_true(SaveManager.load_save_slot(TEST_SLOT))
+  assert_eq(system.loaded_data.get("value"), 42.0)
+
 func test_full_save_preserves_backup_when_primary_is_invalid():
   var system := MockSaveableSystem.new("test_system")
   SaveManager.register_system(system)
