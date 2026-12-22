@@ -71,25 +71,6 @@ offset_top = -74.0
 offset_right = 440.0
 grow_vertical = 0
 
-[node name="ControllerHint" type="Label" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = -110.0
-offset_right = -12.0
-offset_bottom = -80.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 16
-autowrap_mode = 2
-
 [node name="UtilityButtons" type="HBoxContainer" parent="." unique_id=653886840]
 layout_mode = 1
 anchors_preset = 3

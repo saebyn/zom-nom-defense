@@ -160,21 +160,6 @@ func test_back_closes_only_the_active_gameplay_overlay() -> void:
   assert_true(GameManager.is_playing())
   assert_false(ui.pause_menu.visible)
 
-func test_controller_hints_follow_gameplay_and_mouse_handoff() -> void:
-  GameManager.set_game_state(GameManager.GameState.PLAYING)
-  var ui := preload("res://Stages/UI/main_ui/ui.tscn").instantiate()
-  add_child_autofree(ui)
-  await _stick(0.75)
-  await _stick(0.0)
-  var hint := ui.find_child("ControllerHint") as Label
-  assert_not_null(hint)
-  if hint:
-    assert_true(hint.is_visible_in_tree())
-    assert_string_contains(hint.text, "Hotbar")
-    _mouse(Vector2(20, 20))
-    await wait_process_frames(2)
-    assert_false(hint.is_visible_in_tree())
-
 func test_right_stick_aims_an_attack_then_places_a_blueprint_at_the_same_point() -> void:
   var old_stats := StatsManager.get_save_data().duplicate(true)
   var old_achievements := AchievementManager.get_save_data()

@@ -47,11 +47,6 @@ func _matches_device(event: InputEvent) -> bool:
   return event is InputEventKey or event is InputEventMouseButton
 
 func _format_binding(event: InputEvent) -> String:
-  if controller:
-    return controller_label(event)
-  return _keyboard_label(event)
-
-static func controller_label(event: InputEvent) -> String:
   if event is InputEventJoypadButton:
     return _controller_button_name(event.button_index)
   if event is InputEventJoypadMotion:
@@ -64,9 +59,7 @@ static func controller_label(event: InputEvent) -> String:
       JOY_AXIS_TRIGGER_LEFT: return "Left Trigger"
       JOY_AXIS_TRIGGER_RIGHT: return "Right Trigger"
       _: return event.as_text()
-  return "Unbound"
 
-func _keyboard_label(event: InputEvent) -> String:
   var parts: Array[String] = []
   # Godot resolves Command-or-Control to the platform's modifier.
   if event.ctrl_pressed:
@@ -84,7 +77,7 @@ func _keyboard_label(event: InputEvent) -> String:
     parts.append(_get_mouse_button_name(event.button_index))
   return "+".join(parts)
 
-static func _controller_button_name(index: JoyButton) -> String:
+func _controller_button_name(index: JoyButton) -> String:
   match index:
     JOY_BUTTON_A: return "A / Cross"
     JOY_BUTTON_B: return "B / Circle"
