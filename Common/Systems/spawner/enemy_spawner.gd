@@ -79,23 +79,20 @@ func _on_wave_completed(wave: System_Wave) -> void:
     await get_tree().create_timer(initial_spawn_delay, false).timeout
     _start_next_wave()
 
-func spawn_enemy(enemy_type: Resource_EnemyType) -> Variant:
-    var enemy = enemy_type.scene.instantiate()
+func spawn_enemy(enemy_type: Resource_EnemyType, wave_areas: Array[MeshInstance3D] = []) -> Variant:
+  var spawn_position = find_random_spawn_position(wave_areas)
+  if spawn_position == null:
+    return null
 
-    assert(enemy.has_method("load_resource"), "Enemy scene must have load_resource method")
-
-    enemy.load_resource(enemy_type)
-
-    var spawn_position = find_random_spawn_position()
-    if spawn_position == null:
-        return null
-    else:
-        add_child(enemy)
-        enemy.global_position = spawn_position
-        current_enemies.append(enemy)
-        _spawned_enemies += 1
-        enemy_spawned.emit(enemy)
-        return enemy
+  var enemy = enemy_type.scene.instantiate()
+  assert(enemy.has_method("load_resource"), "Enemy scene must have load_resource method")
+  enemy.load_resource(enemy_type)
+  add_child(enemy)
+  enemy.global_position = spawn_position
+  current_enemies.append(enemy)
+  _spawned_enemies += 1
+  enemy_spawned.emit(enemy)
+  return enemy
 
 
 func get_spawned_enemy_count() -> int:
@@ -109,28 +106,22 @@ func _on_child_exiting_tree(node: Node) -> void:
         _spawned_enemies -= 1
 
 
-func find_random_spawn_position() -> Variant:
-    # Handle both old single spawn_area and new spawn_areas array for backward compatibility
-    var spawn_area_to_use: MeshInstance3D = null
-    
-    # Randomly select one of the spawn areas
-    spawn_area_to_use = spawn_areas.pick_random() as MeshInstance3D
+func find_random_spawn_position(wave_areas: Array[MeshInstance3D] = []) -> Variant:
+  var areas := spawn_areas if wave_areas.is_empty() else wave_areas
+  if areas.is_empty():
+    return null
+  var area := areas.pick_random() as MeshInstance3D
+  if not is_instance_valid(area):
+    return null
 
-    if spawn_area_to_use == null:
-        return null
-    
-    # Generate a random position within the selected spawn area
-    var bounds := spawn_area_to_use.get_aabb()
-
-    MyLogger.debug("Spawner", "Selected spawn area: %s with bounds: %s" % [spawn_area_to_use.name, bounds])
-
-    var local_point := Vector3(
-        randf_range(bounds.position.x, bounds.end.x),
-        randf_range(bounds.position.y, bounds.end.y),
-        randf_range(bounds.position.z, bounds.end.z)
-    )
-    MyLogger.debug("Spawner", "Local spawn position: %s" % local_point)
-    return spawn_area_to_use.to_global(local_point)
+  var bounds := area.get_aabb()
+  MyLogger.debug("Spawner", "Selected spawn area: %s with bounds: %s" % [area.name, bounds])
+  var local_point := Vector3(
+    randf_range(bounds.position.x, bounds.end.x),
+    randf_range(bounds.position.y, bounds.end.y),
+    randf_range(bounds.position.z, bounds.end.z)
+  )
+  return area.to_global(local_point)
 
 func get_current_wave_number() -> int:
     return _current_wave_index + 1
