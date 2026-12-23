@@ -1,0 +1,5 @@
+# Use scripts/mutate.py so Godot runs in a disposable project with its own user://.
+project = "."
+runner = "gut"
+tests = "res://tests"
+exclude = ["external/*", "tests/*", "addons/*"]

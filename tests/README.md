@@ -1,6 +1,6 @@
 # GUT (Godot Unit Testing) Framework
 
-This project uses [GUT (Godot Unit Testing)](https://github.com/bitwes/Gut) v9.3.0 for automated testing.
+This project uses [GUT (Godot Unit Testing)](https://github.com/bitwes/Gut) v9.6.0 for automated testing.
 
 ## Installation
 
@@ -52,6 +52,48 @@ The easiest way to run tests is using the provided script:
 
 On Linux the script isolates Save Slots and settings in a temporary directory
 for each run. Running GUT directly or through the editor can delete local Save Slots.
+
+### Focused mutation tests
+
+Use `scripts/mutate.py` to run [gdmutant](https://github.com/kphutt/gdmutant)
+on Linux. The wrapper runs GUT in a temporary copy of the current project and
+its imported assets, with a private `user://` for Save Slots and settings.
+Running gdmutant directly can edit the checkout and use real Save Slots.
+
+From the project root, install the pinned tool with Python 3.12+:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r scripts/requirements-mutation.txt
+```
+
+Preview automatically generated mutations without starting Godot:
+
+```bash
+.venv/bin/python scripts/mutate.py Stages/Scenarios/scenario.gd --dry-run
+```
+
+For a real run, import the game first and put `godot` on `PATH`. Start with
+one shard (a fraction of the mutations), since each mutation runs tests again:
+
+```bash
+mkdir -p artifacts
+.venv/bin/python scripts/mutate.py Stages/Scenarios/scenario.gd \
+  --test tests/integration/test_scenario_completion_flow.gd \
+  --shard 1/50 --html artifacts/scenario.html --json artifacts/scenario.json
+```
+
+Pass project-relative `.gd` files and repeat `--test` for additional GUT suites.
+Remove `--shard` to run the full selection. Use `--since HEAD` for local edits
+or `--since origin/main` for changed lines on a branch. `--coverage-analysis
+per-file` can narrow each mutation to relevant suites. `--jobs 2` runs two
+workers, each with an additional project copy.
+
+Review **survived** changes for gaps or equivalent behavior. gdmutant counts
+timeouts toward the mutation score; inspect them separately before assuming a
+test caught the change. A completed run exits 0 even with surviving mutations.
+Exit 1 indicates baseline or coverage verification failure; 2 indicates a setup
+or input error. Run the wrapper tests with `.venv/bin/python tests/tools/test_mutate.py`.
 
 ### From Godot Editor
 
