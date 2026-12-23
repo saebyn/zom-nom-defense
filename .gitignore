@@ -22,3 +22,6 @@ artifacts/
 
 # Generated test reports
 test-results.xml
+
+# Local mutation testing environment
+.venv/

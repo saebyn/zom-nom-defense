@@ -74,6 +74,10 @@ func test_earn_xp_increases_total():
   # Assert
   assert_eq(CurrencyManager.current_xp, initial_xp + 25, "XP should increase by 25")
 
+func test_negative_xp_is_not_awarded():
+  CurrencyManager.earn_xp(-50)
+  assert_eq(CurrencyManager.get_xp(), 0)
+
 func test_level_up_occurs_at_xp_threshold():
   # Arrange
   CurrencyManager.current_level = 1

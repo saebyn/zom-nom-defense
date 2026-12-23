@@ -1,173 +1,126 @@
 extends GutTest
 
-## Integration test for the complete scenario victory and progression flow
-## Tests the interaction between GameManager, ScenarioManager, and victory conditions
-##
-## Architecture note: 
-## - Scenario class calls ScenarioManager.mark_scenario_complete() when victory occurs
-## - GameManager tracks current scenario ID and game state
-## - VictoryMenu UI responds to VICTORY state for display only (no game logic)
+const SLOT := 9
+const UNLOCK_ALL := "zom_nom_defense/debug/unlock_all_scenarios"
+const CAMPAIGN := [
+  {"id": "scenario_1", "next": "scenario_2", "bonus": 50, "player_level": 1, "xp": 60},
+  {"id": "scenario_2", "next": "scenario_4", "bonus": 100, "player_level": 2, "xp": 70},
+  {"id": "scenario_4", "next": "", "bonus": 50, "player_level": 2, "xp": 130},
+]
+var previous_unlock_all: bool
 
-const UNLOCK_ALL_SCENARIOS := "zom_nom_defense/debug/unlock_all_scenarios"
 
-var _previous_unlock_all: bool
-var initial_completed_scenarios: Array[String] = []
+func before_each() -> void:
+  process_mode = Node.PROCESS_MODE_ALWAYS
+  previous_unlock_all = ProjectSettings.get_setting(UNLOCK_ALL, false)
+  ProjectSettings.set_setting(UNLOCK_ALL, false)
+  SaveManager.delete_save_slot(SLOT)
+  assert_true(SaveManager.create_new_game(SLOT))
 
-func before_each():
-  # Save the initial state
-  _previous_unlock_all = ProjectSettings.get_setting(UNLOCK_ALL_SCENARIOS, false)
-  ProjectSettings.set_setting(UNLOCK_ALL_SCENARIOS, false)
-  initial_completed_scenarios = ScenarioManager.completed_scenarios.duplicate()
-  
-  # Reset to a known state
-  ScenarioManager.completed_scenarios.clear()
-  ScenarioManager.scenario_best_times.clear()
-  
-  # Reset state
+
+func after_each() -> void:
+  GameManager.abandon_scenario_attempt()
+  GameManager.resume_game()
   GameManager.set_game_state(GameManager.GameState.MAIN_MENU)
   ScenarioManager.clear_current_scenario()
+  ScenarioManager.reset_attempt()
+  SaveManager.delete_save_slot(SLOT)
+  for system in SaveManager.managed_systems:
+    system.reset_data()
+  ProjectSettings.set_setting(UNLOCK_ALL, previous_unlock_all)
 
-func after_each():
-  # Restore original state
-  ProjectSettings.set_setting(UNLOCK_ALL_SCENARIOS, _previous_unlock_all)
-  ScenarioManager.completed_scenarios = initial_completed_scenarios.duplicate()
-  ScenarioManager.clear_current_scenario()
-  GameManager.set_game_state(GameManager.GameState.MAIN_MENU)
 
-func test_scenario_id_is_set_when_starting_scenario():
-  # Arrange
-  var scenario_id = "scenario_1"
-  
-  # Act
-  ScenarioManager.set_current_scenario_id(scenario_id)
-  
-  # Assert
-  assert_eq(ScenarioManager.get_current_scenario_id(), scenario_id, "Scenario ID should be set correctly")
-
-func test_victory_marks_scenario_complete():
-  # This test verifies the complete flow:
-  # 1. Set current scenario ID (simulates scenario selection)
-  # 2. Trigger victory state
-  # 3. Verify scenario is marked as complete
-  # Arrange
-  var scenario_id = "scenario_1"
-  ScenarioManager.set_current_scenario_id(scenario_id)
-  assert_false(ScenarioManager.is_scenario_completed(scenario_id), "Scenario should not be completed initially")
-  
-  # Act
-  ScenarioManager.mark_scenario_complete(scenario_id)
-  
-  # Assert
-  assert_true(ScenarioManager.is_scenario_completed(scenario_id), "Scenario should be marked as complete")
-  assert_has(ScenarioManager.completed_scenarios, scenario_id, "Scenario ID should be in completed_scenarios array")
-
-func test_completing_scenario_1_unlocks_scenario_2():
-  # Arrange
-  assert_true(ScenarioManager.is_scenario_unlocked("scenario_1"), "Scenario 1 should always be unlocked")
-  assert_false(ScenarioManager.is_scenario_unlocked("scenario_2"), "Scenario 2 should be locked initially")
-  
-  # Act
-  ScenarioManager.set_current_scenario_id("scenario_1")
-  ScenarioManager.mark_scenario_complete("scenario_1")
-  
-  # Assert
-  assert_true(ScenarioManager.is_scenario_unlocked("scenario_2"), "Scenario 2 should be unlocked after completing scenario 1")
-
-func test_scenario_completion_records_time():
-  # Arrange
-  var scenario_id = "scenario_1"
-  var completion_time = 120.5
-  ScenarioManager.set_current_scenario_id(scenario_id)
-  
-  # Act
-  ScenarioManager.mark_scenario_complete(scenario_id, completion_time)
-  
-  # Assert
-  assert_true(ScenarioManager.is_scenario_completed(scenario_id), "Scenario should be completed")
-  assert_eq(ScenarioManager.get_best_time(scenario_id), completion_time, "Best time should be recorded")
-
-func test_better_time_updates_best_time():
-  # Arrange
-  var scenario_id = "scenario_1"
-  ScenarioManager.set_current_scenario_id(scenario_id)
-  ScenarioManager.mark_scenario_complete(scenario_id, 150.0)
-  
-  # Act - complete with better time
-  ScenarioManager.mark_scenario_complete(scenario_id, 100.0)
-  
-  # Assert
-  assert_eq(ScenarioManager.get_best_time(scenario_id), 100.0, "Best time should be updated to faster time")
-
-func test_worse_time_does_not_update_best_time():
-  # Arrange
-  var scenario_id = "scenario_1"
-  ScenarioManager.set_current_scenario_id(scenario_id)
-  ScenarioManager.mark_scenario_complete(scenario_id, 100.0)
-  
-  # Act - complete with worse time
-  ScenarioManager.mark_scenario_complete(scenario_id, 150.0)
-  
-  # Assert
-  assert_eq(ScenarioManager.get_best_time(scenario_id), 100.0, "Best time should remain the faster time")
-
-func test_scenario_id_persists_across_state_changes():
-  # Arrange
-  var scenario_id = "scenario_1"
-  
-  # Act
-  ScenarioManager.set_current_scenario_id(scenario_id)
+func _start_scenario(id: String) -> Stage_Scenario:
+  GameManager.resume_game()
+  ScenarioManager.set_current_scenario_id(id)
+  GameManager.begin_scenario_attempt()
   GameManager.set_game_state(GameManager.GameState.PLAYING)
-  GameManager.set_game_state(GameManager.GameState.VICTORY)
-  
-  # Assert
-  assert_eq(ScenarioManager.get_current_scenario_id(), scenario_id, "Scenario ID should persist across state changes")
+  var scenario: Stage_Scenario = ScenarioManager.instantiate_scenario()
+  scenario.process_mode = Node.PROCESS_MODE_PAUSABLE
+  # Keep the authored Waves and their real timers, skipping only combat and delays.
+  scenario.enemy_spawner.initial_spawn_delay = 0.0
+  for child in scenario.enemy_spawner.get_children():
+    if child is System_Wave:
+      child.start_delay = 0.0
+      child.duration = 0.05
+      child.enemy_counts.fill(0)
+  add_child_autofree(scenario)
+  if id == "scenario_1":
+    # The opening conversation pauses play. Its textbox appears before the
+    # threaded portrait load finishes; closing it early frees the portrait's parent.
+    await wait_until(_intro_ready, 4.0)
+    await Dialogic.end_timeline(true)
+    GameManager.resume_game()
+  return scenario
 
-func test_sequential_scenario_unlocking():
-  # Test that scenarios unlock sequentially as previous scenarios are completed
-  # Initially only scenario 1 should be unlocked
-  assert_true(ScenarioManager.is_scenario_unlocked("scenario_1"), "Scenario 1 should be unlocked")
-  assert_false(ScenarioManager.is_scenario_unlocked("scenario_2"), "Scenario 2 should be locked")
-  assert_false(ScenarioManager.is_scenario_unlocked("scenario_4"), "Scenario 4 should be locked")
-  
-  # Complete scenario 1
-  ScenarioManager.set_current_scenario_id("scenario_1")
-  ScenarioManager.mark_scenario_complete("scenario_1")
-  
-  # Now scenario 2 should be unlocked
-  assert_true(ScenarioManager.is_scenario_unlocked("scenario_2"), "Scenario 2 should be unlocked after completing scenario 1")
-  assert_false(ScenarioManager.is_scenario_unlocked("scenario_4"), "Scenario 4 should still be locked")
-  
-  # Complete scenario 2
-  ScenarioManager.set_current_scenario_id("scenario_2")
-  ScenarioManager.mark_scenario_complete("scenario_2")
-  
-  # Now scenario 4 should be unlocked
-  assert_true(ScenarioManager.is_scenario_unlocked("scenario_4"), "Scenario 4 should be unlocked after completing scenario 2")
 
-func test_game_manager_returns_empty_string_when_no_scenario_set():
-  # Arrange - no scenario ID set
-  # Assert
-  assert_eq(ScenarioManager.get_current_scenario_id(), "", "Should return empty string when no scenario is set")
+func _intro_ready() -> bool:
+  if not GameManager.is_paused() or not Dialogic.Styles.has_active_layout_node():
+    return false
+  var layout: Node = Dialogic.Styles.get_layout_node()
+  return not layout.find_children("*", "DialogicPortrait", true, false).is_empty()
 
-func test_scenario_completion_signal_is_emitted():
-  # Arrange
-  var scenario_id := "scenario_1"
+
+func test_campaign_unlocks_each_successor_at_victory_and_after_reload() -> void:
   watch_signals(ScenarioManager)
-  
-  # Act
-  ScenarioManager.mark_scenario_complete(scenario_id)
-  
-  # Assert
-  assert_signal_emitted(ScenarioManager, "scenario_completed", "scenario_completed signal should be emitted")
-  assert_signal_emitted_with_parameters(ScenarioManager, "scenario_completed", [scenario_id])
+  for entry in CAMPAIGN:
+    var id: String = entry.id
+    var successor: String = entry.next
+    assert_true(ScenarioManager.is_scenario_unlocked(id), id)
+    assert_false(ScenarioManager.is_scenario_completed(id), id)
+    if successor:
+      assert_false(ScenarioManager.is_scenario_unlocked(successor), successor)
+    var scenario := await _start_scenario(id)
+    # Each clear converts 20 Scrap to 10 XP. Campfire Survivors also crosses
+    # the first Player Level threshold, carrying the remainder into Pool Party.
+    CurrencyManager.earn_scrap(20)
+    GameManager.game_state_changed.connect(func(state):
+      assert_eq(state, GameManager.GameState.VICTORY, id)
+      assert_true(ScenarioManager.is_scenario_completed(id), id)
+      assert_eq(ScenarioManager.get_next_unlocked_scenario_id(id), successor, id)
+    , CONNECT_ONE_SHOT)
+    # wait_for_signal watches every signal on its source until teardown. The
+    # campaign frees each Enemy Spawner before loading the next Scenario.
+    assert_true(await wait_until(func(): return GameManager.current_state == GameManager.GameState.VICTORY, 4.0), id)
+    assert_eq(ScenarioManager.get_current_wave(), scenario.enemy_spawner.get_total_waves(), id)
+    var stats := ScenarioManager.last_scenario_stats
+    assert_eq(stats.get("scenario_id"), id)
+    assert_eq(stats.get("bonus_xp_earned"), entry.bonus, id)
+    assert_eq(stats.get("xp_gained_from_conversion"), 10, id)
+    assert_true(stats.get("is_new_record", false), id)
+    var elapsed := scenario.get_elapsed_time()
+    assert_gt(elapsed, 0.0, id)
+    assert_eq(stats.get("completion_time"), elapsed, id)
+    assert_eq(CurrencyManager.get_level(), entry.player_level, id)
+    assert_eq(CurrencyManager.get_xp(), entry.xp, id)
+    assert_signal_emitted_with_parameters(ScenarioManager, "scenario_completed", [id])
+    if successor:
+      assert_signal_emitted_with_parameters(ScenarioManager, "scenario_unlocked", [successor])
+    scenario.free()
+    ScenarioManager.clear_current_scenario()
+    assert_true(SaveManager.load_save_slot(SLOT))
+    assert_true(ScenarioManager.is_scenario_completed(id), id)
+    assert_eq(ScenarioManager.get_next_unlocked_scenario_id(id), successor, id)
+    assert_almost_eq(ScenarioManager.get_best_time(id), elapsed, 0.00001, id)
+    assert_eq(CurrencyManager.get_level(), entry.player_level, id)
+    assert_eq(CurrencyManager.get_xp(), entry.xp, id)
 
-func test_scenario_unlocked_signal_is_emitted():
-  # Arrange
-  watch_signals(ScenarioManager)
-  
-  # Act - Complete scenario 1 which should unlock scenario 2
-  ScenarioManager.mark_scenario_complete("scenario_1")
-  
-  # Assert
-  assert_signal_emitted(ScenarioManager, "scenario_unlocked", "scenario_unlocked signal should be emitted")
-  assert_signal_emitted_with_parameters(ScenarioManager, "scenario_unlocked", ["scenario_2"])
+
+func test_nonpositive_bonus_only_awards_xp_from_scrap(bonus = use_parameters([0, -50])) -> void:
+  var scenario := await _start_scenario("scenario_2")
+  scenario.completion_bonus_xp = bonus
+  CurrencyManager.earn_scrap(60)
+  assert_true(await wait_for_signal(scenario.enemy_spawner.all_waves_completed, 4.0))
+  assert_eq(ScenarioManager.last_scenario_stats.get("bonus_xp_earned"), 0)
+  assert_eq(ScenarioManager.last_scenario_stats.get("xp_gained_from_conversion"), 30)
+  assert_eq(CurrencyManager.get_xp(), 30)
+
+
+func test_missing_scenario_id_still_reaches_victory_without_a_bogus_record() -> void:
+  var scenario := await _start_scenario("scenario_2")
+  ScenarioManager.clear_current_scenario()
+  assert_true(await wait_for_signal(scenario.enemy_spawner.all_waves_completed, 4.0))
+  assert_eq(GameManager.current_state, GameManager.GameState.VICTORY)
+  assert_true(SaveManager.load_save_slot(SLOT))
+  assert_true(ScenarioManager.completed_scenarios.is_empty())
+  assert_true(ScenarioManager.scenario_best_times.is_empty())
