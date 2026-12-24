@@ -3,6 +3,7 @@ extends GutTest
 const SCRAP_PICKUP_SCENE := preload("res://Entities/Scrap/pile_of_boxes.tscn")
 const SURVIVOR_SCENE := preload("res://Entities/Survivors/Templates/base_survivor/survivor.tscn")
 const BASIC_ENEMY := preload("res://Config/Enemies/basic_zombie.tres")
+const SPRINTER_ENEMY := preload("res://Config/Enemies/sprinter_zombie.tres")
 const TANK_ENEMY := preload("res://Config/Enemies/tank_zombie.tres")
 const WALL_TYPE := preload("res://Config/Buildings/wall.tres")
 const TURRET_TYPE := preload("res://Config/Buildings/turret.tres")
@@ -44,6 +45,30 @@ func after_each() -> void:
   SurvivorNameManager.load_data(_previous_profiles)
   GameManager.set_game_speed(_previous_speed)
   get_tree().paused = _previous_pause
+
+
+func test_sprinter_finishes_the_remaining_burst_after_pause(speed = use_parameters([1.0, 4.0])) -> void:
+  _world.process_mode = Node.PROCESS_MODE_PAUSABLE
+  GameManager.set_game_speed(speed)
+  _add_survivor(Vector3(0, 0, 16))
+  var attack := _spawn_enemy(SPRINTER_ENEMY, Vector3(0, 0, -16), true)
+  var sprinter := attack.get_parent() as CharacterBody3D
+  var sprint: Component_Sprint = sprinter.get_node("Component_Sprint")
+  sprint.sprint_chance = 1.0
+  assert_true(await wait_until(func(): return sprint.is_sprinting, 4.0))
+  await wait_seconds(0.25)
+
+  GameManager.pause_game()
+  var paused_at := sprinter.position
+  await get_tree().create_timer(1.0).timeout
+  assert_eq(sprinter.position, paused_at)
+  assert_true(sprint.is_sprinting, "The burst must not expire while paused")
+
+  GameManager.resume_game()
+  await wait_seconds(0.15)
+  assert_almost_eq(sprinter.get_real_velocity().length(), 12.0, 0.01, "Resume at sprint speed")
+  await wait_seconds(0.45)
+  assert_almost_eq(sprinter.get_real_velocity().length(), 4.0, 0.01, "Finish the original burst")
 
 
 func test_enemy_beside_the_car_hits_only_the_car(

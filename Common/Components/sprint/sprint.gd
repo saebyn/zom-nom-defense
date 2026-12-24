@@ -31,7 +31,7 @@ func _start_sprint() -> void:
   is_sprinting = true
   original_speed = get_parent().movement_speed
   get_parent().movement_speed = original_speed * sprint_speed_multiplier
-  await get_tree().create_timer(sprint_duration).timeout
+  await get_tree().create_timer(sprint_duration, false).timeout
   _end_sprint()
 
 
