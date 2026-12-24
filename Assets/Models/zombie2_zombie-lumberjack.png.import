@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbuhprpmvg1xn"
-path="res://.godot/imported/zombie2_zombie-lumberjack.png-586a7b9e0f942e062529100b3f008890.ctex"
+path.s3tc="res://.godot/imported/zombie2_zombie-lumberjack.png-586a7b9e0f942e062529100b3f008890.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0bcc8070b6e5d2a5b71f8d6a4a4b4ec0"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://Assets/Models/zombie2_zombie-lumberjack.png"
-dest_files=["res://.godot/imported/zombie2_zombie-lumberjack.png-586a7b9e0f942e062529100b3f008890.ctex"]
+dest_files=["res://.godot/imported/zombie2_zombie-lumberjack.png-586a7b9e0f942e062529100b3f008890.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

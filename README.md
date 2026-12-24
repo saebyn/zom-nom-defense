@@ -85,7 +85,16 @@ Move the pointer with the right stick. Aim at a zombie and press **A / Cross** t
 
 In menus, use the D-pad to move focus or the right stick to point and **A / Cross** to click. Hold it to drag. Use the bumpers to switch Settings tabs. **Settings → Controller** and **Settings → Keybindings** can be changed and reset separately.
 
-For development, enable `zom_nom_defense/debug/enable_tools` in Project Settings to make Test Scenario available in Scenario Select.
+### Debug tools
+
+Enable `zom_nom_defense/debug/enable_tools` in Project Settings to make Test Scenario available in Scenario Select. During any Scenario, point at the ground and use these shortcuts to spawn a zombie at the cursor:
+
+| Shortcut | Zombie |
+|---|---|
+| Z | Basic |
+| Ctrl+Z | Sprinter |
+| Shift+Z | Tank |
+| Alt+Z | Boss |
 
 ### Running Tests
 
