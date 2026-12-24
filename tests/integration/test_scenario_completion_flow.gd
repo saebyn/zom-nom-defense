@@ -44,6 +44,10 @@ func _start_scenario(id: String) -> Stage_Scenario:
       child.start_delay = 0.0
       child.duration = 0.05
       child.enemy_counts.fill(0)
+      # Grouped Waves derive their Enemy counts from the schedule on startup.
+      for group in child.get_children():
+        if group is System_WaveGroup:
+          group.spawn_times.clear()
   add_child_autofree(scenario)
   if id == "scenario_1":
     # The opening conversation pauses play. Its textbox appears before the
