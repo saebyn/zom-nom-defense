@@ -84,17 +84,28 @@ func test_initial_test_scenario_paths_reach_the_survivor_before_building() -> vo
 
 func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
   var viewport := SubViewport.new()
+  viewport.size = Vector2i(1280, 720)
   viewport.own_world_3d = true
   add_child_autofree(viewport)
   var main := preload("res://Stages/Game/main/main.tscn").instantiate()
   var region: NavigationRegion3D = main.get_node("NavigationRegion3D")
+  var rig: Main_CameraController = main.get_node("CameraRig")
+  main.remove_child(rig)
   main.remove_child(region)
   main.free()
   viewport.add_child(region)
   var scenario := preload("res://Stages/Scenarios/scenario_pool_party.tscn").instantiate()
+  viewport.add_child(rig)
+  rig.input_enabled = false
+  rig.position = scenario.initial_camera_focus.position
+  rig.position.y = 0.0
   var approaches: Array[Vector3] = []
   for area in scenario.enemy_spawner.spawn_areas:
-    approaches.append(scenario.enemy_spawner.transform * area.position)
+    var surface: Transform3D = scenario.enemy_spawner.transform * area.transform
+    approaches.append(surface.origin)
+    for corner in 8:
+      var point: Vector3 = surface * area.get_aabb().get_endpoint(corner)
+      assert_false(rig.camera.is_position_in_frustum(point), "%s should spawn outside the opening view" % area.name)
   scenario.set_script(null)
   scenario.get_node("System_EnemySpawner").free()
   scenario.get_node("MainHouseYard/Fence/Building9").free()
@@ -112,7 +123,7 @@ func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
   var fence := scenario.get_node("MainHouseYard/Fence").get_children()
   assert_false(approaches.is_empty())
   for spawn in approaches:
-    _assert_short_yard_approach(map, spawn, fence)
+    _assert_yard_approach(map, spawn, fence)
     for survivor in scenario.get_children():
       if not survivor.is_in_group("survivors"):
         continue
@@ -130,7 +141,7 @@ func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
     "An Enemy must physically fit through the back door on the route inside")
 
 
-func _assert_short_yard_approach(map: RID, spawn: Vector3, fence: Array[Node]) -> void:
+func _assert_yard_approach(map: RID, spawn: Vector3, fence: Array[Node]) -> void:
   var zombie := preload("res://Config/Enemies/basic_zombie.tres")
   var nearest: Node3D = fence[0]
   for section in fence:
@@ -145,10 +156,6 @@ func _assert_short_yard_approach(map: RID, spawn: Vector3, fence: Array[Node]) -
     return
   assert_lt(route[0].distance_to(spawn), 1.0, "Spawn on walkable ground at %v" % spawn)
   assert_lt(route[-1].distance_to(nearest.global_position), zombie.building_attack_range)
-  var distance := 0.0
-  for i in range(1, route.size()):
-    distance += route[i - 1].distance_to(route[i])
-  assert_lt(distance / zombie.speed, 20.0, "An ordinary Zombie should have a short route from %v" % spawn)
 
 
 func test_scenario_fences_and_gates_reopen_when_destroyed() -> void:

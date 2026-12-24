@@ -85,36 +85,50 @@ The design leans into increasingly silly survivor setups.
 
 ### Pool Party pacing
 
-Pool Party is the third Scenario but uses `scenario_4` in Save Slots. Wave 1 sends
-Frail and ordinary Zombies toward the west gate. Wave 2 adds northern approaches,
-Wave 3 adds southern approaches, and Wave 4 also uses the street east of the house.
+Pool Party is the third Scenario but uses `scenario_4` in Save Slots. Spawn areas
+sit beyond neighboring houses to keep Zombies from appearing in the opening
+camera view. Wave 1 sends Frail and ordinary Zombies from the west. Wave 2 adds
+northern approaches and Wave 3 adds southern approaches.
 
-The first spawn is at 18.25 seconds, giving about 31 seconds before gate contact.
+The first spawn is at 18.25 seconds. The walk from SpawnArea6 takes about 89 seconds.
 The four Scrap Pickups yield 120 Scrap in 12 clicks. With the Tech unlocked, one
 Overcharger and three Scrap Shooters cost 70 Scrap. Space the Scrap Shooters in
 an arc within 15 m of the Overcharger to boost all three.
 
-Travel times in gameplay seconds, excluding the Wave's setup time:
+#### Wave 4
 
-| Spawn area | Original | Closer approach |
-|---|---:|---:|
-| SpawnArea1 | 122.8 | 10.0 |
-| SpawnArea2 | 104.7 | 16.5 |
-| SpawnArea3 | 127.9 | 10.3 |
-| SpawnArea4 | 130.2 | 5.6 |
-| SpawnArea5 | 130.6 | 14.7 |
-| SpawnArea6 | 140.3 | 12.7 |
-| SpawnArea7 | 88.8 | 17.5 |
-| SpawnArea8 | 73.3 | 21.4 |
+The first southern Zombies and two flanking Sprinters reach the property around
+40 seconds into the Wave. The main push brings three ordinary Zombies, a Tank
+and a Sprinter from each of three directions around 85–90 seconds. A Boss
+leaves the west approach at 46 seconds to join them, bringing Wave 4 to 23 Zombies.
+Each group specifies departures in gameplay seconds from Wave start. Slower Zombies
+on longer routes leave first. Allow for travel after the last spawn at 72 seconds.
+
+| Approach | Ordinary Zombie travel (seconds) |
+|---|---:|
+| SpawnArea1 (south) | 35.7 |
+| SpawnArea2 (east) | 85.9 |
+| SpawnArea3 | 93.7 |
+| SpawnArea4 | 77.5 |
+| SpawnArea5 (west) | 78.1 |
+| SpawnArea6 | 89.3 |
+| SpawnArea7 | 87.8 |
+| SpawnArea8 | 120.5 |
 
 These are sample runs with the initial navigation bake and no player-built
 Buildings. Start an ordinary Zombie at each area center and time it until it
 comes within melee range of the yard fence or crosses into the yard through the
 house (X = 72.5). Survivor choice and steering can change the route.
 
+**Boss playtest:** The Boss adds pressure during the three-sided push. In three paired
+headless simulations with 18 Scrap Shooters, five Overchargers, three fence
+breaches and no player attacks, adding a western Boss at 46 seconds raised
+Survivor losses from 5 to 9 across the runs, including one Game Over. The Boss
+reached the property during the main push and left less room to recover.
+
 ### Enemy Variety
 
-**Partially implemented**. Campfire Survivors includes a Boss. Campfire Survivors and Pool Party use Sprinters and Tanks. The Scout is not used in the normal campaign. Armored and Swarm enemy types do not exist.
+**Partially implemented**. Campfire Survivors and Pool Party use Sprinters, Tanks and a Boss. The Scout is not used in the normal campaign. Armored and Swarm enemy types do not exist.
 
 ### Alternate Modes
 

@@ -4,6 +4,7 @@
 [ext_resource type="Environment" uid="uid://by1cjo5atvfiq" path="res://Config/Environments/daytime_pool_party.tres" id="2_8hvwh"]
 [ext_resource type="Script" uid="uid://du3d1fs80prdm" path="res://Common/Systems/spawner/enemy_spawner.gd" id="2_auxw8"]
 [ext_resource type="Script" uid="uid://b7jdk6preu1s4" path="res://Common/Systems/spawner/wave.gd" id="3_hr72d"]
+[ext_resource type="Script" uid="uid://dwcfwpgrnomg4" path="res://Common/Systems/spawner/wave_group.gd" id="3_group"]
 [ext_resource type="Script" uid="uid://cwlmpp53reghf" path="res://Config/Ambience/ambience.gd" id="3_mkuf8"]
 [ext_resource type="Script" uid="uid://veme7gd0dvne" path="res://Config/Enemies/enemy_type_resource.gd" id="4_g2fbs"]
 [ext_resource type="Resource" uid="uid://d0dd6jvi78dmh" path="res://Config/Ambience/clock.tres" id="4_gv1kx"]
@@ -14,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://b1yehhqyw2nfo" path="res://Entities/Survivors/Templates/base_survivor/survivor.tscn" id="7_536ra"]
 [ext_resource type="Material" uid="uid://clk2lix435g5n" path="res://Assets/Materials/grass.tres" id="7_s5o1u"]
 [ext_resource type="Resource" uid="uid://2veg5d3ki7h4" path="res://Config/Enemies/tank_zombie.tres" id="7_tank"]
+[ext_resource type="Resource" uid="uid://b07wewlgyi6ur" path="res://Config/Enemies/boss_zombie.tres" id="8_boss"]
 [ext_resource type="Material" uid="uid://b80m8n51hna4r" path="res://Assets/Textures/survivorFemaleA.material" id="8_1rvch"]
 [ext_resource type="Material" uid="uid://e2ebugibvdmg" path="res://Assets/Textures/survivorMaleB.material" id="9_536ra"]
 [ext_resource type="PackedScene" uid="uid://c1npckg8ytpnx" path="res://Stages/Scenarios/scenario_3/main_house.tscn" id="13_gv1kx"]
@@ -193,7 +195,7 @@ visible = false
 mesh = SubResource("PlaneMesh_cnlq6")
 
 [node name="Wave1" type="Node3D" parent="System_EnemySpawner" unique_id=1143871763 node_paths=PackedStringArray("spawn_areas")]
-editor_description = "Allow time to harvest the four Scrap Pickups and build by the west gate. The first Zombie reaches the gate about 30 seconds into play."
+editor_description = "Allow time to harvest the four Scrap Pickups and build by the west gate."
 script = ExtResource("3_hr72d")
 duration = 42.0
 spawn_areas = [NodePath("../SpawnArea6")]
@@ -223,13 +225,71 @@ spawn_interval = 1.5
 metadata/_custom_type_script = "uid://b7jdk6preu1s4"
 
 [node name="Wave4" type="Node3D" parent="System_EnemySpawner" unique_id=765205088]
+editor_description = "The first southern Zombies and flanking Sprinters arrive around 40s. The three mixed groups and the western Boss converge around 85–90s."
 script = ExtResource("3_hr72d")
-duration = 24.0
+duration = 75.0
 start_delay = 5.0
-enemy_types = Array[ExtResource("4_g2fbs")]([ExtResource("5_x75pt"), ExtResource("6_sprinter"), ExtResource("7_tank")])
-enemy_counts = Array[int]([14, 5, 3])
-spawn_interval = 1.0
 metadata/_custom_type_script = "uid://b7jdk6preu1s4"
+
+[node name="EastZombies" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+script = ExtResource("3_group")
+spawn_area = NodePath("../../SpawnArea2")
+enemy_type = ExtResource("5_x75pt")
+spawn_times = PackedFloat32Array(0, 3, 6)
+
+[node name="EastTank" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+script = ExtResource("3_group")
+spawn_area = NodePath("../../SpawnArea2")
+enemy_type = ExtResource("7_tank")
+spawn_times = PackedFloat32Array(16)
+
+[node name="EastSprinters" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+script = ExtResource("3_group")
+spawn_area = NodePath("../../SpawnArea2")
+enemy_type = ExtResource("6_sprinter")
+spawn_times = PackedFloat32Array(8, 54)
+
+[node name="WestZombies" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+script = ExtResource("3_group")
+spawn_area = NodePath("../../SpawnArea5")
+enemy_type = ExtResource("5_x75pt")
+spawn_times = PackedFloat32Array(6, 9, 12)
+
+[node name="WestTank" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+script = ExtResource("3_group")
+spawn_area = NodePath("../../SpawnArea5")
+enemy_type = ExtResource("7_tank")
+spawn_times = PackedFloat32Array(20)
+
+[node name="WestSprinters" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+script = ExtResource("3_group")
+spawn_area = NodePath("../../SpawnArea5")
+enemy_type = ExtResource("6_sprinter")
+spawn_times = PackedFloat32Array(9, 56)
+
+[node name="WestBoss" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+script = ExtResource("3_group")
+spawn_area = NodePath("../../SpawnArea5")
+enemy_type = ExtResource("8_boss")
+spawn_times = PackedFloat32Array(46)
+
+[node name="SouthZombies" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+script = ExtResource("3_group")
+spawn_area = NodePath("../../SpawnArea1")
+enemy_type = ExtResource("5_x75pt")
+spawn_times = PackedFloat32Array(0, 4, 8, 18, 24, 48, 51, 54)
+
+[node name="SouthTank" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+script = ExtResource("3_group")
+spawn_area = NodePath("../../SpawnArea1")
+enemy_type = ExtResource("7_tank")
+spawn_times = PackedFloat32Array(56)
+
+[node name="SouthSprinter" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+script = ExtResource("3_group")
+spawn_area = NodePath("../../SpawnArea1")
+enemy_type = ExtResource("6_sprinter")
+spawn_times = PackedFloat32Array(72)
 
 [node name="Survivor1" parent="." unique_id=1795138384 instance=ExtResource("7_536ra")]
 transform = Transform3D(0.007888377, 0, -0.99997, 0, 1, 0, 0.99997, 0, 0.007888377, 73.94321, 0.16178703, 2.7123528)
