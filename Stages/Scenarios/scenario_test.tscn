@@ -14,15 +14,15 @@
 [ext_resource type="Material" uid="uid://b80m8n51hna4r" path="res://Assets/Textures/survivorFemaleA.material" id="26_3p75d"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_o7r5u"]
-size = Vector3(1000, 0.1, 1000)
+size = Vector3(400, 0.1, 400)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0dvov"]
 vertex_color_use_as_albedo = true
 albedo_color = Color(0.173887, 0.202016, 0.0856823, 1)
 normal_enabled = true
 
-[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_7i27l"]
-data = PackedVector3Array(-500, 0.05, 500, 500, 0.05, 500, -500, -0.05, 500, 500, 0.05, 500, 500, -0.05, 500, -500, -0.05, 500, 500, 0.05, -500, -500, 0.05, -500, 500, -0.05, -500, -500, 0.05, -500, -500, -0.05, -500, 500, -0.05, -500, 500, 0.05, 500, 500, 0.05, -500, 500, -0.05, 500, 500, 0.05, -500, 500, -0.05, -500, 500, -0.05, 500, -500, 0.05, -500, -500, 0.05, 500, -500, -0.05, -500, -500, 0.05, 500, -500, -0.05, 500, -500, -0.05, -500, 500, 0.05, 500, -500, 0.05, 500, 500, 0.05, -500, -500, 0.05, 500, -500, 0.05, -500, 500, 0.05, -500, -500, -0.05, 500, 500, -0.05, 500, -500, -0.05, -500, 500, -0.05, 500, 500, -0.05, -500, -500, -0.05, -500)
+[sub_resource type="BoxShape3D" id="BoxShape3D_7i27l"]
+size = Vector3(400, 0.1, 400)
 
 [node name="scenario_test" type="Node3D" unique_id=1876264623 node_paths=PackedStringArray("enemy_spawner", "minimap_ground_regions")]
 script = ExtResource("1_rircw")
@@ -65,7 +65,7 @@ collision_layer = 17
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=537508032]
-shape = SubResource("ConcavePolygonShape3D_7i27l")
+shape = SubResource("BoxShape3D_7i27l")
 
 [node name="Survivor1" parent="." unique_id=959172171 instance=ExtResource("25_jmqwo")]
 transform = Transform3D(0.685158, 0, -0.728396, 0, 1, 0, 0.728396, 0, 0.685158, 3.86399, 0, -3.75701)

@@ -49,6 +49,39 @@ func test_short_buildings_block_their_centers_but_leave_room_to_pass() -> void:
     "The narrow Beacon leaves a path beyond its physical depth and the Enemy radius")
 
 
+func test_initial_test_scenario_paths_reach_the_survivor_before_building() -> void:
+  var viewport := SubViewport.new()
+  viewport.own_world_3d = true
+  add_child_autofree(viewport)
+  var main := preload("res://Stages/Game/main/main.tscn").instantiate()
+  var region: NavigationRegion3D = main.get_node("NavigationRegion3D")
+  main.remove_child(region)
+  main.free()
+  viewport.add_child(region)
+  var scenario := preload("res://Stages/Scenarios/scenario_test.tscn").instantiate()
+  var survivor: Vector3 = scenario.get_node("Survivor1").position
+  var area: MeshInstance3D = scenario.enemy_spawner.spawn_areas[0]
+  var bounds := area.transform * area.get_aabb()
+  # Keep the authored geometry without starting a Wave or assigning a Survivor profile.
+  scenario.set_script(null)
+  scenario.get_node("System_EnemySpawner").free()
+  scenario.get_node("Survivor1").free()
+  viewport.add_child(scenario)
+  var navigation := Main_NavigationController.new()
+  navigation.navigation_region = region
+  viewport.add_child(navigation)
+  assert_true(await navigation.prepare_initial_navigation())
+
+  # Check both nearby debug spawns and the furthest reaches of the Wave spawn area.
+  for spawn in [survivor + Vector3.FORWARD * 7.0, survivor + Vector3.FORWARD * 72.0,
+      bounds.position, bounds.end]:
+    var path := NavigationServer3D.map_get_path(region.get_navigation_map(), spawn, survivor, true)
+    assert_false(path.is_empty())
+    if not path.is_empty():
+      assert_lt(path[0].distance_to(spawn), 1.0, "Path should start at the Enemy at %v" % spawn)
+      assert_lt(path[-1].distance_to(survivor), 0.5, "Path should end at the Survivor")
+
+
 func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
   var viewport := SubViewport.new()
   viewport.own_world_3d = true
