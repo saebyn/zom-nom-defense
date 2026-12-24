@@ -128,9 +128,10 @@ func _load_visual_properties(resource: Resource_EnemyType) -> void:
 func _update_locomotion_animation() -> void:
   var actual_speed := get_real_velocity().length()
 
+  # A steady run at the threshold can measure slightly slower due to position rounding.
   if actual_speed < walk_speed_threshold:
     animation_state.travel(idle_animation_state)
-  elif actual_speed < run_speed_threshold:
+  elif actual_speed < run_speed_threshold - CMP_EPSILON:
     _set_walk_animation_playback_speed(actual_speed)
     animation_state.travel(walk_animation_state)
   else:
