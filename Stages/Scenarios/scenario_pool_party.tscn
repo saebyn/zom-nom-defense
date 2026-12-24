@@ -3,8 +3,8 @@
 [ext_resource type="Script" uid="uid://nv24k764rct" path="res://Stages/Scenarios/scenario.gd" id="1_amgde"]
 [ext_resource type="Environment" uid="uid://by1cjo5atvfiq" path="res://Config/Environments/daytime_pool_party.tres" id="2_8hvwh"]
 [ext_resource type="Script" uid="uid://du3d1fs80prdm" path="res://Common/Systems/spawner/enemy_spawner.gd" id="2_auxw8"]
-[ext_resource type="Script" uid="uid://b7jdk6preu1s4" path="res://Common/Systems/spawner/wave.gd" id="3_hr72d"]
 [ext_resource type="Script" uid="uid://dwcfwpgrnomg4" path="res://Common/Systems/spawner/wave_group.gd" id="3_group"]
+[ext_resource type="Script" uid="uid://b7jdk6preu1s4" path="res://Common/Systems/spawner/wave.gd" id="3_hr72d"]
 [ext_resource type="Script" uid="uid://cwlmpp53reghf" path="res://Config/Ambience/ambience.gd" id="3_mkuf8"]
 [ext_resource type="Script" uid="uid://veme7gd0dvne" path="res://Config/Enemies/enemy_type_resource.gd" id="4_g2fbs"]
 [ext_resource type="Resource" uid="uid://d0dd6jvi78dmh" path="res://Config/Ambience/clock.tres" id="4_gv1kx"]
@@ -15,8 +15,8 @@
 [ext_resource type="PackedScene" uid="uid://b1yehhqyw2nfo" path="res://Entities/Survivors/Templates/base_survivor/survivor.tscn" id="7_536ra"]
 [ext_resource type="Material" uid="uid://clk2lix435g5n" path="res://Assets/Materials/grass.tres" id="7_s5o1u"]
 [ext_resource type="Resource" uid="uid://2veg5d3ki7h4" path="res://Config/Enemies/tank_zombie.tres" id="7_tank"]
-[ext_resource type="Resource" uid="uid://b07wewlgyi6ur" path="res://Config/Enemies/boss_zombie.tres" id="8_boss"]
 [ext_resource type="Material" uid="uid://b80m8n51hna4r" path="res://Assets/Textures/survivorFemaleA.material" id="8_1rvch"]
+[ext_resource type="Resource" uid="uid://b07wewlgyi6ur" path="res://Config/Enemies/boss_zombie.tres" id="8_boss"]
 [ext_resource type="Material" uid="uid://e2ebugibvdmg" path="res://Assets/Textures/survivorMaleB.material" id="9_536ra"]
 [ext_resource type="PackedScene" uid="uid://c1npckg8ytpnx" path="res://Stages/Scenarios/scenario_3/main_house.tscn" id="13_gv1kx"]
 [ext_resource type="Material" uid="uid://c5c5m4jh77v7l" path="res://Assets/Materials/Road.tres" id="14_6mlwk"]
@@ -231,61 +231,61 @@ duration = 75.0
 start_delay = 5.0
 metadata/_custom_type_script = "uid://b7jdk6preu1s4"
 
-[node name="EastZombies" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+[node name="EastZombies" type="Node" parent="System_EnemySpawner/Wave4" unique_id=274116698 node_paths=PackedStringArray("spawn_area")]
 script = ExtResource("3_group")
 spawn_area = NodePath("../../SpawnArea2")
 enemy_type = ExtResource("5_x75pt")
 spawn_times = PackedFloat32Array(0, 3, 6)
 
-[node name="EastTank" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+[node name="EastTank" type="Node" parent="System_EnemySpawner/Wave4" unique_id=839132607 node_paths=PackedStringArray("spawn_area")]
 script = ExtResource("3_group")
 spawn_area = NodePath("../../SpawnArea2")
 enemy_type = ExtResource("7_tank")
 spawn_times = PackedFloat32Array(16)
 
-[node name="EastSprinters" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+[node name="EastSprinters" type="Node" parent="System_EnemySpawner/Wave4" unique_id=1318568030 node_paths=PackedStringArray("spawn_area")]
 script = ExtResource("3_group")
 spawn_area = NodePath("../../SpawnArea2")
 enemy_type = ExtResource("6_sprinter")
 spawn_times = PackedFloat32Array(8, 54)
 
-[node name="WestZombies" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+[node name="WestZombies" type="Node" parent="System_EnemySpawner/Wave4" unique_id=281713687 node_paths=PackedStringArray("spawn_area")]
 script = ExtResource("3_group")
 spawn_area = NodePath("../../SpawnArea5")
 enemy_type = ExtResource("5_x75pt")
 spawn_times = PackedFloat32Array(6, 9, 12)
 
-[node name="WestTank" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+[node name="WestTank" type="Node" parent="System_EnemySpawner/Wave4" unique_id=924543827 node_paths=PackedStringArray("spawn_area")]
 script = ExtResource("3_group")
 spawn_area = NodePath("../../SpawnArea5")
 enemy_type = ExtResource("7_tank")
 spawn_times = PackedFloat32Array(20)
 
-[node name="WestSprinters" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+[node name="WestSprinters" type="Node" parent="System_EnemySpawner/Wave4" unique_id=1892977615 node_paths=PackedStringArray("spawn_area")]
 script = ExtResource("3_group")
 spawn_area = NodePath("../../SpawnArea5")
 enemy_type = ExtResource("6_sprinter")
 spawn_times = PackedFloat32Array(9, 56)
 
-[node name="WestBoss" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+[node name="WestBoss" type="Node" parent="System_EnemySpawner/Wave4" unique_id=1781919403 node_paths=PackedStringArray("spawn_area")]
 script = ExtResource("3_group")
 spawn_area = NodePath("../../SpawnArea5")
 enemy_type = ExtResource("8_boss")
 spawn_times = PackedFloat32Array(46)
 
-[node name="SouthZombies" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+[node name="SouthZombies" type="Node" parent="System_EnemySpawner/Wave4" unique_id=1372104657 node_paths=PackedStringArray("spawn_area")]
 script = ExtResource("3_group")
 spawn_area = NodePath("../../SpawnArea1")
 enemy_type = ExtResource("5_x75pt")
 spawn_times = PackedFloat32Array(0, 4, 8, 18, 24, 48, 51, 54)
 
-[node name="SouthTank" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+[node name="SouthTank" type="Node" parent="System_EnemySpawner/Wave4" unique_id=1603928330 node_paths=PackedStringArray("spawn_area")]
 script = ExtResource("3_group")
 spawn_area = NodePath("../../SpawnArea1")
 enemy_type = ExtResource("7_tank")
 spawn_times = PackedFloat32Array(56)
 
-[node name="SouthSprinter" type="Node" parent="System_EnemySpawner/Wave4" node_paths=PackedStringArray("spawn_area")]
+[node name="SouthSprinter" type="Node" parent="System_EnemySpawner/Wave4" unique_id=346260733 node_paths=PackedStringArray("spawn_area")]
 script = ExtResource("3_group")
 spawn_area = NodePath("../../SpawnArea1")
 enemy_type = ExtResource("6_sprinter")
