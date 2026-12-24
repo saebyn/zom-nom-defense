@@ -83,9 +83,38 @@ The design leans into increasingly silly survivor setups.
 2. **Campfire Survivors:** Protect two survivors next to a campfire.
 3. **Pool Party:** Defend survivors in an inflatable pool.
 
+### Pool Party pacing
+
+Pool Party is the third Scenario but uses `scenario_4` in Save Slots. Wave 1 sends
+Frail and ordinary Zombies toward the west gate. Wave 2 adds northern approaches,
+Wave 3 adds southern approaches, and Wave 4 also uses the street east of the house.
+
+The first spawn is at 18.25 seconds, giving about 31 seconds before gate contact.
+The four Scrap Pickups yield 120 Scrap in 12 clicks. With the Tech unlocked, one
+Overcharger and three Scrap Shooters cost 70 Scrap. Space the Scrap Shooters in
+an arc within 15 m of the Overcharger to boost all three.
+
+Travel times in gameplay seconds, excluding the Wave's setup time:
+
+| Spawn area | Original | Closer approach |
+|---|---:|---:|
+| SpawnArea1 | 122.8 | 10.0 |
+| SpawnArea2 | 104.7 | 16.5 |
+| SpawnArea3 | 127.9 | 10.3 |
+| SpawnArea4 | 130.2 | 5.6 |
+| SpawnArea5 | 130.6 | 14.7 |
+| SpawnArea6 | 140.3 | 12.7 |
+| SpawnArea7 | 88.8 | 17.5 |
+| SpawnArea8 | 73.3 | 21.4 |
+
+These are sample runs with the initial navigation bake and no player-built
+Buildings. Start an ordinary Zombie at each area center and time it until it
+comes within melee range of the yard fence or crosses into the yard through the
+house (X = 72.5). Survivor choice and steering can change the route.
+
 ### Enemy Variety
 
-**Partially implemented**. Campfire Survivors includes a Boss. Scout, Tank, and Sprinter resources exist but are not used in the normal campaign. Armored and Swarm enemy types do not exist.
+**Partially implemented**. Campfire Survivors includes a Boss. Campfire Survivors and Pool Party use Sprinters and Tanks. The Scout is not used in the normal campaign. Armored and Swarm enemy types do not exist.
 
 ### Alternate Modes
 

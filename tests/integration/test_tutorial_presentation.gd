@@ -258,6 +258,34 @@ func test_only_the_car_defense_survivor_speaks_and_skip_stops_the_line() -> void
   assert_signal_emit_count(dialogue, "started", 2, "The Tutorial is silent")
 
 
+func test_pool_party_support_tip_is_optional_and_leaves_time_to_build(
+  enabled = use_parameters([true, false])
+) -> void:
+  SettingsManager.tutorial_enabled = enabled
+  var saved_profiles := SurvivorNameManager.get_save_data()
+  var scenario: Stage_Scenario = add_child_autofree(
+    preload("res://Stages/Scenarios/scenario_pool_party.tscn").instantiate()
+  )
+  SurvivorNameManager.load_data(saved_profiles)
+  await _settle()
+  assert_gt(scenario.get_elapsed_time(), 0.0, "Wave 1 runs while the tip is on screen")
+  assert_false(GameManager.is_paused())
+  assert_eq(get_tree().get_nodes_in_group("scrap").size(), 4)
+  if not enabled:
+    assert_null(Dialogic.current_timeline)
+    return
+
+  assert_true(Dialogic.Text.is_textbox_visible())
+  if not Dialogic.current_timeline:
+    return
+  assert_eq(Dialogic.Styles.get_current_style(), "Tutorial")
+  assert_string_contains(_event().event_node_as_text, "Overcharger")
+  assert_string_contains(_event().event_node_as_text, "Scrap Shooters")
+  await _advance()
+  assert_null(Dialogic.current_timeline, "Continue dismisses the tip without requiring a Building")
+  assert_false(GameManager.is_paused())
+
+
 func test_disabled_tutorial_only_plays_the_existing_intro() -> void:
   SettingsManager.tutorial_enabled = false
   await _start()

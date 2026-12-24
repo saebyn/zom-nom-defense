@@ -92,7 +92,9 @@ func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
   main.free()
   viewport.add_child(region)
   var scenario := preload("res://Stages/Scenarios/scenario_pool_party.tscn").instantiate()
-  var spawn: Vector3 = scenario.get_node("System_EnemySpawner/SpawnArea5").position
+  var approaches: Array[Vector3] = []
+  for area in scenario.enemy_spawner.spawn_areas:
+    approaches.append(scenario.enemy_spawner.transform * area.position)
   scenario.set_script(null)
   scenario.get_node("System_EnemySpawner").free()
   scenario.get_node("MainHouseYard/Fence/Building9").free()
@@ -106,9 +108,15 @@ func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
   for error in get_errors():
     if error.contains_text("Source geometry parsing"):
       assert_engine_error("Source geometry parsing")
-  for survivor in scenario.get_children():
-    if survivor.is_in_group("survivors"):
-      var path := NavigationServer3D.map_get_path(region.get_navigation_map(), spawn, survivor.global_position, true)
+  var map := region.get_navigation_map()
+  var fence := scenario.get_node("MainHouseYard/Fence").get_children()
+  assert_false(approaches.is_empty())
+  for spawn in approaches:
+    _assert_short_yard_approach(map, spawn, fence)
+    for survivor in scenario.get_children():
+      if not survivor.is_in_group("survivors"):
+        continue
+      var path := NavigationServer3D.map_get_path(map, spawn, survivor.global_position, true)
       assert_false(path.is_empty())
       if not path.is_empty():
         assert_lt(path[-1].distance_to(survivor.global_position), 1.5, survivor.name)
@@ -120,6 +128,27 @@ func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
   var motion := threshold.global_basis * (Vector3.RIGHT * 4.0)
   assert_false(enemy.test_move(enemy.global_transform, motion, null, enemy.safe_margin),
     "An Enemy must physically fit through the back door on the route inside")
+
+
+func _assert_short_yard_approach(map: RID, spawn: Vector3, fence: Array[Node]) -> void:
+  var zombie := preload("res://Config/Enemies/basic_zombie.tres")
+  var nearest: Node3D = fence[0]
+  for section in fence:
+    if spawn.distance_to(section.global_position) < spawn.distance_to(nearest.global_position):
+      nearest = section
+  # Measure the direct approach before any detour to a specific Survivor.
+  # The fence center can snap to the inside, so aim just outside it.
+  var approach := nearest.global_position.move_toward(spawn, 1.5)
+  var route := NavigationServer3D.map_get_path(map, spawn, approach, true)
+  assert_false(route.is_empty())
+  if route.is_empty():
+    return
+  assert_lt(route[0].distance_to(spawn), 1.0, "Spawn on walkable ground at %v" % spawn)
+  assert_lt(route[-1].distance_to(nearest.global_position), zombie.building_attack_range)
+  var distance := 0.0
+  for i in range(1, route.size()):
+    distance += route[i - 1].distance_to(route[i])
+  assert_lt(distance / zombie.speed, 20.0, "An ordinary Zombie should have a short route from %v" % spawn)
 
 
 func test_scenario_fences_and_gates_reopen_when_destroyed() -> void:

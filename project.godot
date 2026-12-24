@@ -55,6 +55,7 @@ directories/dch_directory={
 "system": "res://Dialogic/Characters/system.dch"
 }
 directories/dtl_directory={
+"pool_party_overcharger": "res://Dialogic/Timelines/pool_party_overcharger.dtl",
 "scenario_1_final_wave": "res://Dialogic/Timelines/scenario_1_final_wave.dtl",
 "scenario_1_tut_welcome": "res://Dialogic/Timelines/scenario_1_tut_welcome.dtl"
 }
