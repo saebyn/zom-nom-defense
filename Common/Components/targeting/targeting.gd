@@ -4,6 +4,7 @@ class_name Component_Targeting
 const MELEE_BLOCKERS := 1 | 2 | 16 | 32 # World geometry, Ground and Buildings.
 const MELEE_HEIGHT := Vector3.UP * 0.9
 const MELEE_HALF_ANGLE := PI / 4.0
+const SHELTERED_SURVIVORS := &"sheltered_survivors"
 
 enum TargetPreference {
   RANDOM_SURVIVOR,
@@ -114,7 +115,9 @@ func _ranked_candidates(preference: TargetPreference) -> Array[Node3D]:
 
 
 func _within_hunger_radius(survivor: Node3D) -> bool:
-  return global_position.distance_to(survivor.global_position) <= hunger_radius
+  # Keep approaching a sheltered Survivor, but allow attacks on nearby Buildings.
+  return not survivor.is_in_group(SHELTERED_SURVIVORS) \
+    and global_position.distance_to(survivor.global_position) <= hunger_radius
 
 
 func _is_target_reachable(target: Node3D) -> bool:
@@ -147,6 +150,8 @@ func _is_facing(target: Node3D, is_splash := false) -> bool:
 
 func _in_reach(target: Node3D, is_splash := false) -> bool:
   if not target.is_inside_tree() or target.is_queued_for_deletion():
+    return false
+  if target.is_in_group(SHELTERED_SURVIVORS):
     return false
   # Splash uses the Attack Effect radius around the impact.
   if not is_splash and global_position.distance_to(target.global_position) > _get_attack_range_for_target(target):

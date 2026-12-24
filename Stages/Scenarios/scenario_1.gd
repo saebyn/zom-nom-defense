@@ -17,6 +17,7 @@ var _final_enemy: Node3D
 
 func _ready() -> void:
   super._ready()
+  survivor.add_to_group(Component_Targeting.SHELTERED_SURVIVORS)
   $System_EnemySpawner/Wave3.enemy_spawned.connect(_watch_final_enemy)
   # Defer so the full scene tree (including Main and BuildingPlacement) is ready
   call_deferred("_start_intro_dialog")
@@ -82,11 +83,11 @@ func car_destroyed(damage_source: String):
     return
   MyLogger.info("Scenario1", "Car destroyed by " + damage_source)
   car.queue_free()
-  # Then we need to make the survivor fall down
-  var tween = get_tree().create_tween()
+  var tween := survivor.create_tween()
   tween.tween_property(
     survivor,
     "position:y",
     survivor_fall_y,
     survivor_fall_duration
   ).as_relative().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+  tween.tween_callback(survivor.remove_from_group.bind(Component_Targeting.SHELTERED_SURVIVORS))

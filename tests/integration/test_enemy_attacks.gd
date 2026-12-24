@@ -46,6 +46,38 @@ func after_each() -> void:
   get_tree().paused = _previous_pause
 
 
+func test_enemy_beside_the_car_hits_only_the_car(
+  enemy_type = use_parameters([BASIC_ENEMY, TANK_ENEMY])
+) -> void:
+  var scenario := await _add_car_defense()
+  var car: Node3D = scenario.car
+  var car_health: Component_Health = car.get_node("Health")
+  var survivor_health: Component_Health = scenario.survivor.health
+  # Close enough to reach the roof over the door, even with the car intact.
+  var attack := _spawn_enemy(enemy_type, car.to_global(Vector3(-1.5, 0.5, 0.35)))
+  watch_signals(attack)
+  watch_signals(car_health)
+  watch_signals(survivor_health)
+
+  assert_true(await wait_for_signal(attack.attack_released, 2.0))
+  assert_signal_emitted_with_parameters(attack, "attack_accepted", [car])
+  assert_signal_emitted(car_health, "damaged")
+  assert_signal_not_emitted(survivor_health, "damaged")
+
+
+func test_enemy_can_only_start_a_swing_at_the_survivor_after_landing() -> void:
+  var scenario := await _add_car_defense()
+  var survivor: Node3D = scenario.survivor
+  var car_health: Component_Health = scenario.car.get_node("Health")
+  car_health.take_damage(car_health.hitpoints, BASIC_ENEMY.enemy_type)
+  # A fresh Enemy is ready to swing as soon as the car disappears.
+  var landing := Vector3(survivor.position.x, 0.0, survivor.position.z)
+  var attack := _spawn_enemy(BASIC_ENEMY, landing + Vector3.FORWARD)
+  assert_true(await wait_for_signal(attack.attack_accepted, 1.5))
+  assert_almost_eq(survivor.position.y, 0.0, 0.01, "The Survivor must land before the first swing")
+  assert_true(await wait_for_signal(survivor.health.damaged, 2.0))
+
+
 func test_enemy_cannot_swing_through_the_house_wall() -> void:
   var house := preload("res://Stages/Scenarios/scenario_3/main_house.tscn").instantiate()
   _world.add_child(house)
@@ -291,6 +323,17 @@ func test_scrap_pickup_does_not_trap_an_enemy_on_its_way_to_a_survivor() -> void
   _spawn_enemy(BASIC_ENEMY, Vector3(-5, 0, 0), true)
   assert_true(await wait_for_signal(survivor_health.damaged, 6.0), "The Enemy should reach the Survivor")
   assert_eq(scrap_pickup.health.hitpoints, 3)
+
+
+func _add_car_defense() -> Node3D:
+  # Keep the tutorial and Waves waiting for scenario_started.
+  var previous_state := GameManager.current_state
+  GameManager.current_state = GameManager.GameState.LOADING_SCENARIO
+  var scenario := preload("res://Stages/Scenarios/scenario_1.tscn").instantiate()
+  _world.add_child(scenario)
+  await wait_process_frames(2)
+  GameManager.current_state = previous_state
+  return scenario
 
 
 func _add_scrap_pickup(at: Vector3) -> Entity_Scrap:
