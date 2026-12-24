@@ -5,6 +5,7 @@ const SURVIVOR_SCENE := preload("res://Entities/Survivors/Templates/base_survivo
 const BASIC_ENEMY := preload("res://Config/Enemies/basic_zombie.tres")
 const TANK_ENEMY := preload("res://Config/Enemies/tank_zombie.tres")
 const WALL_TYPE := preload("res://Config/Buildings/wall.tres")
+const TURRET_TYPE := preload("res://Config/Buildings/turret.tres")
 
 var _world: Node3D
 var _region: NavigationRegion3D
@@ -32,7 +33,11 @@ func before_each() -> void:
   mesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
   _region.navigation_mesh = mesh
   _world.add_child(_region)
-  await wait_physics_frames(4)
+  var map := _region.get_navigation_map()
+  assert_true(await wait_until(func():
+    return NavigationServer3D.map_get_iteration_id(map) > 0 \
+      and NavigationServer3D.map_get_closest_point_owner(map, Vector3.ZERO) == _region.get_rid()
+  , 1.0), "The test navigation mesh is ready")
 
 
 func after_each() -> void:
@@ -104,6 +109,115 @@ func test_enemy_turns_before_swinging_at_a_survivor_behind_it_even_when_stopped(
   assert_true(await wait_for_signal(attack.attack_accepted, 2.5))
   assert_lt(enemy.global_basis.z.z, 0.0, "The Enemy must face towards -Z before starting the swing")
   assert_true(await wait_for_signal(survivor_health.damaged, 2.0))
+
+
+func test_only_the_enemy_near_a_survivor_leaves_the_turret_after_its_swing() -> void:
+  var turret := _add_turret(Vector3(0, 0, 1.8))
+  var near_attack := _spawn_enemy(BASIC_ENEMY, Vector3(-1.5, 0, 0), true)
+  var far_attack := _spawn_enemy(BASIC_ENEMY, Vector3(1.5, 0, 0))
+  watch_signals(turret.health)
+  watch_signals(near_attack)
+  watch_signals(far_attack)
+  await wait_physics_frames(4)
+  assert_signal_emitted_with_parameters(near_attack, "attack_accepted", [turret])
+  assert_signal_emitted_with_parameters(far_attack, "attack_accepted", [turret])
+
+  var survivor := _add_survivor(Vector3(-1.5, 0, -3))
+  assert_true(await wait_for_signal(near_attack.attack_finished, 3.0))
+  assert_signal_emit_count(turret.health, "damaged", 2, "Both swings were already committed")
+  assert_true(await wait_for_signal(survivor.damaged, 3.0), "The nearby Enemy turns and closes the gap")
+  assert_signal_emitted_with_parameters(near_attack, "attack_accepted", [survivor.get_parent()], 1)
+  assert_signal_emitted_with_parameters(far_attack, "attack_accepted", [turret], 1)
+
+
+func test_enemy_turns_away_from_a_turret_to_bite_the_nearest_survivor() -> void:
+  var turret := _add_turret(Vector3(0, 0, 2))
+  _add_survivor(Vector3(1.5, 0, 0))
+  var nearest := _add_survivor(Vector3(0, 0, -1))
+  var attack := _spawn_enemy(BASIC_ENEMY)
+  var enemy := attack.get_parent() as Node3D
+  watch_signals(attack)
+  watch_signals(turret.health)
+  await wait_physics_frames(4)
+  assert_signal_not_emitted(attack, "attack_accepted", "Turn before swinging")
+  assert_true(await wait_for_signal(attack.attack_accepted, 2.5))
+  assert_lt(enemy.global_basis.z.z, 0.0)
+  assert_true(await wait_for_signal(nearest.damaged, 2.0))
+  assert_signal_not_emitted(turret.health, "damaged")
+
+
+func test_survivor_in_melee_reach_wins_even_as_the_enemy_reaches_a_turret() -> void:
+  var turret := _add_turret(Vector3(0, 0, 2.9))
+  var attack := _spawn_enemy(BASIC_ENEMY, Vector3.ZERO, true)
+  watch_signals(attack)
+  await wait_physics_frames(4)
+  var survivor := _add_survivor(Vector3(0, 0, -1))
+  assert_true(await wait_for_signal(attack.attack_accepted, 2.5))
+  assert_signal_emitted_with_parameters(attack, "attack_accepted", [survivor.get_parent()])
+  assert_true(await wait_for_signal(survivor.damaged, 2.0))
+  assert_eq(turret.health.hitpoints, turret.health.max_hitpoints)
+
+
+func test_enemy_walks_past_a_turret_until_the_survivor_leaves_hunger_radius() -> void:
+  var turret := _add_turret(Vector3(0, 0, 2))
+  var survivor := _add_survivor(Vector3(4, 0, 0))
+  var attack := _spawn_enemy(BASIC_ENEMY, Vector3.ZERO, true)
+  var enemy := attack.get_parent() as Node3D
+  watch_signals(attack)
+  assert_true(await wait_until(func(): return enemy.position.x > 0.5, 1.0))
+  assert_signal_not_emitted(attack, "attack_accepted", "The Turret isn't in the way")
+  survivor.get_parent().position = Vector3(12, 0, 0)
+  assert_true(await wait_for_signal(turret.health.damaged, 3.0), "Resume attacking the Turret")
+
+
+func test_enemy_type_can_sense_a_survivor_beyond_the_default_radius() -> void:
+  var hungry: Resource_EnemyType = BASIC_ENEMY.duplicate()
+  hungry.hunger_radius = 6.0
+  var survivor := _add_survivor(Vector3.ZERO)
+  var turret := _add_turret(Vector3(5, 0, 2))
+  watch_signals(turret.health)
+  _spawn_enemy(hungry, Vector3(5, 0, 0), true)
+  assert_true(await wait_for_signal(survivor.damaged, 4.0))
+  assert_signal_not_emitted(turret.health, "damaged")
+
+
+func test_enemy_senses_a_survivor_through_a_wall_and_attacks_the_blocker() -> void:
+  var turret := _add_turret(Vector3(0, 0, 2))
+  var wall := _add_building(Vector3(0, 0, -1))
+  var survivor := _add_survivor(Vector3(0, 0, -2))
+  _spawn_enemy(BASIC_ENEMY)
+  watch_signals(turret.health)
+  watch_signals(survivor)
+  assert_true(await wait_for_signal(wall.health.damaged, 4.0))
+  assert_signal_not_emitted(turret.health, "damaged")
+  assert_signal_not_emitted(survivor, "damaged")
+
+  wall.queue_free()
+  assert_true(await wait_for_signal(survivor.damaged, 3.0), "Bite the Survivor when the way opens")
+
+
+func test_enemy_takes_an_open_route_around_a_wall_to_a_nearby_survivor() -> void:
+  var wall := _add_building(Vector3(0, 0, 2))
+  var survivor := _add_survivor(Vector3(0, 0, 4))
+  # Join the two sides of the wall with a passage on its right.
+  var mesh := NavigationMesh.new()
+  mesh.vertices = PackedVector3Array([
+    Vector3(-4, 0, -3), Vector3(6, 0, -3), Vector3(6, 0, 7), Vector3(-4, 0, 7),
+    Vector3(-4, 0, 0.8), Vector3(2, 0, 0.8), Vector3(2, 0, 3.2), Vector3(-4, 0, 3.2),
+  ])
+  mesh.add_polygon(PackedInt32Array([0, 1, 5, 4]))
+  mesh.add_polygon(PackedInt32Array([1, 2, 6, 5]))
+  mesh.add_polygon(PackedInt32Array([2, 3, 7, 6]))
+  _region.navigation_mesh = mesh
+  var map := _region.get_navigation_map()
+  assert_true(await wait_until(func():
+    return NavigationServer3D.map_get_closest_point(map, wall.position).distance_to(wall.position) > 1.0
+  , 1.0))
+
+  watch_signals(wall.health)
+  _spawn_enemy(BASIC_ENEMY, Vector3.ZERO, true)
+  assert_true(await wait_for_signal(survivor.damaged, 5.0))
+  assert_signal_not_emitted(wall.health, "damaged")
 
 
 func test_survivor_can_escape_a_swing_during_startup(
@@ -192,6 +306,17 @@ func _add_building(at: Vector3) -> Entity_PlaceableBuilding:
   _world.add_child(building)
   building.place(_region)
   return building
+
+
+func _add_turret(at: Vector3) -> Entity_BasicTurret:
+  var turret: Entity_BasicTurret = TURRET_TYPE.scene.instantiate()
+  turret.building_type = TURRET_TYPE
+  turret.position = at
+  _world.add_child(turret)
+  turret.place(_region)
+  # Keep the Turret a threat without interrupting the Enemy with hit reactions.
+  turret.detection_timer.stop()
+  return turret
 
 
 func _add_survivor(at: Vector3) -> Component_Health:

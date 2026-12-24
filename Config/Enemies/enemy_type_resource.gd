@@ -15,6 +15,7 @@ extends Resource
 @export var uninterruptible_by_damage: bool = false ## Skip the hit reaction animation and its movement pause when taking damage.
 @export var scrap_reward: int = 10 ## Scrap awarded when enemy dies
 @export var target_desired_distance: float = 1.0 ## Navigation stopping distance
+@export var hunger_radius: float = 4.0 ## Prefer reachable Survivors within this distance over threats.
 @export var target_attack_range: float = 2.0 ## Melee reach to a Survivor
 @export var building_attack_range: float = 2.5 ## Melee reach to the center of a Building
 @export var attack_effect: Resource_AttackEffect = null ## Attack effect resource for additional properties
