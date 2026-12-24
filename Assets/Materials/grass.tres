@@ -18,7 +18,7 @@ linked_parent_graph_frame = 9
 op_type = 4
 
 [sub_resource type="VisualShaderNodeFrame" id="VisualShaderNodeFrame_1ll62"]
-size = Vector2(2221, 843.9999)
+size = Vector2(1900, 703.99994)
 title = "03    /    Facets    •    Delaunay"
 tint_color_enabled = true
 tint_color = Color(0.17, 0.27, 0.4, 0.65)
@@ -72,14 +72,14 @@ default_input_values = [1, 0.0, 2, 1.0, 3, -1.0, 4, 1.0]
 linked_parent_graph_frame = 13
 
 [sub_resource type="VisualShaderNodeFrame" id="VisualShaderNodeFrame_uatff"]
-size = Vector2(2236, 938.5)
+size = Vector2(1900, 785.75006)
 title = "01    /    Broad patches    •    simplex"
 tint_color_enabled = true
 tint_color = Color(0.15, 0.33, 0.24, 0.65)
 attached_nodes = PackedInt32Array(3, 4, 5, 6, 7, 8)
 
 [sub_resource type="VisualShaderNodeFrame" id="VisualShaderNodeFrame_ydsoy"]
-size = Vector2(884.00006, 731.5)
+size = Vector2(787.5, 610.24994)
 title = "04    /    Subtle brightness variation"
 tint_color_enabled = true
 tint_color = Color(0.19, 0.29, 0.36, 0.65)
@@ -150,7 +150,7 @@ default_input_values = [0, 0.34, 1, 0.66, 2, 0.5]
 linked_parent_graph_frame = 2
 
 [sub_resource type="VisualShaderNodeFrame" id="VisualShaderNodeFrame_ga1p8"]
-size = Vector2(923.00024, 796)
+size = Vector2(780, 667)
 title = "02    /    Lawn palette"
 tint_color_enabled = true
 tint_color = Color(0.32, 0.38, 0.15, 0.65)
