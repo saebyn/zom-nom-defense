@@ -304,3 +304,15 @@ tracks/41/keys = {
 "method": &"queue_free"
 }]
 }
+tracks/42/type = "value"
+tracks/42/imported = false
+tracks/42/enabled = true
+tracks/42/path = NodePath("Root:position:y")
+tracks/42/interp = 1
+tracks/42/loop_wrap = false
+tracks/42/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.5, 0.8, 0.9, 1, 1.066667, 1.2, 1.6, 1.8, 1.9, 2.066667, 2.166667, 2.266667, 2.3, 2.4, 2.533333, 2.6, 2.7, 2.8, 2.9, 3.333333),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.12, 0.2, 0.245, 0.355, 0.42, 0.52, 0.575, 0.53, 0.465, 0.49, 0.535, 0.65, 0.74, 0.75, 0.79, 0.72, 0.8, 0.885, 0.925, 0.925, 0.9, 0.895]
+}
