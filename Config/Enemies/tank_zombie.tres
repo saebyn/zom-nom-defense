@@ -26,6 +26,7 @@ scene = ExtResource("1_ipqdc")
 hitpoints = 300
 speed = 2.5
 damage_amount = 30.0
+uninterruptible_by_damage = true
 scrap_reward = 30
 attack_effect = SubResource("Resource_k7oag")
 skin_material = ExtResource("5_cri2p")
