@@ -49,7 +49,7 @@ func test_short_buildings_block_their_centers_but_leave_room_to_pass() -> void:
     "The narrow Beacon leaves a path beyond its physical depth and the Enemy radius")
 
 
-func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
+func test_initial_test_scenario_paths_reach_the_survivor_before_building() -> void:
   var viewport := SubViewport.new()
   viewport.own_world_3d = true
   add_child_autofree(viewport)
@@ -58,8 +58,54 @@ func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
   main.remove_child(region)
   main.free()
   viewport.add_child(region)
+  var scenario := preload("res://Stages/Scenarios/scenario_test.tscn").instantiate()
+  var survivor: Vector3 = scenario.get_node("Survivor1").position
+  var area: MeshInstance3D = scenario.enemy_spawner.spawn_areas[0]
+  var bounds := area.transform * area.get_aabb()
+  # Keep the authored geometry without starting a Wave or assigning a Survivor profile.
+  scenario.set_script(null)
+  scenario.get_node("System_EnemySpawner").free()
+  scenario.get_node("Survivor1").free()
+  viewport.add_child(scenario)
+  var navigation := Main_NavigationController.new()
+  navigation.navigation_region = region
+  viewport.add_child(navigation)
+  assert_true(await navigation.prepare_initial_navigation())
+
+  # Check both nearby debug spawns and the furthest reaches of the Wave spawn area.
+  for spawn in [survivor + Vector3.FORWARD * 7.0, survivor + Vector3.FORWARD * 72.0,
+      bounds.position, bounds.end]:
+    var path := NavigationServer3D.map_get_path(region.get_navigation_map(), spawn, survivor, true)
+    assert_false(path.is_empty())
+    if not path.is_empty():
+      assert_lt(path[0].distance_to(spawn), 1.0, "Path should start at the Enemy at %v" % spawn)
+      assert_lt(path[-1].distance_to(survivor), 0.5, "Path should end at the Survivor")
+
+
+func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
+  var viewport := SubViewport.new()
+  viewport.size = Vector2i(1280, 720)
+  viewport.own_world_3d = true
+  add_child_autofree(viewport)
+  var main := preload("res://Stages/Game/main/main.tscn").instantiate()
+  var region: NavigationRegion3D = main.get_node("NavigationRegion3D")
+  var rig: Main_CameraController = main.get_node("CameraRig")
+  main.remove_child(rig)
+  main.remove_child(region)
+  main.free()
+  viewport.add_child(region)
   var scenario := preload("res://Stages/Scenarios/scenario_pool_party.tscn").instantiate()
-  var spawn: Vector3 = scenario.get_node("System_EnemySpawner/SpawnArea5").position
+  viewport.add_child(rig)
+  rig.input_enabled = false
+  rig.position = scenario.initial_camera_focus.position
+  rig.position.y = 0.0
+  var approaches: Array[Vector3] = []
+  for area in scenario.enemy_spawner.spawn_areas:
+    var surface: Transform3D = scenario.enemy_spawner.transform * area.transform
+    approaches.append(surface.origin)
+    for corner in 8:
+      var point: Vector3 = surface * area.get_aabb().get_endpoint(corner)
+      assert_false(rig.camera.is_position_in_frustum(point), "%s should spawn outside the opening view" % area.name)
   scenario.set_script(null)
   scenario.get_node("System_EnemySpawner").free()
   scenario.get_node("MainHouseYard/Fence/Building9").free()
@@ -73,9 +119,15 @@ func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
   for error in get_errors():
     if error.contains_text("Source geometry parsing"):
       assert_engine_error("Source geometry parsing")
-  for survivor in scenario.get_children():
-    if survivor.is_in_group("survivors"):
-      var path := NavigationServer3D.map_get_path(region.get_navigation_map(), spawn, survivor.global_position, true)
+  var map := region.get_navigation_map()
+  var fence := scenario.get_node("MainHouseYard/Fence").get_children()
+  assert_false(approaches.is_empty())
+  for spawn in approaches:
+    _assert_yard_approach(map, spawn, fence)
+    for survivor in scenario.get_children():
+      if not survivor.is_in_group("survivors"):
+        continue
+      var path := NavigationServer3D.map_get_path(map, spawn, survivor.global_position, true)
       assert_false(path.is_empty())
       if not path.is_empty():
         assert_lt(path[-1].distance_to(survivor.global_position), 1.5, survivor.name)
@@ -87,6 +139,23 @@ func test_pool_party_survivors_are_reachable_after_a_fence_breach() -> void:
   var motion := threshold.global_basis * (Vector3.RIGHT * 4.0)
   assert_false(enemy.test_move(enemy.global_transform, motion, null, enemy.safe_margin),
     "An Enemy must physically fit through the back door on the route inside")
+
+
+func _assert_yard_approach(map: RID, spawn: Vector3, fence: Array[Node]) -> void:
+  var zombie := preload("res://Config/Enemies/basic_zombie.tres")
+  var nearest: Node3D = fence[0]
+  for section in fence:
+    if spawn.distance_to(section.global_position) < spawn.distance_to(nearest.global_position):
+      nearest = section
+  # Measure the direct approach before any detour to a specific Survivor.
+  # The fence center can snap to the inside, so aim just outside it.
+  var approach := nearest.global_position.move_toward(spawn, 1.5)
+  var route := NavigationServer3D.map_get_path(map, spawn, approach, true)
+  assert_false(route.is_empty())
+  if route.is_empty():
+    return
+  assert_lt(route[0].distance_to(spawn), 1.0, "Spawn on walkable ground at %v" % spawn)
+  assert_lt(route[-1].distance_to(nearest.global_position), zombie.building_attack_range)
 
 
 func test_scenario_fences_and_gates_reopen_when_destroyed() -> void:

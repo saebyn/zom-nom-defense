@@ -28,7 +28,8 @@ var _is_completed: bool = false
 ## duration has ended. This prevents new enemies from spawning until the next
 ## wave starts when `allow_overlap` is false.
 var _is_spawning_active: bool = false
-var _enemies_to_spawn: Array[Resource_EnemyType] = [] ## Queue of enemies to spawn
+var _enemies_to_spawn: Array[Spawn] = []
+var _groups: Array[System_WaveGroup] = []
 var _spawn_accumulator: float = 0.0 ## Fractional enemy spawn debt
 var _wave_elapsed: float = 0.0 ## Elapsed time since wave started
 var _wave_timer: Timer ## When to end the wave
@@ -39,11 +40,33 @@ signal wave_started(wave: System_Wave)
 signal wave_completed(wave: System_Wave)
 signal enemy_spawned(enemy: Node3D, wave: System_Wave)
 
+class Spawn:
+  var enemy_type: Resource_EnemyType
+  var areas: Array[MeshInstance3D]
+  var time: float
+
+  func _init(type: Resource_EnemyType, surfaces: Array[MeshInstance3D], seconds := 0.0):
+    enemy_type = type
+    areas = surfaces
+    time = seconds
+
+
 func _ready() -> void:
   process_mode = Node.PROCESS_MODE_PAUSABLE
 
+  for child in get_children():
+    if child is System_WaveGroup:
+      _groups.append(child)
+  if not _groups.is_empty():
+    # Keep the Wave Indicator's totals in sync with the authored groups.
+    enemy_types.clear()
+    enemy_counts.clear()
+    for group in _groups:
+      enemy_types.append(group.enemy_type)
+      enemy_counts.append(group.spawn_times.size())
+
   # Auto-generate a flat curve from spawn_interval when no curve is provided
-  if spawn_rate_curve == null:
+  elif spawn_rate_curve == null:
     if spawn_interval <= 0.0:
       push_error("Wave: spawn_interval must be greater than 0; defaulting to 1.0 second")
       spawn_interval = 1.0
@@ -79,6 +102,11 @@ func _process(delta: float) -> void:
   _wave_elapsed += delta
 
   if not _is_spawning_active or _enemies_to_spawn.is_empty():
+    return
+
+  if not _groups.is_empty():
+    while not _enemies_to_spawn.is_empty() and _enemies_to_spawn[0].time <= _wave_elapsed:
+      _do_spawn_one_enemy()
     return
 
   var progress: float
@@ -119,6 +147,13 @@ func start_wave() -> void:
 
 func _build_spawn_queue() -> void:
   _enemies_to_spawn.clear()
+
+  if not _groups.is_empty():
+    for group in _groups:
+      for time in group.spawn_times:
+        _enemies_to_spawn.append(Spawn.new(group.enemy_type, [group.spawn_area], time))
+    _enemies_to_spawn.sort_custom(func(a: Spawn, b: Spawn): return a.time < b.time)
+    return
   
   # Add all enemies to the spawn queue
   for i in range(enemy_types.size()):
@@ -126,7 +161,7 @@ func _build_spawn_queue() -> void:
     var count = enemy_counts[i]
     
     for j in range(count):
-      _enemies_to_spawn.append(enemy_type)
+      _enemies_to_spawn.append(Spawn.new(enemy_type, spawn_areas))
   
   # Shuffle the spawn queue for variety
   _enemies_to_spawn.shuffle()
@@ -135,12 +170,12 @@ func _do_spawn_one_enemy() -> void:
   if _enemies_to_spawn.is_empty() or not _is_active:
     return
 
-  var enemy_type := _enemies_to_spawn.pop_front() as Resource_EnemyType
+  var spawn: Spawn = _enemies_to_spawn.pop_front()
 
   # Let the parent spawner handle the actual instantiation and positioning
   var spawner := get_parent() as System_EnemySpawner
   if spawner:
-    var enemy = spawner.spawn_enemy(enemy_type, spawn_areas)
+    var enemy = spawner.spawn_enemy(spawn.enemy_type, spawn.areas)
     if enemy:
       var health := enemy.get("health") as Component_Health
       if health:

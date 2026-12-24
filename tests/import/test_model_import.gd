@@ -146,10 +146,16 @@ func _test_imported_scene(model: String) -> void:
   var skeleton: Skeleton3D = scene.get_node("Root/Skeleton3D")
   var animation_root := player.get_node(player.root_node)
   _check(scene.has_node("Root/Skeleton3D/character"), "%s imported mesh path is missing" % model)
-  _check(player.get_animation_list().size() == 7, "%s must retain all six clips and RESET" % model)
+  # These models also carry Survivor clips, so check the Enemy clips by name.
+  for clip in ["RESET", "zombie_attack", "zombie_dying", "zombie_hit_reaction",
+      "zombie_idle", "zombie_running", "zombie_shambling"]:
+    _check(player.has_animation(clip), "%s must retain %s" % [model, clip])
   for animation_name in player.get_animation_list():
     var animation := player.get_animation(animation_name)
     for track in animation.get_track_count():
+      # Custom tracks also animate the model root and call gameplay methods.
+      if not animation.track_is_imported(track):
+        continue
       var path := animation.track_get_path(track)
       _check(animation_root.get_node_or_null(NodePath(path.get_concatenated_names())) == skeleton, "%s imported target must resolve to the skeleton" % animation_name)
       _check(path.get_subname_count() == 1, "%s imported track must target a bone" % animation_name)

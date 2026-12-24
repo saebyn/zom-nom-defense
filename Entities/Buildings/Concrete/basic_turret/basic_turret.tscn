@@ -166,6 +166,7 @@ effect_range = 15.0
 mesh_instances = [NodePath("turret/TurretBase/Leg_000"), NodePath("turret/TurretBase/Leg_001"), NodePath("turret/TurretBase/Leg_002"), NodePath("turret/TurretBase/Screw"), NodePath("turret/TurretBase/Table"), NodePath("turret/TurretYaw/Top/Barrel"), NodePath("turret/TurretYaw/Top/BarrelStraps"), NodePath("turret/TurretBase/ScrewBase")]
 
 [node name="Health" parent="." index="0" unique_id=1834854437 node_paths=PackedStringArray("damage_model_roots")]
+hitpoints = 200
 damage_overlay_material = ExtResource("6_damage")
 damage_model_roots = [NodePath("../turret")]
 
@@ -174,7 +175,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.417, 0)
 shape = SubResource("BoxShape3D_sl1jc")
 
 [node name="Attack" parent="." index="2" unique_id=1417265482]
-damage_amount = 30.0
+damage_amount = 15.0
 attack_speed = 0.65
 damage_source = "turret"
 hit_sound = 2

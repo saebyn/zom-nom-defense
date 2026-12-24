@@ -13,6 +13,9 @@
 [ext_resource type="Script" uid="uid://bar612768j6wn" path="res://Stages/Game/main/player_input_controller.gd" id="14_player_input"]
 [ext_resource type="Script" uid="uid://bmn387qe5x7ti" path="res://Stages/Game/main/debug.gd" id="14_qyy2v"]
 [ext_resource type="Resource" uid="uid://conw8uteeyyuk" path="res://Config/Enemies/basic_zombie.tres" id="15_qm00m"]
+[ext_resource type="Resource" uid="uid://dl5hvui4vagvg" path="res://Config/Enemies/sprinter_zombie.tres" id="16_sprinter"]
+[ext_resource type="Resource" uid="uid://2veg5d3ki7h4" path="res://Config/Enemies/tank_zombie.tres" id="17_tank"]
+[ext_resource type="Resource" uid="uid://b07wewlgyi6ur" path="res://Config/Enemies/boss_zombie.tres" id="18_boss"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_pcgyj"]
 resource_local_to_scene = true
@@ -115,7 +118,10 @@ one_shot = true
 
 [node name="Debug" type="Node" parent="." unique_id=92549688 node_paths=PackedStringArray("camera")]
 script = ExtResource("14_qyy2v")
-enemy_type = ExtResource("15_qm00m")
+basic_enemy_type = ExtResource("15_qm00m")
+sprinter_enemy_type = ExtResource("16_sprinter")
+tank_enemy_type = ExtResource("17_tank")
+boss_enemy_type = ExtResource("18_boss")
 camera = NodePath("../CameraRig/YawPivot/PitchPivot/Camera3D")
 
 [connection signal="building_spawn_requested" from="UI" to="." method="_on_building_spawn_requested"]

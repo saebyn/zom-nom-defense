@@ -1,7 +1,10 @@
 extends Node
 class_name Main_Debug
 
-@export var enemy_type: Resource_EnemyType
+@export var basic_enemy_type: Resource_EnemyType
+@export var sprinter_enemy_type: Resource_EnemyType
+@export var tank_enemy_type: Resource_EnemyType
+@export var boss_enemy_type: Resource_EnemyType
 @export var camera: Camera3D
 @export var raycast_length: float = 1000.0
 
@@ -14,22 +17,34 @@ func _ready() -> void:
   add_child(raycast)
 
 func _input(event: InputEvent) -> void:
+  if not (event is InputEventKey and event.pressed and event.keycode == KEY_Z):
+    return
   if not ProjectSettings.get_setting("zom_nom_defense/debug/enable_tools"):
     return
 
-  if event is InputEventKey and event.pressed:
-    match event.keycode:
-      Key.KEY_Z:
-        # get cursor position in world
-        var placement_position = _project_to_ground(get_viewport().get_mouse_position())
+  match event.get_modifiers_mask():
+    0:
+      _spawn_enemy(basic_enemy_type)
+    KEY_MASK_CTRL:
+      _spawn_enemy(sprinter_enemy_type)
+    KEY_MASK_SHIFT:
+      _spawn_enemy(tank_enemy_type)
+    KEY_MASK_ALT:
+      _spawn_enemy(boss_enemy_type)
 
-        # get node of current scenario
-        var scenario_node = get_parent().current_scenario
 
-        var enemy = enemy_type.scene.instantiate()
-        enemy.load_resource(enemy_type)
-        scenario_node.add_child(enemy)
-        enemy.global_position = placement_position
+func _spawn_enemy(enemy_type: Resource_EnemyType) -> void:
+  var scenario: Stage_Scenario = get_parent().current_scenario
+  if not scenario:
+    return
+  var placement_position = _project_to_ground(get_viewport().get_mouse_position())
+  if placement_position == null:
+    return
+
+  var enemy = enemy_type.scene.instantiate()
+  enemy.load_resource(enemy_type)
+  scenario.add_child(enemy)
+  enemy.global_position = placement_position
 
 
 func _project_to_ground(mouse_position: Vector2):

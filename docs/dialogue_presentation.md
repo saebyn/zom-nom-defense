@@ -31,6 +31,19 @@ advance it.
 Enter, Space and A / Cross advance dialogue. Use the D-pad to highlight a response
 and A / Cross to select it. Menu and Tech Tree pauses block dialogue input.
 
+## Campfire Survivors
+
+With **Enable Tutorial** on, the opening tip appears during the preparation
+time before Wave 1. Each section of `campfire.dtl` plays at most once per
+attempt. Continue dismisses a tip, and all lines advance automatically while
+gameplay continues.
+
+The first live Sprinter and Tank (Logger) in the camera view prompt a
+Survivor reaction followed by a tip. If the usual speaker is gone, the other
+Survivor speaks. With no speaker, only the tip appears. The Minimap and Enemy
+Indicator reminder belongs to `Wave4` and the interruption reminder to
+`BossWave`. The extra `Wave3_5` makes these Waves 5 and 6 on the Wave Indicator.
+
 ## Survivor voices
 
 Set `dialogue_character` on a Survivor instance to its Dialogic identifier
@@ -53,6 +66,12 @@ Run `./run_tests.sh -gselect=test_tutorial_presentation.gd` for the scenario-one
 timeline, opt-in/opt-out, disabled tutorial, all gameplay waits, choice/Continue
 input, menu blocking, style restoration, and panel bounds at 720p/1080p with
 100%/200% UI scale.
+
+For Campfire Survivors, run `./run_tests.sh -gunit_test_name=campfire` to
+include the restart and exit checks. In play, pan away from a Sprinter, then
+back to it. Check the speaker's portrait and name, dismiss the tip, and confirm
+that a second Sprinter does not repeat it. Restart during a reaction and check
+that the opening tip returns.
 
 For visual review, start Car Defense with the tutorial enabled, select **Yes**, and
 check the portrait and long instruction text in the side panel. Clear the first

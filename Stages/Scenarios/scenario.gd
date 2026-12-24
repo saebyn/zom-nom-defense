@@ -10,6 +10,7 @@ extends Node3D
 @export var scenario_environment: Environment ## Custom environment for this scenario (optional)
 @export var camera_max_size: float = 300.0 ## Maximum camera zoom/size for this scenario (in meters)
 @export var initial_camera_focus: Node3D ## Optional ground focus for the opening view.
+@export_file("*.dtl") var opening_tip: String ## Optional tutorial alongside the first Wave.
 @export var completion_bonus_xp: int = 50 ## XP bonus awarded for completing this scenario
 
 @export_category("Ambience Settings")
@@ -107,6 +108,8 @@ func _on_wave_started(wave: System_Wave) -> void:
   if not timer_started:
     _start_timer()
     timer_started = true
+    if not opening_tip.is_empty() and SettingsManager.tutorial_enabled:
+      Dialogic.start(opening_tip)
     MyLogger.debug("Scenario", "Scenario timer started at wave %d" % wave_number)
 
 func _on_wave_completed(wave: System_Wave) -> void:

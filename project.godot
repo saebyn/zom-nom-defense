@@ -52,9 +52,12 @@ ControllerPointer="*res://Utilities/Systems/controller_pointer.gd"
 
 directories/dch_directory={
 "Survivor1": "res://Dialogic/Characters/Survivor1.dch",
+"Survivor2": "res://Dialogic/Characters/Survivor2.dch",
 "system": "res://Dialogic/Characters/system.dch"
 }
 directories/dtl_directory={
+"campfire": "res://Dialogic/Timelines/campfire.dtl",
+"pool_party_overcharger": "res://Dialogic/Timelines/pool_party_overcharger.dtl",
 "scenario_1_final_wave": "res://Dialogic/Timelines/scenario_1_final_wave.dtl",
 "scenario_1_tut_welcome": "res://Dialogic/Timelines/scenario_1_tut_welcome.dtl"
 }
@@ -101,6 +104,8 @@ layout/default_style="res://Dialogic/Style.tres"
 glossary/default_case_sensitive=true
 portraits/default_portrait="res://addons/dialogic/Modules/Character/default_portrait.tscn"
 variables={
+"campfire_speaker": "",
+"campfire_survivor_name": "Survivor",
 "intro_survivor_name": "Survivor"
 }
 

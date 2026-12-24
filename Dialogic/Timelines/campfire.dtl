@@ -1,0 +1,26 @@
+label opening
+[style name="Tutorial"]
+system: Click the boxes near the fire for [b]Scrap[/b]. Use [b]Stacked Crates[/b] to funnel Zombies into a lane. Make sure no tree blocks your [b]Turret[/b]'s line of fire.[aa=9]
+[end_timeline]
+label sprinter_zombie
+if {campfire_speaker} != "":
+	[style name="BaseStyle"]
+	{campfire_speaker}: Sprinter! It's headed straight for us![aa=2]
+[style name="Tutorial"]
+system: Intercept the [b]Sprinter[/b] with rapid clicks before it reaches the Survivors. Hits won't slow it down.[aa=6]
+[end_timeline]
+label tank_zombie
+if {campfire_speaker} != "":
+	[style name="BaseStyle"]
+	{campfire_speaker}: See that big one in plaid? We call him the Logger![aa=2]
+[style name="Tutorial"]
+system: The [b]Logger[/b] is a Tank. Space your [b]Buildings[/b] apart so one swing can't damage several at once.[aa=6]
+[end_timeline]
+label mixed
+[style name="Tutorial"]
+system: Watch the [b]Minimap[/b] for groups closing in. [b]Enemy Indicators[/b] at the screen edges point to Zombies out of view.[aa=7]
+[end_timeline]
+label boss
+[style name="Tutorial"]
+system: Hits won't interrupt the [b]Boss[/b]. Start firing early and keep it in range of your Turrets.[aa=5]
+[end_timeline]

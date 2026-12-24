@@ -9,7 +9,8 @@
 script = ExtResource("2_w1g2x")
 sprint_speed_multiplier = 3.0
 sprint_chance = 0.5
-sprint_duration = 0.525
+sprint_duration = 0.7
+sprint_decision_interval = 3.0
 metadata/_custom_type_script = "uid://bgi7t40lxwufo"
 
 [editable path="Zombie"]

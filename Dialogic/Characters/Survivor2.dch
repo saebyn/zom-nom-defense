@@ -1,0 +1,18 @@
+{
+"@path": "res://addons/dialogic/Resources/character.gd",
+"@subpath": NodePath(""),
+&"color": Color(0.972549, 0.83137256, 0, 1),
+&"default_portrait": "Survivor",
+&"description": "A survivor",
+&"display_name": "{campfire_survivor_name}",
+&"portraits": {
+"Survivor": {
+"export_overrides": {},
+"ignore_char_scale": false,
+"mirror": false,
+"offset": Vector2(0, 0),
+"scale": 1,
+"scene": "res://Dialogic/character_portrait.tscn"
+}
+}
+}

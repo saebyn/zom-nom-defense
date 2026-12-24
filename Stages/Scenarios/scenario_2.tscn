@@ -31,6 +31,8 @@
 [ext_resource type="Material" uid="uid://b80m8n51hna4r" path="res://Assets/Textures/survivorFemaleA.material" id="26_pr8sm"]
 [ext_resource type="Resource" uid="uid://b0ftbte5tm07i" path="res://Config/Enemies/weak_zombie.tres" id="27_1ic73"]
 [ext_resource type="Material" uid="uid://e2ebugibvdmg" path="res://Assets/Textures/survivorMaleB.material" id="27_3mp6f"]
+[ext_resource type="Resource" uid="uid://dl5hvui4vagvg" path="res://Config/Enemies/sprinter_zombie.tres" id="28_62d3e"]
+[ext_resource type="Resource" uid="uid://2veg5d3ki7h4" path="res://Config/Enemies/tank_zombie.tres" id="29_ivur4"]
 [ext_resource type="Material" uid="uid://c4kypkq8hye2u" path="res://Assets/Materials/ForestFloor.tres" id="31_ese2c"]
 [ext_resource type="PackedScene" uid="uid://cmjldkua5glv8" path="res://Assets/Models/plants.glb" id="32_ieiss"]
 [ext_resource type="MultiMesh" uid="uid://c36j7sem1ow10" path="res://Stages/Scenarios/scenario_2_rocks1.multimesh" id="32_uceal"]
@@ -38,8 +40,9 @@
 [ext_resource type="MultiMesh" uid="uid://dqlbbdunyufvb" path="res://Stages/Scenarios/scenario_2_rocks2.multimesh" id="33_uceal"]
 [ext_resource type="MultiMesh" uid="uid://dnhqs3abvsm0j" path="res://Stages/Scenarios/scenario_2_rocks3.multimesh" id="34_awj2v"]
 [ext_resource type="MultiMesh" uid="uid://dtv0lqm7bynv7" path="res://Stages/Scenarios/scenario_2_trees.multimesh" id="36_ese2c"]
-[ext_resource type="Script" path="res://Stages/Scenarios/forest_trunks.gd" id="trunks"]
 [ext_resource type="PackedScene" uid="uid://dmaheitw7drsh" path="res://Entities/Scrap/pile_of_boxes.tscn" id="38_awj2v"]
+[ext_resource type="Script" uid="uid://l155x6ydgxni" path="res://Stages/Scenarios/forest_trunks.gd" id="trunks"]
+[ext_resource type="Script" path="res://Stages/Scenarios/campfire_tutorial.gd" id="tutorial"]
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0dvov"]
 emission_shape = 3
@@ -198,6 +201,9 @@ boundary_min_z = -30.0
 boundary_max_z = 30.0
 metadata/_custom_type_script = "uid://nv24k764rct"
 
+[node name="CampfireTutorial" type="Node" parent="."]
+script = ExtResource("tutorial")
+
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2101472463]
 transform = Transform3D(-0.9547608, 0.29737493, -1.29986715e-08, 0, -4.371139e-08, -1, -0.29737493, -0.9547608, 4.173392e-08, 0, 0, 0)
 light_energy = 0.1
@@ -241,21 +247,25 @@ bus = &"Sound Effects"
 [node name="System_EnemySpawner" type="Node3D" parent="." unique_id=1873538996 node_paths=PackedStringArray("spawn_areas")]
 script = ExtResource("3_c6qy0")
 spawn_areas = [NodePath("SpawnSurface1"), NodePath("SpawnSurface2"), NodePath("SpawnSurface3"), NodePath("SpawnSurface4")]
+initial_spawn_delay = 0.0
 metadata/_custom_type_script = "uid://du3d1fs80prdm"
 
-[node name="Wave1" type="Node3D" parent="System_EnemySpawner" unique_id=447764780]
+[node name="Wave1" type="Node3D" parent="System_EnemySpawner" unique_id=447764780 node_paths=PackedStringArray("spawn_areas")]
 script = ExtResource("4_c6qy0")
+duration = 20.0
 start_delay = 15.0
+spawn_areas = [NodePath("../SpawnSurface1")]
 enemy_types = Array[ExtResource("22_3ckho")]([ExtResource("23_pr8sm"), ExtResource("27_1ic73")])
 enemy_counts = Array[int]([4, 6])
 spawn_rate_curve = SubResource("Curve_2swic")
 metadata/_custom_type_script = "uid://b7jdk6preu1s4"
 
-[node name="Wave2" type="Node3D" parent="System_EnemySpawner" unique_id=665860148]
+[node name="Wave2" type="Node3D" parent="System_EnemySpawner" unique_id=665860148 node_paths=PackedStringArray("spawn_areas")]
 script = ExtResource("4_c6qy0")
 start_delay = 15.0
-enemy_types = Array[ExtResource("22_3ckho")]([ExtResource("24_3mp6f")])
-enemy_counts = Array[int]([3])
+spawn_areas = [NodePath("../SpawnSurface1")]
+enemy_types = Array[ExtResource("22_3ckho")]([ExtResource("28_62d3e")])
+enemy_counts = Array[int]([2])
 spawn_interval = 1.0
 metadata/_custom_type_script = "uid://b7jdk6preu1s4"
 
@@ -291,22 +301,30 @@ surface_material_override/0 = SubResource("StandardMaterial3D_mf37w")
 script = ExtResource("4_c6qy0")
 duration = 30.0
 start_delay = 15.0
-enemy_types = Array[ExtResource("22_3ckho")]([ExtResource("23_pr8sm"), ExtResource("24_3mp6f")])
-enemy_counts = Array[int]([30, 5])
+enemy_types = Array[ExtResource("22_3ckho")]([ExtResource("29_ivur4")])
+enemy_counts = Array[int]([1])
+metadata/_custom_type_script = "uid://b7jdk6preu1s4"
+
+[node name="Wave3_5" type="Node3D" parent="System_EnemySpawner" unique_id=1331245622]
+script = ExtResource("4_c6qy0")
+duration = 30.0
+start_delay = 15.0
+enemy_types = Array[ExtResource("22_3ckho")]([ExtResource("23_pr8sm")])
+enemy_counts = Array[int]([4])
 metadata/_custom_type_script = "uid://b7jdk6preu1s4"
 
 [node name="Wave4" type="Node3D" parent="System_EnemySpawner" unique_id=1261211023]
 script = ExtResource("4_c6qy0")
 start_delay = 5.0
-enemy_types = Array[ExtResource("22_3ckho")]([ExtResource("24_3mp6f")])
-enemy_counts = Array[int]([10])
+enemy_types = Array[ExtResource("22_3ckho")]([ExtResource("23_pr8sm"), ExtResource("28_62d3e"), ExtResource("29_ivur4")])
+enemy_counts = Array[int]([10, 3, 2])
 spawn_interval = 0.5
 metadata/_custom_type_script = "uid://b7jdk6preu1s4"
 
 [node name="BossWave" type="Node3D" parent="System_EnemySpawner" unique_id=290172123]
 script = ExtResource("4_c6qy0")
-enemy_types = Array[ExtResource("22_3ckho")]([ExtResource("24_3mp6f")])
-enemy_counts = Array[int]([1])
+enemy_types = Array[ExtResource("22_3ckho")]([ExtResource("24_3mp6f"), ExtResource("23_pr8sm")])
+enemy_counts = Array[int]([1, 3])
 spawn_interval = 0.5
 metadata/_custom_type_script = "uid://b7jdk6preu1s4"
 
@@ -322,10 +340,18 @@ debug_fill = false
 [node name="Survivor1" parent="." unique_id=1650114792 instance=ExtResource("5_o7r5u")]
 transform = Transform3D(0.685158, 0, -0.728396, 0, 1, 0, 0.728396, 0, 0.685158, 3.86399, 0, -3.75701)
 skin_material = ExtResource("26_pr8sm")
+dialogue_character = &"Survivor1"
+
+[node name="Marker3D" type="Marker3D" parent="Survivor1" groups=["dialogic_portrait_Survivor1"]]
+transform = Transform3D(0.81627744, 0, 0.5776578, 0, 1, 0, -0.5776578, 0, 0.81627744, 1.1519866, 1.3707315, 1.8555923)
 
 [node name="Survivor2" parent="." unique_id=1111119206 instance=ExtResource("5_o7r5u")]
 transform = Transform3D(-0.902466, 0, -0.430763, 0, 1, 0, 0.430763, 0, -0.902466, 1.79115, 0, 5.97182)
 skin_material = ExtResource("27_3mp6f")
+dialogue_character = &"Survivor2"
+
+[node name="Marker3D" type="Marker3D" parent="Survivor2" groups=["dialogic_portrait_Survivor2"]]
+transform = Transform3D(0.81627744, 0, 0.5776578, 0, 1, 0, -0.5776578, 0, 0.81627744, 1.1519866, 1.3707315, 1.8555923)
 
 [node name="landscape" type="Node3D" parent="." unique_id=153946152]
 

@@ -10,6 +10,7 @@ const MAX_PATH_STEERING_INTERVAL = 3.0
 @export var movement_speed: float = 2.0
 @export var scrap_reward: int = 10 ## Scrap awarded when enemy dies (can be 0)
 @export var target_desired_distance: float = 1.0
+@export var hunger_radius: float = 4.0
 @export var target_attack_range: float = 2.0
 @export var building_attack_range: float = 2.5
 @export var uninterruptible_by_damage: bool = false
@@ -45,6 +46,7 @@ var _path_steering_interval := 0.0
 @onready var animation_state: AnimationNodeStateMachinePlayback = animation_tree.get("parameters/Locomotion/playback")
 
 @onready var navigation_agent: NavigationAgent3D = $NavigationAgent3D
+@onready var targeting: Component_Targeting = $Component_Targeting
 
 func _ready():
   # Find components via metadata
@@ -79,6 +81,7 @@ func load_resource(resource: Resource_EnemyType) -> void:
     movement_speed = resource.speed
 
     target_desired_distance = resource.target_desired_distance
+    hunger_radius = resource.hunger_radius
     target_attack_range = resource.target_attack_range
     building_attack_range = resource.building_attack_range
     uninterruptible_by_damage = resource.uninterruptible_by_damage
@@ -128,9 +131,10 @@ func _load_visual_properties(resource: Resource_EnemyType) -> void:
 func _update_locomotion_animation() -> void:
   var actual_speed := get_real_velocity().length()
 
+  # A steady run at the threshold can measure slightly slower due to position rounding.
   if actual_speed < walk_speed_threshold:
     animation_state.travel(idle_animation_state)
-  elif actual_speed < run_speed_threshold:
+  elif actual_speed < run_speed_threshold - CMP_EPSILON:
     _set_walk_animation_playback_speed(actual_speed)
     animation_state.travel(walk_animation_state)
   else:
@@ -155,6 +159,11 @@ func _physics_process(delta: float):
 func _update_navigation(delta: float):
   if movement_disabled or (attack and attack.is_winding_up):
     velocity = Vector3.ZERO
+    return
+
+  if attack.is_ready and is_instance_valid(targeting.attack_target):
+    velocity = Vector3.ZERO
+    _turn_toward(targeting.attack_target.global_position, delta)
     return
 
   if navigation_agent.is_navigation_finished():
