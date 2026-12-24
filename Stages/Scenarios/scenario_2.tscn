@@ -42,6 +42,7 @@
 [ext_resource type="MultiMesh" uid="uid://dtv0lqm7bynv7" path="res://Stages/Scenarios/scenario_2_trees.multimesh" id="36_ese2c"]
 [ext_resource type="PackedScene" uid="uid://dmaheitw7drsh" path="res://Entities/Scrap/pile_of_boxes.tscn" id="38_awj2v"]
 [ext_resource type="Script" uid="uid://l155x6ydgxni" path="res://Stages/Scenarios/forest_trunks.gd" id="trunks"]
+[ext_resource type="Script" path="res://Stages/Scenarios/campfire_tutorial.gd" id="tutorial"]
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0dvov"]
 emission_shape = 3
@@ -200,6 +201,9 @@ boundary_min_z = -30.0
 boundary_max_z = 30.0
 metadata/_custom_type_script = "uid://nv24k764rct"
 
+[node name="CampfireTutorial" type="Node" parent="."]
+script = ExtResource("tutorial")
+
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2101472463]
 transform = Transform3D(-0.9547608, 0.29737493, -1.29986715e-08, 0, -4.371139e-08, -1, -0.29737493, -0.9547608, 4.173392e-08, 0, 0, 0)
 light_energy = 0.1
@@ -336,10 +340,18 @@ debug_fill = false
 [node name="Survivor1" parent="." unique_id=1650114792 instance=ExtResource("5_o7r5u")]
 transform = Transform3D(0.685158, 0, -0.728396, 0, 1, 0, 0.728396, 0, 0.685158, 3.86399, 0, -3.75701)
 skin_material = ExtResource("26_pr8sm")
+dialogue_character = &"Survivor1"
+
+[node name="Marker3D" type="Marker3D" parent="Survivor1" groups=["dialogic_portrait_Survivor1"]]
+transform = Transform3D(0.81627744, 0, 0.5776578, 0, 1, 0, -0.5776578, 0, 0.81627744, 1.1519866, 1.3707315, 1.8555923)
 
 [node name="Survivor2" parent="." unique_id=1111119206 instance=ExtResource("5_o7r5u")]
 transform = Transform3D(-0.902466, 0, -0.430763, 0, 1, 0, 0.430763, 0, -0.902466, 1.79115, 0, 5.97182)
 skin_material = ExtResource("27_3mp6f")
+dialogue_character = &"Survivor2"
+
+[node name="Marker3D" type="Marker3D" parent="Survivor2" groups=["dialogic_portrait_Survivor2"]]
+transform = Transform3D(0.81627744, 0, 0.5776578, 0, 1, 0, -0.5776578, 0, 0.81627744, 1.1519866, 1.3707315, 1.8555923)
 
 [node name="landscape" type="Node3D" parent="." unique_id=153946152]
 

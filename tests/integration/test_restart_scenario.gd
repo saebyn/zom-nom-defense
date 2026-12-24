@@ -1,8 +1,41 @@
 extends GutTest
 
 const TEST_SLOT := 6
-const SCENARIO_ID := "scenario_2" # No tutorial to pause the fresh attempt.
+const SCENARIO_ID := "scenario_2"
 const BYPASS_TECH := "zom_nom_defense/debug/bypass_tech_requirements"
+
+
+func test_campfire_restart_repeats_tutorials_and_exit_removes_dialogue() -> void:
+  var tree := get_tree()
+  var previous_scene := tree.current_scene
+  tree.current_scene = null
+  var enabled := SettingsManager.tutorial_enabled
+  SettingsManager.tutorial_enabled = true
+  GameManager.start_scenario(SCENARIO_ID)
+  for attempt in 2:
+    if attempt == 1:
+      GameManager.toggle_in_game_menu()
+      GameManager.restart_scenario()
+    assert_true(await wait_for_signal(ScenarioManager.scenario_started, 20.0))
+    await wait_process_frames(5)
+    assert_string_contains(Dialogic.Text.dialog_text_parsed, "Stacked Crates")
+    await Dialogic.end_timeline(true)
+    var spawner: System_EnemySpawner = tree.current_scene.current_scenario.enemy_spawner
+    var enemy: Node3D = spawner.spawn_enemy(preload("res://Config/Enemies/sprinter_zombie.tres"))
+    enemy.global_position = Vector3.ZERO
+    await wait_process_frames(5)
+    assert_string_contains(Dialogic.Text.dialog_text_parsed, "Sprinter")
+
+  GameManager.toggle_in_game_menu()
+  GameManager.return_to_main_menu()
+  await wait_process_frames(5)
+  assert_null(Dialogic.current_timeline)
+  assert_false(Dialogic.Styles.has_active_layout_node(), "The Survivor portrait and input layer leave with the Scenario")
+  SettingsManager.tutorial_enabled = enabled
+  if tree.current_scene and tree.current_scene != previous_scene:
+    tree.current_scene.queue_free()
+  tree.current_scene = previous_scene
+
 
 func test_restart_discards_attempt_changes_but_saves_lifetime_activity() -> void:
   var tree := get_tree()
