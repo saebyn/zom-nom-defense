@@ -5,29 +5,32 @@ class_name UI_ScenarioSelect
 ## Scenario selection UI that displays available scenarios and handles scenario loading
 ## Shows completion status and best times, and enforces unlock progression
 
-@onready var scenario_container = $MarginContainer/VBoxContainer/ScrollContainer/ScenarioContainer
-@onready var back_button = $MarginContainer/VBoxContainer/TopBar/BackButton
-
-# Scenario card scene to be instantiated for each scenario
 const ScenarioCardScene = preload("res://Stages/UI/scenario_select/scenario_card.tscn")
+const TEST_SCENARIO_ID := "scenario_test"
+const MAX_COLUMNS := 3
+const CARD_MIN_WIDTH := 300.0
+const CARD_SPACING := 15.0
+
+@onready var scenario_container: GridContainer = $MarginContainer/VBoxContainer/ContentScroll/Content/ScenarioGrid
+@onready var scenario_scroll: ScrollContainer = $MarginContainer/VBoxContainer/ContentScroll
+@onready var back_button: Button = $MarginContainer/VBoxContainer/TopBar/BackButton
+@onready var test_scenario_button: Button = $MarginContainer/VBoxContainer/DebugRow/TestScenarioButton
 
 func _ready():
   # Keep the active Save Slot or restore the startup selection.
   SaveManager.initialize_active_slot()
-  
-  # Set the game state
+
   GameManager.set_game_state(GameManager.GameState.MAIN_MENU)
   MyLogger.info("ScenarioSelect", "Scenario selection screen loaded")
-  
-  # Make sure the game is not paused
   get_tree().paused = false
-  
-  # Connect signals
+
   back_button.pressed.connect(_on_back_button_pressed)
-  
-  # Populate scenario list
+  test_scenario_button.pressed.connect(_on_test_scenario_pressed)
+  scenario_scroll.resized.connect(_update_scenario_columns)
+
   _populate_scenarios()
-  scenario_container.get_parent().follow_focus = true
+  _update_scenario_columns()
+
   for card in scenario_container.get_children():
     if not card.play_button.disabled:
       card.play_button.grab_focus()
@@ -39,59 +42,70 @@ func _unhandled_input(event: InputEvent) -> void:
     get_viewport().set_input_as_handled()
     _on_back_button_pressed()
 
-## Populate the scenario container with scenario cards
+## Keep future scenarios in the campaign, but not development-only entries.
+func _get_campaign_scenario_ids(enabled_ids: Array[String]) -> Array[String]:
+  var campaign_ids: Array[String] = []
+  for scenario_id in enabled_ids:
+    var metadata: Dictionary = ScenarioManager.get_scenario_metadata(scenario_id)
+    if not metadata.get("dev_only", false):
+      campaign_ids.append(scenario_id)
+  return campaign_ids
+
+## Populate the campaign cards separately from the optional debug button.
 func _populate_scenarios():
-  # Clear existing children (if any)
   for child in scenario_container.get_children():
     child.queue_free()
-  
-  # Get all scenario IDs and create a card for each
-  var scenario_ids = ScenarioManager.get_all_scenario_ids()
-  
-  for scenario_id in scenario_ids:
+
+  var enabled_ids: Array[String] = ScenarioManager.get_all_scenario_ids()
+  test_scenario_button.visible = enabled_ids.has(TEST_SCENARIO_ID)
+  test_scenario_button.disabled = not ScenarioManager.is_scenario_unlocked(TEST_SCENARIO_ID)
+
+  for scenario_id in _get_campaign_scenario_ids(enabled_ids):
     var scenario_card = ScenarioCardScene.instantiate()
     scenario_container.add_child(scenario_card)
-    
-    # Configure the card
+
     var metadata = ScenarioManager.get_scenario_metadata(scenario_id)
-    var is_unlocked = ScenarioManager.is_scenario_unlocked(scenario_id)
-    var is_completed = ScenarioManager.is_scenario_completed(scenario_id)
-    var best_time = ScenarioManager.get_best_time(scenario_id)
-    
     scenario_card.configure(
       scenario_id,
       metadata.get("name", "Unknown Scenario"),
       metadata.get("description", ""),
-      is_unlocked,
-      is_completed,
-      best_time
+      ScenarioManager.is_scenario_unlocked(scenario_id),
+      ScenarioManager.is_scenario_completed(scenario_id),
+      ScenarioManager.get_best_time(scenario_id)
     )
-    
-    # Connect the scenario selection signal
     scenario_card.scenario_selected.connect(_on_scenario_selected)
+
+## Three cards per row at normal desktop widths; wrap on smaller viewports.
+## The scroll container accommodates additional campaign rows in the future.
+func _update_scenario_columns() -> void:
+  if scenario_scroll.size.x <= 0.0:
+    return
+  # Leave a little room for the vertical scrollbar when content grows.
+  var usable_width := maxf(0.0, scenario_scroll.size.x - 20.0)
+  var columns := clampi(int((usable_width + CARD_SPACING) / (CARD_MIN_WIDTH + CARD_SPACING)), 1, MAX_COLUMNS)
+  scenario_container.columns = columns
+
+func _on_test_scenario_pressed() -> void:
+  _on_scenario_selected(TEST_SCENARIO_ID)
 
 ## Handle scenario selection
 func _on_scenario_selected(scenario_id: String):
   var metadata = ScenarioManager.get_scenario_metadata(scenario_id)
   var scene_path = metadata.get("scene_path", "")
-  
-  # Check if scenario is unlocked
+
   if not ScenarioManager.is_scenario_unlocked(scenario_id):
     MyLogger.warn("ScenarioSelect", "Attempted to select locked scenario: %s" % scenario_id)
     return
-  
-  # Check if scene path exists
+
   if scene_path.is_empty():
     MyLogger.error("ScenarioSelect", "Scenario %s has no scene path configured" % scenario_id)
-    # Show a message to the user
     _show_scenario_unavailable_message(metadata.get("name", scenario_id))
     return
-  
+
   GameManager.start_scenario(scenario_id)
 
 ## Show a message when scenario is not yet available
 func _show_scenario_unavailable_message(scenario_name: String):
-  # For now, just log it - could be enhanced with a popup dialog in the future
   MyLogger.info("ScenarioSelect", "Scenario '%s' is coming soon!" % scenario_name)
 
 ## Handle back button press - return to main menu
