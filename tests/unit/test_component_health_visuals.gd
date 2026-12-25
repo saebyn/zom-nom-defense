@@ -569,30 +569,23 @@ func test_overlapping_bars_separate_toward_their_respective_anchors():
   assert_gt(overlay._place_bar(rect, occupied, true).position.y, rect.end.y)
 
 
-func test_roster_portrait_frames_the_imported_survivor_mesh():
+func test_roster_cards_show_the_matching_skin_and_visible_face_pixels():
   var roster := preload("res://Stages/UI/main_ui/survivor_roster.gd").new()
   add_child_autofree(roster)
-  var model := preload("res://Assets/Models/survivor1.glb").instantiate()
-  add_child_autofree(model)
-  var source := model.find_child("Mesh", true, false) as MeshInstance3D
-  var portrait := TextureRect.new()
-  add_child_autofree(portrait)
-  roster._render_portrait(portrait, source)
-  var viewport := portrait.get_child(0) as SubViewport
-  var camera := viewport.get_camera_3d()
-  var bounds := source.mesh.get_aabb()
-  var face := bounds.get_center() + Vector3.UP * bounds.size.y * 0.32
-  assert_true(camera.is_position_in_frustum(face))
-  assert_false(camera.is_position_in_frustum(bounds.get_center()))
-  if DisplayServer.get_name() == "headless":
-    return
-
-  # Inspect the first and only rendered frame, including the face region.
-  await RenderingServer.frame_post_draw
-  var image := portrait.texture.get_image()
-  var covered := 0
-  for y in range(36, 108):
-    for x in range(36, 108):
-      if image.get_pixel(x, y).a > 0.5:
-        covered += 1
-  assert_gt(covered, 72 * 36, "Expected an opaque face in the center of the portrait")
+  var survivor := Node3D.new()
+  var script := GDScript.new()
+  script.source_code = "extends Node3D\nvar skin_material: StandardMaterial3D"
+  assert_eq(script.reload(), OK)
+  survivor.set_script(script)
+  add_child_autofree(survivor)
+  for skin in ["survivorFemaleA", "survivorMaleB", ""]:
+    var expected: String = skin if skin != "" else "survivorMaleB"
+    survivor.set("skin_material", load("res://Assets/Textures/%s.material" % skin) if skin != "" else null)
+    var card := roster._make_card(survivor)
+    add_child_autofree(card)
+    var portrait := card.get_node("Contents").get_child(0) as TextureRect
+    assert_same(portrait.texture, load("res://Assets/Portraits/%s.png" % expected))
+    var image := portrait.texture.get_image()
+    var center := image.get_size() / 2
+    assert_gt(image.get_pixelv(center).a, 0.9)
+    assert_lt(image.get_pixel(0, 0).a, 0.1)
