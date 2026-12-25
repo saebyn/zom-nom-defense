@@ -53,7 +53,7 @@ script = ExtResource("1_e1yvt")
 
 [node name="Health" parent="." unique_id=850190797 instance=ExtResource("2_5ebp1")]
 visible = false
-hitpoints = 50
+hitpoints = 100
 damage_overlay_material = ExtResource("3_damage")
 hit_sound = 18
 death_sound = 18
@@ -63,14 +63,14 @@ death_sound = 18
 [node name="AnimationPlayer" parent="Survivor" index="1" unique_id=2051304018]
 autoplay = &"survivor_idle"
 
-[node name="Voice" type="Node3D" parent="."]
-position = Vector3(0, 1.7, 0)
+[node name="Voice" type="Node3D" parent="." unique_id=232301095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
 script = ExtResource("5_voice")
 bus = &"Sound Effects"
 
-[node name="ReactionBubble" type="Sprite3D" parent="Voice"]
+[node name="ReactionBubble" type="Sprite3D" parent="Voice" unique_id=1402553954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 visible = false
-position = Vector3(0, 0.8, 0)
 layers = 2
 offset = Vector2(0, 79)
 pixel_size = 0.0017
@@ -106,8 +106,8 @@ parameters/HitReaction/request = 0
 
 [connection signal="damaged" from="Health" to="." method="_on_health_damaged"]
 [connection signal="died" from="Health" to="." method="_on_died"]
-[connection signal="started" from="Voice" to="Voice/ReactionBubble" method="show"]
 [connection signal="finished" from="Voice" to="Voice/ReactionBubble" method="hide"]
+[connection signal="started" from="Voice" to="Voice/ReactionBubble" method="show"]
 [connection signal="movement_changed" from="Component_PanicBehavior" to="." method="_on_panic_movement_changed"]
 [connection signal="yelp_requested" from="Component_PanicBehavior" to="." method="_on_yelp_requested"]
 [connection signal="animation_finished" from="AnimationTree" to="." method="_on_animation_tree_animation_finished"]
