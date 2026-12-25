@@ -195,7 +195,7 @@ func test_damage_numbers_work_in_either_sibling_order(
   assert_eq(labels.size(), 1, "Health should show one Damage Number on the first hit")
   if not labels.is_empty():
     assert_true(labels[0].visible)
-    assert_eq(labels[0].text, "25")
+    assert_eq(labels[0].text, "-25")
     assert_eq(labels[0].modulate, Color.ORANGE)
 
 
@@ -241,7 +241,7 @@ func test_click_only_on_primary_enemy(critical = use_parameters([false, true])) 
   assert_not_null(hit)
   if hit:
     assert_eq(hit._caption, "CLICK!")
-    assert_eq(hit._amount, 20 if critical else 10)
+    assert_eq(hit._damage_text, "-20" if critical else "-10")
     assert_eq(hit._critical, critical)
   assert_null(nearby.get_meta("damage_numbers_component")._comic_hit)
   assert_eq(DamageNumbersManager._number_pool.size(), 1, "Only splash uses a plain number")
@@ -273,23 +273,30 @@ func test_nom_requires_a_direct_enemy_hit_on_a_survivor() -> void:
   assert_not_null(hit)
   if hit:
     assert_eq(hit._caption, "NOM!")
-    assert_eq(hit._amount, 10)
+    assert_eq(hit._damage_text, "-10")
   var second := _add_attack(enemy, "basic_zombie")
   second.perform_attack(survivor)
   second.release_attack()
   assert_same(numbers._comic_hit, hit, "Repeated bites should not stack captions")
 
 
-func test_building_attacks_and_blocked_hits_do_not_show_click() -> void:
+func test_building_attacks_and_blocked_hits_do_not_show_click(
+  critical = use_parameters([false, true])
+) -> void:
   var scene := _combat_scene()
   var enemy := _add_entity(scene, &"enemies")
   var numbers: Component_DamageNumbers = enemy.get_meta("damage_numbers_component")
   var shot := _add_attack(scene, "building")
-  shot.attack_effect.crit_chance = 1.0
+  shot.damage_amount = 15
+  shot.attack_effect.crit_chance = 1.0 if critical else 0.0
+  shot.attack_effect.crit_multiplier = 2.0
   shot.perform_attack(enemy)
   shot.release_attack()
   assert_null(numbers._comic_hit)
-  assert_eq(DamageNumbersManager._number_pool.size(), 1)
+  var labels := DamageNumbersManager._number_pool
+  assert_eq(labels.size(), 1)
+  if not labels.is_empty():
+    assert_eq(labels[0].text, "-30" if critical else "-15")
   var click := _add_attack(scene, "player")
   click.hit_filter = func(_entity, _splash): return false
   click.perform_attack(enemy)

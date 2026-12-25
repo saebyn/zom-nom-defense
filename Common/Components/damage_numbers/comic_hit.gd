@@ -8,7 +8,7 @@ const PAPER := Color("#fffdeb")
 
 var _anchor: Vector3
 var _caption: String
-var _amount: int
+var _damage_text: String
 var _critical: bool
 var _age := 0.0
 var _prefer_right := false
@@ -26,7 +26,9 @@ func _ready() -> void:
   _digits.variation_embolden = 0.88
 
 
-func play(entity: Node3D, caption: String, amount: int, critical: bool, attacker: Node3D) -> void:
+func play(
+  entity: Node3D, caption: String, damage_text: String, critical: bool, attacker: Node3D
+) -> void:
   # Put NOM! on the side away from the attacking Enemy.
   var camera := get_viewport().get_camera_3d()
   if attacker and camera:
@@ -34,7 +36,7 @@ func play(entity: Node3D, caption: String, amount: int, critical: bool, attacker
     _prefer_right = camera.global_basis.x.dot(offset) < 0
   _anchor = entity.to_global(Vector3.UP * (0.7 if attacker else 0.95))
   _caption = caption
-  _amount = amount
+  _damage_text = damage_text
   _critical = critical
   _age = 0.0
   _update_pose()
@@ -82,7 +84,7 @@ func _draw() -> void:
   draw_set_transform(center + Vector2(0, -24), -0.19)
   _text(_lettering, _caption, 67, GOLD)
   draw_set_transform(center + Vector2(0, 54))
-  _text(_digits, "-%d" % _amount, 74, Color.TOMATO if _critical else PAPER)
+  _text(_digits, _damage_text, 74, Color.TOMATO if _critical else PAPER)
 
 
 func _text(font: Font, text: String, size: int, color: Color) -> void:
