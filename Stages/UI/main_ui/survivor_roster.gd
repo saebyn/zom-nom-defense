@@ -1,11 +1,8 @@
 extends HBoxContainer
 
-# Static renders of survivor1.glb. The unmodified model uses Male B.
+# Regenerate after model or skin changes with Utilities/generate_survivor_portraits.gd.
+# The unmodified Survivor model uses Male B.
 const DEFAULT_PORTRAIT := preload("res://Assets/Portraits/survivorMaleB.png")
-const PORTRAITS := {
-  preload("res://Assets/Textures/survivorFemaleA.material"): preload("res://Assets/Portraits/survivorFemaleA.png"),
-  preload("res://Assets/Textures/survivorMaleB.material"): DEFAULT_PORTRAIT,
-}
 const ACCENT := Color("#f2a75a")
 const CRITICAL := Color("#e4513a")
 var _cards: Dictionary[int, PanelContainer] = {}
@@ -75,7 +72,7 @@ func _make_card(survivor: Node) -> PanelContainer:
   portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
   portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
   contents.add_child(portrait)
-  portrait.texture = PORTRAITS.get(survivor.get("skin_material"), DEFAULT_PORTRAIT)
+  portrait.texture = _portrait_for(survivor.get("skin_material"))
 
   var label := Label.new()
   label.text = survivor.survivor_name if "survivor_name" in survivor else survivor.name
@@ -97,3 +94,14 @@ func _make_card(survivor: Node) -> PanelContainer:
   for control in [card, contents, portrait, label, bar]:
     control.mouse_filter = Control.MOUSE_FILTER_IGNORE
   return card
+
+
+func _portrait_for(skin: Material) -> Texture2D:
+  if not skin:
+    return DEFAULT_PORTRAIT
+  var key := skin.resource_path.get_file().get_basename()
+  var path := "res://Assets/Portraits/%s.png" % key
+  if ResourceLoader.exists(path):
+    return load(path) as Texture2D
+  push_warning("Missing portrait for %s. Run Utilities/generate_survivor_portraits.gd." % skin.resource_path)
+  return DEFAULT_PORTRAIT

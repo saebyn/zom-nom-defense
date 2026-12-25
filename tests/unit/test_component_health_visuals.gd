@@ -578,13 +578,21 @@ func test_roster_cards_show_the_matching_skin_and_visible_face_pixels():
   assert_eq(script.reload(), OK)
   survivor.set_script(script)
   add_child_autofree(survivor)
-  for skin in ["survivorFemaleA", "survivorMaleB", ""]:
+  var skins: Array[String] = [""]
+  for file in ResourceLoader.list_directory("res://Assets/Textures/"):
+    if file.begins_with("survivor") and file.get_extension() == "material":
+      skins.append(file.get_basename())
+  assert_true(skins.has("survivorFemaleA"))
+  assert_true(skins.has("survivorMaleB"))
+  for skin in skins:
     var expected: String = skin if skin != "" else "survivorMaleB"
     survivor.set("skin_material", load("res://Assets/Textures/%s.material" % skin) if skin != "" else null)
     var card := roster._make_card(survivor)
     add_child_autofree(card)
     var portrait := card.get_node("Contents").get_child(0) as TextureRect
-    assert_same(portrait.texture, load("res://Assets/Portraits/%s.png" % expected))
+    var path := "res://Assets/Portraits/%s.png" % expected
+    assert_true(ResourceLoader.exists(path), "Missing portrait for " + expected)
+    assert_eq(portrait.texture.resource_path, path)
     var image := portrait.texture.get_image()
     var center := image.get_size() / 2
     assert_gt(image.get_pixelv(center).a, 0.9)
