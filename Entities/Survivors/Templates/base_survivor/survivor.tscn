@@ -59,7 +59,7 @@ damage_overlay_material = ExtResource("3_damage")
 hit_sound = 18
 death_sound = 18
 
-[node name="Component_DamageNumbers" type="Node" parent="."]
+[node name="Component_DamageNumbers" type="Node" parent="." unique_id=2085099766]
 script = ExtResource("7_numbers")
 
 [node name="Survivor" parent="." unique_id=1831867918 instance=ExtResource("4_cn6ui")]
