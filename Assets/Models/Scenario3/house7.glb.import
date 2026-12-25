@@ -53,53 +53,53 @@ _subresources={
 },
 "MainHouseRoofFlashing": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofFlashing.material",
-"use_external/path": "uid://ddkv6em8xew4p"
+"use_external/fallback_path": "res://Assets/Materials/Neighborhood/PineRoofFlashing.tres",
+"use_external/path": "uid://ca1doqx1rcyqr"
 },
 "MainHouseRoofRidge": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofRidge.material",
-"use_external/path": "uid://d0m0nuwwr1xwv"
+"use_external/fallback_path": "res://Assets/Materials/Neighborhood/PineRoofRidge.tres",
+"use_external/path": "uid://bh6s4maob1yc8"
 },
 "MainHouseRoofTile0": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile0.material",
-"use_external/path": "uid://bobnwny8n58o6"
+"use_external/fallback_path": "res://Assets/Materials/Neighborhood/PineRoofTile0.tres",
+"use_external/path": "uid://bq7g1v84wptoy"
 },
 "MainHouseRoofTile1": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile1.material",
-"use_external/path": "uid://djrqyqqtndn4f"
+"use_external/fallback_path": "res://Assets/Materials/Neighborhood/PineRoofTile1.tres",
+"use_external/path": "uid://dd3xvf7n8fpgm"
 },
 "MainHouseRoofTile2": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile2.material",
-"use_external/path": "uid://isdokkn3ssis"
+"use_external/fallback_path": "res://Assets/Materials/Neighborhood/PineRoofTile2.tres",
+"use_external/path": "uid://ctyo385xfau1y"
 },
 "MainHouseRoofTile3": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile3.material",
-"use_external/path": "uid://dhlpsts53bfa6"
+"use_external/fallback_path": "res://Assets/Materials/Neighborhood/PineRoofTile3.tres",
+"use_external/path": "uid://bnkh55tngvjov"
 },
 "MainHouseRoofTile4": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofTile4.material",
-"use_external/path": "uid://gb7icdo58aqp"
+"use_external/fallback_path": "res://Assets/Materials/Neighborhood/PineRoofTile4.tres",
+"use_external/path": "uid://b67yxfvm2rpfo"
 },
 "MainHouseRoofUnderlay": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Assets/Materials/MainHouseRoofUnderlay.material",
-"use_external/path": "uid://64824brrqqws"
+"use_external/fallback_path": "res://Assets/Materials/Neighborhood/PineRoofUnderlay.tres",
+"use_external/path": "uid://csi4euaohpfxv"
 },
 "MainHouseWallExterior": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Assets/Materials/MainHouseWallExterior.material",
-"use_external/path": "uid://dmptfp4vd8mef"
+"use_external/fallback_path": "res://Assets/Materials/Neighborhood/CoralWallExterior.tres",
+"use_external/path": "uid://bme6bwhg8ylmk"
 },
 "MainHouseWallExterior.001": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Assets/Materials/MainHouseWallExterior.001.material",
-"use_external/path": "uid://d1oa35tivwqaa"
+"use_external/fallback_path": "res://Assets/Materials/Neighborhood/CoralWallExterior.tres",
+"use_external/path": "uid://bme6bwhg8ylmk"
 },
 "metal": {
 "use_external/enabled": true,

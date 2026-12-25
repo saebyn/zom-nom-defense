@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bme6bwhg8ylmk"]
+
+[resource]
+resource_name = "CoralWallExterior"
+cull_mode = 2
+albedo_color = Color(0.9882353, 0.5568628, 0.50980395, 1)
+roughness = 0.5

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bq7g1v84wptoy"]
+
+[resource]
+resource_name = "PineRoofTile0"
+cull_mode = 2
+albedo_color = Color(0.20392157, 0.4509804, 0.40392157, 1)
+roughness = 0.76

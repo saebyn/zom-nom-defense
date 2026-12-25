@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://isahqrgxepo7"]
+
+[resource]
+resource_name = "SkyWallExterior"
+cull_mode = 2
+albedo_color = Color(0.4745098, 0.75686276, 0.93333334, 1)
+roughness = 0.5

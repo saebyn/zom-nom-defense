@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ca1doqx1rcyqr"]
+
+[resource]
+resource_name = "PineRoofFlashing"
+cull_mode = 2
+albedo_color = Color(0.13333334, 0.24313726, 0.21960784, 1)
+roughness = 0.76

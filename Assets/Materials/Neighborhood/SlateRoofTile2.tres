@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dmi5ukfpls6ji"]
+
+[resource]
+resource_name = "SlateRoofTile2"
+cull_mode = 2
+albedo_color = Color(0.3764706, 0.45882353, 0.5686275, 1)
+roughness = 0.76
