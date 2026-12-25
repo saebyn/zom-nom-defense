@@ -18,6 +18,9 @@
 [ext_resource type="PackedScene" uid="uid://dyxq61p5iqma7" path="res://Common/UI/sound_effect_display/sound_effect_display.tscn" id="13_sound_effect_display"]
 [ext_resource type="Script" uid="uid://c7e32ra2ikf6f" path="res://Stages/UI/main_ui/debug_control.gd" id="15_y1b7e"]
 
+[ext_resource type="Script" uid="uid://dhsy17ce7lig7" path="res://Stages/UI/main_ui/unit_frame_overlay.gd" id="16_frames"]
+[ext_resource type="Script" uid="uid://uxo5k2i35gpu" path="res://Stages/UI/main_ui/survivor_roster.gd" id="17_roster"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r1fny"]
 content_margin_left = 15.0
 content_margin_top = 15.0
@@ -41,6 +44,27 @@ grow_vertical = 2
 mouse_filter = 1
 theme = ExtResource("2_theme")
 script = ExtResource("1_27fn8")
+
+[node name="UnitFrameOverlay" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("16_frames")
+
+[node name="SurvivorRoster" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 10.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+script = ExtResource("17_roster")
 
 [node name="CurrencyDisplay" parent="." unique_id=2118341752 instance=ExtResource("4_currency")]
 layout_mode = 1
