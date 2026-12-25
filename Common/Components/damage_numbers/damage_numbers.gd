@@ -5,6 +5,10 @@
 extends Node
 class_name Component_DamageNumbers
 
+const ComicHit := preload("res://Common/Components/damage_numbers/comic_hit.gd")
+
+var _comic_hit: ComicHit
+
 ## Types of numbers that can be displayed
 enum NumberType {
   DAMAGE_NORMAL,
@@ -33,7 +37,9 @@ func _ready():
 
 
 ## Display a damage number at the entity's position
-func show_damage(amount: int, damage_source: String = "unknown"):
+func show_damage(
+  amount: int, damage_source: String = "unknown", direct_attack: Component_Attack = null
+) -> void:
   if not show_damage_numbers or amount <= 0:
     return
   
@@ -41,6 +47,16 @@ func show_damage(amount: int, damage_source: String = "unknown"):
   if not parent or not parent is Node3D:
     return
   
+  if direct_attack and get_tree().current_scene:
+    var critical := damage_source == Component_Attack.CRITICAL_DAMAGE_SOURCE
+    var attacker := direct_attack.get_parent() as Node3D
+    if direct_attack.damage_source == "player" and parent.is_in_group(&"enemies"):
+      _show_hit(parent, tr("CLICK!"), amount, critical)
+      return
+    if attacker and attacker.is_in_group(&"enemies") and parent.is_in_group(&"survivors"):
+      _show_hit(parent, tr("NOM!"), amount, critical, attacker)
+      return
+
   # Determine damage type based on source
   var damage_type = NumberType.DAMAGE_NORMAL
   match damage_source:
@@ -55,6 +71,17 @@ func show_damage(amount: int, damage_source: String = "unknown"):
   
   var world_pos = parent.global_position + Vector3.UP * vertical_offset
   _display_number(amount, world_pos, damage_type)
+
+
+## One caption per entity, even when several Enemies bite the same Survivor.
+## The Scenario owns the effect so a lethal hit can finish after the entity exits.
+func _show_hit(
+  entity: Node3D, caption: String, amount: int, critical: bool, attacker: Node3D = null
+) -> void:
+  if not is_instance_valid(_comic_hit) or _comic_hit.is_queued_for_deletion():
+    _comic_hit = ComicHit.new()
+    get_tree().current_scene.add_child(_comic_hit)
+  _comic_hit.play(entity, caption, amount, critical, attacker)
 
 
 ## Display a scrap gain number at the entity's position

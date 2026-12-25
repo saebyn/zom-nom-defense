@@ -101,7 +101,8 @@ func release_attack() -> void:
 
     if health:
       var did_crit = _roll_crit()
-      health.take_damage(calculate_damage_amount(did_crit), damage_source, did_crit)
+      # Only the direct hit carries the attack. Splash keeps the same defeat credit.
+      health.take_damage(calculate_damage_amount(did_crit), damage_source, did_crit, self)
       if audio_player:
         AudioManager.play_sound(audio_player, crit_sound if did_crit else hit_sound)
       # Apply AoE splash to nearby enemies if radius is configured

@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://b81o4afla2kvg" path="res://Common/Components/panic_behavior/panic_behavior.gd" id="4_jt1q2"]
 [ext_resource type="Script" uid="uid://dnap7gos6u8pa" path="res://addons/mumblish/runtime/player_3d.gd" id="5_voice"]
 [ext_resource type="Texture2D" uid="uid://dqufrpbsbnlku" path="res://Assets/Icons/survivor_reactions.svg" id="6_reactions"]
+[ext_resource type="Script" uid="uid://d2guk20uq6gui" path="res://Common/Components/damage_numbers/damage_numbers.gd" id="7_numbers"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hover"]
 radius = 0.37841797
@@ -57,6 +58,9 @@ hitpoints = 100
 damage_overlay_material = ExtResource("3_damage")
 hit_sound = 18
 death_sound = 18
+
+[node name="Component_DamageNumbers" type="Node" parent="."]
+script = ExtResource("7_numbers")
 
 [node name="Survivor" parent="." unique_id=1831867918 instance=ExtResource("4_cn6ui")]
 
