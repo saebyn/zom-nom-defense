@@ -66,3 +66,18 @@ func test_locked_card_shows_requirement_instead_of_play() -> void:
   assert_true(play.disabled)
   assert_true(requirement.visible)
   assert_eq(requirement.text, "Complete Campfire Survivors to unlock")
+
+func test_card_replaces_loading_art_with_placeholder_when_missing() -> void:
+  var card = CardScene.instantiate()
+  add_child_autofree(card)
+  var preview: TextureRect = card.get_node("MarginContainer/VBoxContainer/Preview")
+  var placeholder: Label = preview.get_node("Placeholder")
+  var art_path: String = ScenarioManager.get_scenario_metadata("scenario_1")["loading_art_path"]
+
+  card.configure("scenario_1", "Car Defense", "", true, false, 0.0, art_path)
+  assert_not_null(preview.texture)
+  assert_false(placeholder.visible)
+
+  card.configure("scenario_2", "Campfire Survivors", "", false, false, 0.0)
+  assert_null(preview.texture)
+  assert_true(placeholder.visible)

@@ -71,7 +71,8 @@ func _populate_scenarios():
       metadata.get("description", ""),
       ScenarioManager.is_scenario_unlocked(scenario_id),
       ScenarioManager.is_scenario_completed(scenario_id),
-      ScenarioManager.get_best_time(scenario_id)
+      ScenarioManager.get_best_time(scenario_id),
+      metadata.get("loading_art_path", "")
     )
     scenario_card.scenario_selected.connect(_on_scenario_selected)
 

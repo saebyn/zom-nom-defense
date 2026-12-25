@@ -11,6 +11,8 @@ var scene_path: String = ""
 
 @onready var scenario_name_label = $MarginContainer/VBoxContainer/HeaderHBox/ScenarioName
 @onready var status_label = $MarginContainer/VBoxContainer/HeaderHBox/StatusLabel
+@onready var preview: TextureRect = $MarginContainer/VBoxContainer/Preview
+@onready var placeholder: Label = $MarginContainer/VBoxContainer/Preview/Placeholder
 @onready var description_label = $MarginContainer/VBoxContainer/DescriptionLabel
 @onready var best_time_label = $MarginContainer/VBoxContainer/BestTimeLabel
 @onready var lock_message_label = $MarginContainer/VBoxContainer/LockMessageLabel
@@ -28,7 +30,8 @@ func configure(
   p_description: String,
   p_is_unlocked: bool,
   p_is_completed: bool,
-  p_best_time: float
+  p_best_time: float,
+  art_path: String = ""
 ):
   scenario_id = p_scenario_id
   is_unlocked = p_is_unlocked
@@ -36,6 +39,11 @@ func configure(
   # Set scenario name
   scenario_name_label.text = p_scenario_name
   
+  preview.texture = null
+  if not art_path.is_empty() and ResourceLoader.exists(art_path, "Texture2D"):
+    preview.texture = load(art_path) as Texture2D
+  placeholder.visible = preview.texture == null
+
   # Set description
   description_label.text = p_description
   

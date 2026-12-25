@@ -36,14 +36,31 @@ layout_mode = 2
 text = "⭐"
 horizontal_alignment = 2
 
+[node name="Preview" type="TextureRect" parent="MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 96)
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Placeholder" type="Label" parent="MarginContainer/VBoxContainer/Preview"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "PLACEHOLDER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="DescriptionLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=852412029]
 layout_mode = 2
 text = "Level description goes here."
 autowrap_mode = 2
-
-[node name="Spacer" type="Control" parent="MarginContainer/VBoxContainer"]
-layout_mode = 2
 size_flags_vertical = 3
+vertical_alignment = 0
 
 [node name="BestTimeLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1742567623]
 layout_mode = 2
