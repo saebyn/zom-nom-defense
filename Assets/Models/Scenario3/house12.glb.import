@@ -88,13 +88,13 @@ _subresources={
 },
 "MainHouseWallExterior": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Assets/Materials/MainHouseWallExterior.material",
-"use_external/path": "uid://dmptfp4vd8mef"
+"use_external/fallback_path": "res://Assets/Materials/Neighborhood/MintWallExterior.tres",
+"use_external/path": "uid://7hmacx1jrjtm"
 },
 "MainHouseWallExterior.001": {
 "use_external/enabled": true,
-"use_external/fallback_path": "res://Assets/Materials/MainHouseWallExterior.001.material",
-"use_external/path": "uid://d1oa35tivwqaa"
+"use_external/fallback_path": "res://Assets/Materials/Neighborhood/MintWallExterior.tres",
+"use_external/path": "uid://7hmacx1jrjtm"
 },
 "metal": {
 "use_external/enabled": true,

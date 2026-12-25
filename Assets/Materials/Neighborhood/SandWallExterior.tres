@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://ctm402i3asriw"]
+
+[resource]
+resource_name = "SandWallExterior"
+cull_mode = 2
+albedo_color = Color(1, 0.8117647, 0.47058824, 1)
+roughness = 0.5

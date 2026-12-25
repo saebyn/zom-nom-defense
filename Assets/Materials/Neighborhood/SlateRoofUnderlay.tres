@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bnsmrennvp8js"]
+
+[resource]
+resource_name = "SlateRoofUnderlay"
+cull_mode = 2
+albedo_color = Color(0.20784314, 0.26666668, 0.3529412, 1)
+roughness = 0.76

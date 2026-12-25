@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bh6s4maob1yc8"]
+
+[resource]
+resource_name = "PineRoofRidge"
+cull_mode = 2
+albedo_color = Color(0.14901961, 0.34901962, 0.29803923, 1)
+roughness = 0.76

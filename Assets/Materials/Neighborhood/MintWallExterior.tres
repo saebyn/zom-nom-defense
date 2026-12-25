@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://7hmacx1jrjtm"]
+
+[resource]
+resource_name = "MintWallExterior"
+cull_mode = 2
+albedo_color = Color(0.6117647, 0.89411765, 0.7254902, 1)
+roughness = 0.5
