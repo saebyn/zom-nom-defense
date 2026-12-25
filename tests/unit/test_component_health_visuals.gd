@@ -597,3 +597,9 @@ func test_roster_cards_show_the_matching_skin_and_visible_face_pixels():
     var center := image.get_size() / 2
     assert_gt(image.get_pixelv(center).a, 0.9)
     assert_lt(image.get_pixel(0, 0).a, 0.1)
+    # Idle shoulders should slope down inside the frame. A T-pose spans both edges.
+    for x in [0, image.get_width() - 1]:
+      var edge_alpha := 0.0
+      for y in range(center.y, image.get_height()):
+        edge_alpha = maxf(edge_alpha, image.get_pixel(x, y).a)
+      assert_lt(edge_alpha, 0.1, "Arms should be lowered in the idle portrait")

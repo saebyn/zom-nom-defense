@@ -2,7 +2,7 @@ extends SceneTree
 
 ## Run after importing the project:
 ## godot --headless --path . --script Utilities/generate_survivor_portraits.gd
-## Bake the imported Survivor mesh in bind pose. A small orthographic CPU
+## Bake the imported Survivor mesh in its idle pose. A small orthographic CPU
 ## rasterizer keeps this usable under the headless dummy rendering driver.
 const MODEL := preload("res://Assets/Models/survivor1.glb")
 const SKINS := "res://Assets/Textures/"
@@ -12,11 +12,16 @@ const LIGHT := Vector3(0.35, 0.45, 0.82)
 
 
 func _initialize() -> void:
+  _generate.call_deferred()
+
+
+func _generate() -> void:
   var model := MODEL.instantiate()
+  root.add_child(model)
   var source := model.find_child("Mesh", true, false) as MeshInstance3D
   var mesh := source.mesh if source else null
-  model.free()
   if not mesh or mesh.get_surface_count() != 1 or mesh.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+    model.free()
     push_error("Expected a single triangulated Survivor mesh")
     quit(1)
     return
@@ -24,10 +29,21 @@ func _initialize() -> void:
   var arrays := mesh.surface_get_arrays(0)
   var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
   if indices.is_empty() or not arrays[Mesh.ARRAY_TEX_UV] or not arrays[Mesh.ARRAY_NORMAL]:
+    model.free()
     push_error("Survivor mesh requires indices, UVs and normals")
     quit(1)
     return
-  var points := _project(arrays[Mesh.ARRAY_VERTEX], mesh.get_aabb())
+  var posed := _apply_idle(model, source, arrays)
+  model.free()
+  if not posed:
+    push_error("Cannot pose the Survivor mesh with survivor_idle")
+    quit(1)
+    return
+  var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+  var bounds := AABB(vertices[0], Vector3.ZERO)
+  for vertex in vertices:
+    bounds = bounds.expand(vertex)
+  var points := _project(vertices, bounds)
   var generated := 0
   for file in DirAccess.get_files_at(SKINS):
     if not file.begins_with("survivor") or file.get_extension() != "material":
@@ -67,11 +83,54 @@ func _initialize() -> void:
   quit(1 if generated == 0 else 0)
 
 
+## Sample a fixed point in the same idle animation used by the Survivor scene.
+## Headless Godot has no renderer-side skeleton, so apply the skin on the CPU.
+func _apply_idle(model: Node, source: MeshInstance3D, arrays: Array) -> bool:
+  var player := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+  var skeleton := source.get_node_or_null(source.skeleton) as Skeleton3D
+  var skin := source.skin
+  if not player or not player.has_animation(&"survivor_idle") or not skeleton or not skin:
+    return false
+  player.play(&"survivor_idle")
+  player.advance(0.35)
+
+  var transforms: Array[Transform3D] = []
+  for bind in skin.get_bind_count():
+    var bone := skin.get_bind_bone(bind)
+    if not skin.get_bind_name(bind).is_empty():
+      bone = skeleton.find_bone(skin.get_bind_name(bind))
+    if bone < 0 or bone >= skeleton.get_bone_count():
+      return false
+    transforms.append(skeleton.get_bone_global_pose(bone) * skin.get_bind_pose(bind))
+
+  var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+  var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+  var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+  var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+  var influences := bones.size() / vertices.size()
+  if influences not in [4, 8] or weights.size() != bones.size():
+    return false
+  for i in vertices.size():
+    var position := Vector3.ZERO
+    var normal := Vector3.ZERO
+    for slot in influences:
+      var index := i * influences + slot
+      var weight := weights[index]
+      if weight == 0:
+        continue
+      var pose := transforms[bones[index]]
+      position += (pose * vertices[i]) * weight
+      normal += (pose.basis * normals[i]) * weight
+    vertices[i] = position
+    normals[i] = normal.normalized()
+  return true
+
+
 func _project(vertices: PackedVector3Array, bounds: AABB) -> PackedVector3Array:
   # Center the face relative to the imported geometry, including its offset.
-  var target := bounds.get_center() + Vector3.UP * bounds.size.y * 0.319
+  var target := bounds.get_center() + Vector3.UP * bounds.size.y * 0.295
   var view := Basis.looking_at(Vector3(-0.28, -0.09, -1.0)).inverse()
-  var scale := SIZE / (bounds.size.y * 0.40)
+  var scale := SIZE / (bounds.size.y * 0.47)
   var points := PackedVector3Array()
   for vertex in vertices:
     var p := view * (vertex - target)
