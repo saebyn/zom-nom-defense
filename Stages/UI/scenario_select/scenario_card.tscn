@@ -4,7 +4,10 @@
 [ext_resource type="Theme" uid="uid://b8k2vgj8hxk5r" path="res://Config/ztd_ui_theme.tres" id="2_theme"]
 
 [node name="LevelCard" type="PanelContainer" unique_id=1608561152]
-custom_minimum_size = Vector2(600, 0)
+custom_minimum_size = Vector2(300, 230)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme = ExtResource("2_theme")
 script = ExtResource("1_card_script")
 
@@ -33,10 +36,31 @@ layout_mode = 2
 text = "⭐"
 horizontal_alignment = 2
 
+[node name="Preview" type="TextureRect" parent="MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 96)
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Placeholder" type="Label" parent="MarginContainer/VBoxContainer/Preview"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "PLACEHOLDER"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="DescriptionLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=852412029]
 layout_mode = 2
 text = "Level description goes here."
 autowrap_mode = 2
+size_flags_vertical = 3
+vertical_alignment = 0
 
 [node name="BestTimeLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1742567623]
 layout_mode = 2
@@ -48,6 +72,7 @@ layout_mode = 2
 theme_type_variation = &"LabelSmall"
 text = "Complete Level X to unlock"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="PlayButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=951405979]
 custom_minimum_size = Vector2(0, 40)
