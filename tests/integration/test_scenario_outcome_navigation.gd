@@ -101,6 +101,7 @@ func test_victory_names_and_opens_the_next_scenario_after_unlocking_it() -> void
   ScenarioManager.mark_scenario_complete("scenario_1")
   assert_false(ScenarioManager.is_scenario_unlocked("scenario_4"))
   var menu := _show_victory("scenario_2")
+  assert_false(menu.get_node("%DemoPanel").is_visible_in_tree())
   var next_button := _find_visible_button(menu, "Next Scenario")
   assert_not_null(next_button, "Victory offers Next Scenario")
   if next_button == null:
@@ -151,6 +152,41 @@ func test_victory_names_and_opens_the_next_scenario_after_unlocking_it() -> void
   assert_eq(ScenarioManager.get_current_scenario_id(), "scenario_4")
   assert_true(GameManager.is_playing())
   assert_false(GameManager.is_paused())
+
+
+func test_pool_party_replay_shows_demo_links_and_returns_to_main_menu() -> void:
+  ScenarioManager.mark_scenario_complete("scenario_4", 45.0)
+  var menu := _show_victory("scenario_4")
+  menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+  menu.size = Vector2(1280, 720)
+  await wait_process_frames(3)
+  var demo := menu.get_node("%DemoPanel") as PanelContainer
+  var results := menu.get_node("%Panel") as PanelContainer
+  assert_true(demo.is_visible_in_tree())
+  assert_eq(menu.get_node("%ScenarioName").text, "Pool Party")
+  assert_lt(results.get_global_rect().end.x, demo.global_position.x)
+  assert_eq(results.size.y, demo.size.y)
+  assert_false(menu.get_node("%WishlistButton").is_visible_in_tree())
+  var links := demo.find_children("*", "LinkButton")
+  assert_eq(links.size(), 4)
+  for link in links:
+    assert_true(link.is_visible_in_tree())
+    assert_true(link.uri.begins_with("https://"))
+    assert_true(link.can_process())
+    assert_true(demo.get_global_rect().encloses(link.get_global_rect()))
+
+  menu.size = Vector2(640, 360)
+  await wait_process_frames(3)
+  assert_lt(results.get_global_rect().end.y, demo.global_position.y)
+  var main_menu := _find_visible_button(menu, "Main Menu")
+  assert_not_null(main_menu)
+  if main_menu == null:
+    return
+  main_menu.pressed.emit()
+  await wait_process_frames(2)
+  assert_eq(get_tree().current_scene.scene_file_path, MAIN_MENU_SCENE)
+  assert_false(GameManager.is_paused())
+  assert_eq(ScenarioManager.get_best_time("scenario_4"), 45.0)
 
 
 func test_final_victory_offers_scenario_selection_instead_of_next_scenario() -> void:

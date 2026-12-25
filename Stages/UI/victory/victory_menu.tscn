@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cmjoofmc48ms1"]
 
 [ext_resource type="Script" uid="uid://5xsymyaqa53b" path="res://Stages/UI/victory/victory_menu.gd" id="1_whlnv"]
+[ext_resource type="Texture2D" uid="uid://d08dj55tfk5xe" path="res://Assets/Textures/UI/my_logo.png" id="2_logo"]
 
 [node name="VictoryMenu" type="Control" unique_id=60729555]
 process_mode = 3
@@ -12,100 +13,121 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_whlnv")
 
-[node name="Panel" type="PanelContainer" parent="." unique_id=1944787358]
+[node name="Scroll" type="ScrollContainer" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -230.0
-offset_top = -250.0
-offset_right = 230.0
-offset_bottom = 250.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+follow_focus = true
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel" unique_id=1465602014]
+[node name="Center" type="CenterContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Panels" type="BoxContainer" parent="Scroll/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Panel" type="PanelContainer" parent="Scroll/Center/Panels" unique_id=1944787358]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 500)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Scroll/Center/Panels/Panel" unique_id=1465602014]
 layout_mode = 2
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer" unique_id=409307665]
+[node name="VBoxContainer" type="VBoxContainer" parent="Scroll/Center/Panels/Panel/MarginContainer" unique_id=409307665]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=266304279]
+[node name="TitleLabel" type="Label" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=266304279]
 layout_mode = 2
 text = "🎉 SCENARIO COMPLETE! 🎉"
 horizontal_alignment = 1
 
-[node name="HSeparator1" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer" unique_id=952657682]
+[node name="ScenarioName" type="Label" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="HSeparator1" type="HSeparator" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=952657682]
 layout_mode = 2
 
-[node name="CompletionTimeLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=842283798]
+[node name="CompletionTimeLabel" type="Label" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=842283798]
 layout_mode = 2
 text = "Completion Time: --:--"
 horizontal_alignment = 1
 
-[node name="BestTimeLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=993242854]
+[node name="BestTimeLabel" type="Label" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=993242854]
 layout_mode = 2
 text = "Best Time: --:--"
 horizontal_alignment = 1
 
-[node name="HSeparator2" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer" unique_id=1236625954]
+[node name="HSeparator2" type="HSeparator" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=1236625954]
 layout_mode = 2
 
-[node name="BuildingsReclaimedLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=928903725]
+[node name="BuildingsReclaimedLabel" type="Label" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=928903725]
 layout_mode = 2
 text = "Buildings Reclaimed: 0"
 horizontal_alignment = 1
 
-[node name="ScrapReclaimedLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=1757214388]
+[node name="ScrapReclaimedLabel" type="Label" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=1757214388]
 layout_mode = 2
 text = "Scrap Reclaimed: +0"
 horizontal_alignment = 1
 
-[node name="HSeparator3" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer" unique_id=1946512338]
+[node name="HSeparator3" type="HSeparator" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=1946512338]
 layout_mode = 2
 
-[node name="RemainingScrapLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=91051514]
+[node name="RemainingScrapLabel" type="Label" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=91051514]
 layout_mode = 2
 text = "Remaining Scrap: 0"
 horizontal_alignment = 1
 
-[node name="ConvertedToXPLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=2126626091]
+[node name="ConvertedToXPLabel" type="Label" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=2126626091]
 layout_mode = 2
 text = "Converted to XP: +0 ✨"
 horizontal_alignment = 1
 
-[node name="BonusXPLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=55668210]
+[node name="BonusXPLabel" type="Label" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=55668210]
 layout_mode = 2
 text = "Completion Bonus: +0 XP ⭐"
 horizontal_alignment = 1
 
-[node name="HSeparator4" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer" unique_id=1536736542]
+[node name="HSeparator4" type="HSeparator" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=1536736542]
 layout_mode = 2
 
-[node name="TotalXPLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=2118349101]
+[node name="TotalXPLabel" type="Label" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=2118349101]
 layout_mode = 2
 text = "Total XP Earned: 0"
 horizontal_alignment = 1
 
-[node name="HSeparator5" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer" unique_id=1926182766]
+[node name="HSeparator5" type="HSeparator" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=1926182766]
 layout_mode = 2
 
-[node name="CurrentLevelLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=1749224322]
+[node name="CurrentLevelLabel" type="Label" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=1749224322]
 layout_mode = 2
 text = "Current Level: 1 (0 / 100 XP)"
 horizontal_alignment = 1
 
-[node name="HSeparator6" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer" unique_id=2126028266]
+[node name="HSeparator6" type="HSeparator" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer" unique_id=2126028266]
 layout_mode = 2
 
-[node name="NextScenarioButton" type="Button" parent="Panel/MarginContainer/VBoxContainer"]
+[node name="Spacer" type="Control" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="NextScenarioButton" type="Button" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
@@ -113,18 +135,18 @@ theme_type_variation = &"OutcomeButton"
 theme_override_font_sizes/font_size = 22
 text = "Next Scenario"
 
-[node name="OtherActions" type="HBoxContainer" parent="Panel/MarginContainer/VBoxContainer"]
+[node name="OtherActions" type="HBoxContainer" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ReplayScenarioButton" type="Button" parent="Panel/MarginContainer/VBoxContainer/OtherActions"]
+[node name="ReplayScenarioButton" type="Button" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer/OtherActions"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"OutcomeButton"
 theme_override_font_sizes/font_size = 16
 text = "Replay Scenario"
 
-[node name="ScenarioSelectionButton" type="Button" parent="Panel/MarginContainer/VBoxContainer/OtherActions" unique_id=1316767945]
+[node name="ScenarioSelectionButton" type="Button" parent="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer/OtherActions" unique_id=1316767945]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
@@ -133,6 +155,124 @@ theme_type_variation = &"OutcomeButton"
 theme_override_font_sizes/font_size = 16
 text = "Scenario Selection"
 
-[connection signal="pressed" from="Panel/MarginContainer/VBoxContainer/NextScenarioButton" to="." method="_on_next_scenario_pressed"]
-[connection signal="pressed" from="Panel/MarginContainer/VBoxContainer/OtherActions/ReplayScenarioButton" to="." method="_on_replay_scenario_pressed"]
-[connection signal="pressed" from="Panel/MarginContainer/VBoxContainer/OtherActions/ScenarioSelectionButton" to="." method="_on_scenario_selection_pressed"]
+[node name="DemoPanel" type="PanelContainer" parent="Scroll/Center/Panels"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(530, 575)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Scroll/Center/Panels/DemoPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 20
+
+[node name="Content" type="VBoxContainer" parent="Scroll/Center/Panels/DemoPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Logo" type="TextureRect" parent="Scroll/Center/Panels/DemoPanel/Margin/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 112)
+texture = ExtResource("2_logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heading" type="Label" parent="Scroll/Center/Panels/DemoPanel/Margin/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Demo complete!"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="Scroll/Center/Panels/DemoPanel/Margin/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Thanks for playing my game. I’d love to hear how your survivors fared at the pool!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Signature" type="Label" parent="Scroll/Center/Panels/DemoPanel/Margin/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "— Saebyn"
+horizontal_alignment = 1
+
+[node name="WishlistButton" type="Button" parent="Scroll/Center/Panels/DemoPanel/Margin/Content"]
+layout_mode = 2
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 46)
+theme_type_variation = &"OutcomeButton"
+text = "Wishlist on Steam ↗"
+
+[node name="TopSpace" type="Control" parent="Scroll/Center/Panels/DemoPanel/Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Divider" type="HSeparator" parent="Scroll/Center/Panels/DemoPanel/Margin/Content"]
+layout_mode = 2
+
+[node name="Community" type="Label" parent="Scroll/Center/Panels/DemoPanel/Margin/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Stay in touch"
+horizontal_alignment = 1
+
+[node name="Links" type="GridContainer" parent="Scroll/Center/Panels/DemoPanel/Margin/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 48
+theme_override_constants/v_separation = 14
+columns = 2
+
+[node name="Discord" type="LinkButton" parent="Scroll/Center/Panels/DemoPanel/Margin/Content/Links"]
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Join the Discord ↗"
+uri = "https://discord.gg/N7xfy7PyHs"
+
+[node name="Twitch" type="LinkButton" parent="Scroll/Center/Panels/DemoPanel/Margin/Content/Links"]
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Watch on Twitch ↗"
+uri = "https://twitch.tv/saebyn"
+
+[node name="YouTube" type="LinkButton" parent="Scroll/Center/Panels/DemoPanel/Margin/Content/Links"]
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "YouTube VODs ↗"
+uri = "https://www.youtube.com/@saebynVODs"
+
+[node name="Bluesky" type="LinkButton" parent="Scroll/Center/Panels/DemoPanel/Margin/Content/Links"]
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Follow on Bluesky ↗"
+uri = "https://bsky.app/profile/saebyn.bsky.social"
+
+[node name="BottomSpace" type="Control" parent="Scroll/Center/Panels/DemoPanel/Margin/Content"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="FooterDivider" type="HSeparator" parent="Scroll/Center/Panels/DemoPanel/Margin/Content"]
+layout_mode = 2
+
+[node name="MainMenuButton" type="Button" parent="Scroll/Center/Panels/DemoPanel/Margin/Content"]
+layout_mode = 2
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"OutcomeButton"
+theme_override_font_sizes/font_size = 16
+text = "Main Menu"
+
+[connection signal="pressed" from="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer/NextScenarioButton" to="." method="_on_next_scenario_pressed"]
+[connection signal="pressed" from="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer/OtherActions/ReplayScenarioButton" to="." method="_on_replay_scenario_pressed"]
+[connection signal="pressed" from="Scroll/Center/Panels/Panel/MarginContainer/VBoxContainer/OtherActions/ScenarioSelectionButton" to="." method="_on_scenario_selection_pressed"]

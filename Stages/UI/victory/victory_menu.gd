@@ -1,16 +1,18 @@
 extends Control
 
+const STEAM_PAGE_URL := ""
+
 var _next_scenario_id := ""
 
-@onready var completion_time_label = $Panel/MarginContainer/VBoxContainer/CompletionTimeLabel
-@onready var best_time_label = $Panel/MarginContainer/VBoxContainer/BestTimeLabel
-@onready var buildings_reclaimed_label = $Panel/MarginContainer/VBoxContainer/BuildingsReclaimedLabel
-@onready var scrap_reclaimed_label = $Panel/MarginContainer/VBoxContainer/ScrapReclaimedLabel
-@onready var remaining_scrap_label = $Panel/MarginContainer/VBoxContainer/RemainingScrapLabel
-@onready var converted_to_xp_label = $Panel/MarginContainer/VBoxContainer/ConvertedToXPLabel
-@onready var bonus_xp_label = $Panel/MarginContainer/VBoxContainer/BonusXPLabel
-@onready var total_xp_label = $Panel/MarginContainer/VBoxContainer/TotalXPLabel
-@onready var current_level_label = $Panel/MarginContainer/VBoxContainer/CurrentLevelLabel
+@onready var completion_time_label = %Panel/MarginContainer/VBoxContainer/CompletionTimeLabel
+@onready var best_time_label = %Panel/MarginContainer/VBoxContainer/BestTimeLabel
+@onready var buildings_reclaimed_label = %Panel/MarginContainer/VBoxContainer/BuildingsReclaimedLabel
+@onready var scrap_reclaimed_label = %Panel/MarginContainer/VBoxContainer/ScrapReclaimedLabel
+@onready var remaining_scrap_label = %Panel/MarginContainer/VBoxContainer/RemainingScrapLabel
+@onready var converted_to_xp_label = %Panel/MarginContainer/VBoxContainer/ConvertedToXPLabel
+@onready var bonus_xp_label = %Panel/MarginContainer/VBoxContainer/BonusXPLabel
+@onready var total_xp_label = %Panel/MarginContainer/VBoxContainer/TotalXPLabel
+@onready var current_level_label = %Panel/MarginContainer/VBoxContainer/CurrentLevelLabel
 @onready var next_scenario_button: Button = %NextScenarioButton
 @onready var scenario_selection_button: Button = %ScenarioSelectionButton
 
@@ -18,13 +20,31 @@ func _ready():
   # Initially hide the victory menu
   visible = false
   
+  %MainMenuButton.pressed.connect(GameManager.return_to_main_menu)
+  if not STEAM_PAGE_URL.is_empty():
+    %WishlistButton.visible = true
+    %WishlistButton.pressed.connect(OS.shell_open.bind(STEAM_PAGE_URL))
+  $Scroll.resized.connect(_layout_panels)
+  _layout_panels()
+
   # Connect to GameManager state changes
   GameManager.game_state_changed.connect(_on_game_state_changed)
+
+
+func _layout_panels() -> void:
+  # Stack the panels when UI scaling leaves too little horizontal space.
+  var panels: BoxContainer = %Panels
+  var width: float = %Panel.get_combined_minimum_size().x + %DemoPanel.get_combined_minimum_size().x
+  panels.vertical = $Scroll.size.x < width + panels.get_theme_constant("separation")
 
 
 func _on_game_state_changed(new_state: GameManager.GameState):
   match new_state:
     GameManager.GameState.VICTORY:
+      var scenario := ScenarioManager.get_scenario_metadata(ScenarioManager.get_current_scenario_id())
+      %DemoPanel.visible = scenario.get("ends_demo", false)
+      %ScenarioName.visible = %DemoPanel.visible
+      %ScenarioName.text = scenario.get("name", "")
       _update_stats()
       _update_next_scenario()
       visible = true
