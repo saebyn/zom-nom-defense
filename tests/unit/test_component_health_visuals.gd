@@ -61,51 +61,27 @@ func test_unit_frame_hidden_after_hover_ends():
   health.hide_unit_frame()
 
   assert_false(health.sprite.visible,
-    "Unit frame should hide when hover ends (no recent damage)")
+    "Unit frame should hide when hover ends")
 
-func test_unit_frame_shown_after_damage():
+func test_damage_does_not_reveal_unit_frame():
   var health := _make_health()
-  await get_tree().process_frame
-
-  # Manually set the damage-reveal timer as take_damage would
-  health._damage_reveal_timer = Component_Health.DAMAGE_REVEAL_DURATION
-  health._update_display()
-
-  assert_true(health.sprite.visible,
-    "Unit frame should be visible immediately after taking damage")
-
-func test_unit_frame_stays_visible_while_hovered_after_hover_ends_with_recent_damage():
-  var health := _make_health()
-  await get_tree().process_frame
-
-  # Hover + recent damage
-  health._damage_reveal_timer = Component_Health.DAMAGE_REVEAL_DURATION
-  health.show_unit_frame()
-  # End hover — timer still running, should stay visible
-  health.hide_unit_frame()
-
-  assert_true(health.sprite.visible,
-    "Unit frame should stay visible after hover ends if damage timer is still running")
-
-func test_survivor_unit_frame_always_visible():
-  var parent := _make_survivor_parent("Carol")
-  var health := _make_health(parent)
-  await get_tree().process_frame
-
-  # No hover, no recent damage — survivor unit frame should still be visible
-  assert_true(health.sprite.visible,
-    "Survivor unit frame should always be visible regardless of hover or damage")
-
-func test_survivor_unit_frame_visible_after_hide():
-  var parent := _make_survivor_parent("Dave")
-  var health := _make_health(parent)
-  await get_tree().process_frame
+  health.take_damage(1)
+  assert_false(health.sprite.visible)
 
   health.show_unit_frame()
+  health.take_damage(1)
+  assert_true(health.sprite.visible)
   health.hide_unit_frame()
+  assert_false(health.sprite.visible)
 
-  assert_true(health.sprite.visible,
-    "Survivor unit frame should stay visible even after hide_unit_frame()")
+
+func test_survivor_details_only_visible_during_hover():
+  var health := _make_health(_make_survivor_parent("Carol"))
+  assert_false(health.sprite.visible)
+  health.show_unit_frame()
+  assert_true(health.sprite.visible)
+  health.hide_unit_frame()
+  assert_false(health.sprite.visible)
 
 
 # ────────────────────────────────────────────────────────────────
@@ -551,3 +527,43 @@ func test_character_damage_offset_is_shared_stable_and_unique_per_entity():
     health.damage_overlay_enabled = true
     assert_eq(body.get_instance_shader_parameter(&"damage_offset"), offset)
   assert_ne(offsets[0], offsets[1])
+
+
+func test_survivor_roster_tracks_spawn_damage_and_death():
+  var roster := preload("res://Stages/UI/main_ui/survivor_roster.gd").new()
+  add_child_autofree(roster)
+  var health := _make_health(_make_survivor_parent("Vera"))
+  await get_tree().process_frame
+  await get_tree().process_frame
+  assert_eq(roster.get_child_count(), 1)
+  var contents := roster.get_child(0).get_node("Contents")
+  assert_eq(contents.get_child(1).text, "Vera")
+  health.take_damage(10)
+  await get_tree().process_frame
+  await get_tree().process_frame
+  assert_eq(contents.get_node("HP").value, float(health.hitpoints))
+  health.take_damage(health.hitpoints)
+  await get_tree().process_frame
+  assert_eq(roster.get_child_count(), 0)
+
+
+func test_unit_frame_overlay_only_appears_while_action_held():
+  var overlay := preload("res://Stages/UI/main_ui/unit_frame_overlay.gd").new()
+  add_child_autofree(overlay)
+  overlay._process(0)
+  assert_false(overlay.visible)
+  Input.action_press(&"show_unit_frames")
+  overlay._process(0)
+  assert_true(overlay.visible)
+  Input.action_release(&"show_unit_frames")
+  overlay._process(0)
+  assert_false(overlay.visible)
+
+
+func test_overlapping_bars_separate_toward_their_respective_anchors():
+  var overlay := preload("res://Stages/UI/main_ui/unit_frame_overlay.gd").new()
+  add_child_autofree(overlay)
+  var rect := Rect2(100, 100, 54, 7)
+  var occupied: Array[Rect2] = [rect]
+  assert_lt(overlay._place_bar(rect, occupied, false).end.y, rect.position.y)
+  assert_gt(overlay._place_bar(rect, occupied, true).position.y, rect.end.y)

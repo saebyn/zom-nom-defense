@@ -10,9 +10,6 @@ const HIGH_HP_THRESHOLD: float = 0.8
 ## HP ratio at or below which the bar is always fully opaque
 const LOW_HP_THRESHOLD: float = 0.3
 
-## Seconds the unit frame remains visible after taking damage
-const DAMAGE_REVEAL_DURATION: float = 3.0
-
 ## Health bar fill colors keyed to zombie/entity type themes (Visual Style Guide)
 const COLOR_ZOMBIE_STANDARD: Color = Color(0.478, 0.608, 0.463, 1.0) # desaturated green #7A9B76
 const COLOR_ZOMBIE_FAST: Color = Color(0.788, 0.365, 0.310, 1.0) # warm red/orange #C95D4F
@@ -85,8 +82,7 @@ var dead: bool = false
 
 ## Whether the player is currently hovering over the parent entity
 var _hovered: bool = false
-## Seconds remaining before the unit frame auto-hides after damage
-var _damage_reveal_timer: float = 0.0
+var _roster_hovered := false
 
 var damage_numbers: Component_DamageNumbers
 
@@ -114,7 +110,6 @@ func take_damage(amount: float, damage_source: String = "unknown", is_critical: 
   # A critical hit changes the feedback, but the original source gets defeat credit.
   var feedback_source := Component_Attack.CRITICAL_DAMAGE_SOURCE if is_critical else damage_source
   damaged.emit(damage, hitpoints, feedback_source)
-  _damage_reveal_timer = DAMAGE_REVEAL_DURATION
   _update_display()
   
   # Show damage number via damage numbers component if available
@@ -154,7 +149,6 @@ func _ready():
   # One-time display initialisation
   _bar_fill_style = StyleBoxFlat.new()
   health_bar.add_theme_stylebox_override("fill", _bar_fill_style)
-  subviewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
   _update_display()
 
   # Enemy variants replace their model from the parent's ready signal.
@@ -163,7 +157,7 @@ func _ready():
   else:
     _setup_damage_visualization()
 
-  GameManager.speed_changed.connect(_on_game_speed_changed)
+  add_to_group(&"unit_frames")
 
 func _setup_damage_visualization() -> void:
   var entity := get_parent()
@@ -245,29 +239,22 @@ func _is_damage_model_boundary(node: Node) -> bool:
     and node.get_meta("health_component") is Component_Health
   )
 
-func _on_game_speed_changed(new_speed: float):
-  if new_speed <= 0:
-    show_unit_frame()
-  else:
-    hide_unit_frame()
+func set_roster_hovered(value: bool) -> void:
+  if value != _roster_hovered:
+    _roster_hovered = value
+    _update_display()
 
-func _process(delta: float) -> void:
-  if _damage_reveal_timer > 0.0:
-    _damage_reveal_timer -= delta
-    if _damage_reveal_timer <= 0.0 and not _hovered:
-      _damage_reveal_timer = 0.0
-      _update_display()
+
+func can_show_unit_frame() -> bool:
+  return unit_frame_enabled and not disabled and not dead and hitpoints > 0
+
 
 func _update_display():
   if not is_node_ready():
     return
-  
-  # Survivors always show their unit frame so the name and HP
-  # are permanently readable; other entities only show on hover or recent damage.
-  var parent = get_parent()
-  var is_survivor: bool = parent != null and parent.is_in_group("survivors")
-  var unit_frame_visible: bool = unit_frame_enabled and (is_survivor or _hovered or _damage_reveal_timer > 0.0)
-  sprite.visible = (not disabled) and unit_frame_visible
+
+  sprite.visible = can_show_unit_frame() and (_hovered or _roster_hovered)
+  subviewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if sprite.visible else SubViewport.UPDATE_DISABLED
 
   # Set up health display UI
   health_bar.max_value = max_hitpoints
@@ -290,7 +277,7 @@ func show_unit_frame() -> void:
   _hovered = true
   _update_display()
 
-## Called by external hover detection to hide the unit frame (unless recently damaged).
+## Called by external hover detection to hide the unit frame.
 func hide_unit_frame() -> void:
   _hovered = false
   _update_display()
@@ -398,4 +385,5 @@ func _die(damage_source: String = "unknown"):
 
   dead = true
   hitpoints = 0
+  _update_display()
   died.emit(damage_source)
