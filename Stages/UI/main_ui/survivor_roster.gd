@@ -1,8 +1,5 @@
 extends HBoxContainer
 
-## Only instantiate the visual model. A second Survivor would claim a profile,
-## register gameplay components and appear in the roster itself.
-const MODEL := preload("res://Assets/Models/survivor1.glb")
 const ACCENT := Color("#f2a75a")
 const CRITICAL := Color("#e4513a")
 var _cards: Dictionary[int, PanelContainer] = {}
@@ -72,7 +69,7 @@ func _make_card(survivor: Node) -> PanelContainer:
   portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
   portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
   contents.add_child(portrait)
-  _render_portrait(portrait, survivor)
+  _render_portrait(portrait, survivor.get("mesh") as MeshInstance3D)
 
   var label := Label.new()
   label.text = survivor.survivor_name if "survivor_name" in survivor else survivor.name
@@ -96,7 +93,10 @@ func _make_card(survivor: Node) -> PanelContainer:
   return card
 
 
-func _render_portrait(portrait: TextureRect, survivor: Node) -> void:
+func _render_portrait(portrait: TextureRect, source: MeshInstance3D) -> void:
+  if not source or not source.mesh:
+    return
+
   var viewport := SubViewport.new()
   viewport.size = Vector2i(144, 144)
   viewport.own_world_3d = true
@@ -105,19 +105,25 @@ func _render_portrait(portrait: TextureRect, survivor: Node) -> void:
   portrait.add_child(viewport)
   portrait.texture = viewport.get_texture()
 
-  var model := MODEL.instantiate()
-  viewport.add_child(model)
-  var mesh := model.find_child("Mesh", true, false) as MeshInstance3D
-  if mesh and "skin_material" in survivor and survivor.skin_material:
-    mesh.set_surface_override_material(0, survivor.skin_material)
+  # The GLB's bind pose is offset from the animated skeleton. Frame the
+  # unskinned mesh directly so the first draw needs no animation update.
+  var bust := MeshInstance3D.new()
+  bust.mesh = source.mesh
+  bust.skeleton = NodePath()
+  for surface in source.mesh.get_surface_count():
+    bust.set_surface_override_material(surface, source.get_active_material(surface))
+  viewport.add_child(bust)
 
+  var bounds := bust.get_aabb()
+  var height := bounds.size.y
+  var target := bounds.get_center() + Vector3.UP * height * 0.315
   var camera := Camera3D.new()
   camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-  camera.size = 0.96
-  camera.position = Vector3(0.55, 1.63, 2.0)
-  camera.look_at_from_position(camera.position, Vector3(0, 1.45, 0))
+  camera.size = height * 0.42
   viewport.add_child(camera)
+  camera.look_at_from_position(target + Vector3(0.28, 0.09, 1.0) * height, target)
+  camera.current = true
   var light := DirectionalLight3D.new()
-  light.rotation_degrees = Vector3(-25, -20, 0)
-  light.light_energy = 1.6
+  light.rotation_degrees = Vector3(-20, 20, 0)
+  light.light_energy = 2.0
   viewport.add_child(light)
