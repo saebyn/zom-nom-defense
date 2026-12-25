@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cf1khn1dgj3pd" path="res://Stages/UI/scenario_select/scenario_select.gd" id="1_select_script"]
 [ext_resource type="Theme" uid="uid://b8k2vgj8hxk5r" path="res://Config/ztd_ui_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://d08dj55tfk5xe" path="res://Assets/Textures/UI/my_logo.png" id="3_logo"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font_size = 32
@@ -47,22 +48,89 @@ theme_override_constants/separation = 20
 [node name="TopBar" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1922345897]
 layout_mode = 2
 
+[node name="Logo" type="TextureRect" parent="MarginContainer/VBoxContainer/TopBar"]
+custom_minimum_size = Vector2(155, 80)
+layout_mode = 2
+texture = ExtResource("3_logo")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="TitleLabel" type="Label" parent="MarginContainer/VBoxContainer/TopBar" unique_id=418678386]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "SCENARIO SELECTION"
 label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="BackButton" type="Button" parent="MarginContainer/VBoxContainer/TopBar" unique_id=203716393]
 custom_minimum_size = Vector2(100, 40)
 layout_mode = 2
 text = "BACK"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/VBoxContainer" unique_id=936583505]
+[node name="ContentScroll" type="ScrollContainer" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
 
-[node name="ScenarioContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ScrollContainer" unique_id=2035243567]
+[node name="Content" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ContentScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 15
+theme_override_constants/separation = 20
+
+[node name="ScenarioGrid" type="GridContainer" parent="MarginContainer/VBoxContainer/ContentScroll/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 15
+theme_override_constants/v_separation = 15
+columns = 3
+
+[node name="EndlessMode" type="PanelContainer" parent="MarginContainer/VBoxContainer/ContentScroll/Content"]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/ContentScroll/Content/EndlessMode"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 15
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ContentScroll/Content/EndlessMode/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="EndlessTitle" type="Label" parent="MarginContainer/VBoxContainer/ContentScroll/Content/EndlessMode/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "ENDLESS MODE"
+
+[node name="EndlessTeaser" type="VBoxContainer" parent="MarginContainer/VBoxContainer/ContentScroll/Content/EndlessMode/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ComingLater" type="Label" parent="MarginContainer/VBoxContainer/ContentScroll/Content/EndlessMode/MarginContainer/VBoxContainer/EndlessTeaser"]
+layout_mode = 2
+text = "Coming later"
+horizontal_alignment = 1
+
+[node name="FullGameNote" type="Label" parent="MarginContainer/VBoxContainer/ContentScroll/Content/EndlessMode/MarginContainer/VBoxContainer/EndlessTeaser"]
+layout_mode = 2
+text = "Reserved for the full game."
+horizontal_alignment = 1
+
+[node name="DebugRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="MarginContainer/VBoxContainer/DebugRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TestScenarioButton" type="Button" parent="MarginContainer/VBoxContainer/DebugRow"]
+visible = false
+custom_minimum_size = Vector2(240, 40)
+layout_mode = 2
+text = "TEST SCENARIO"
