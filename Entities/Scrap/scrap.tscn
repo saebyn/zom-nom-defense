@@ -20,6 +20,7 @@ audio_player = NodePath("../AudioStreamPlayer3D")
 
 [node name="Component_DamageNumbers" type="Node" parent="." unique_id=961881416]
 script = ExtResource("3_enoak")
+show_damage_numbers = false
 metadata/_custom_type_script = "uid://d2guk20uq6gui"
 
 [node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=605636402]

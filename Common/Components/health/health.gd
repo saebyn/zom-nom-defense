@@ -84,7 +84,13 @@ var dead: bool = false
 var _hovered: bool = false
 var _roster_hovered := false
 
-var damage_numbers: Component_DamageNumbers
+# A sibling can register after Health._ready(), as in the Enemy template.
+var damage_numbers: Component_DamageNumbers:
+  get:
+    var entity := get_parent()
+    if entity and entity.has_meta("damage_numbers_component"):
+      return entity.get_meta("damage_numbers_component") as Component_DamageNumbers
+    return null
 
 ## StyleBoxFlat used to apply fill color to the health bar (created once in _ready)
 var _bar_fill_style: StyleBoxFlat
@@ -99,7 +105,10 @@ var _active_damage_overlay: ShaderMaterial
 signal died(damage_source: String)
 signal damaged(amount: float, hitpoints: int, damage_source: String)
 
-func take_damage(amount: float, damage_source: String = "unknown", is_critical: bool = false):
+func take_damage(
+  amount: float, damage_source: String = "unknown", is_critical: bool = false,
+  direct_attack: Component_Attack = null
+) -> void:
   if disabled:
     return
 
@@ -112,9 +121,9 @@ func take_damage(amount: float, damage_source: String = "unknown", is_critical: 
   damaged.emit(damage, hitpoints, feedback_source)
   _update_display()
   
-  # Show damage number via damage numbers component if available
-  if damage_numbers:
-      damage_numbers.show_damage(damage, feedback_source)
+  var numbers := damage_numbers
+  if not dead and is_instance_valid(numbers):
+    numbers.show_damage(damage, feedback_source, direct_attack)
 
   # Play hit sound if audio player is assigned
   if audio_player:
@@ -141,10 +150,6 @@ func _ready():
 
   if parent:
     parent.set_meta("health_component", self)
-
-    # Try to get damage numbers component if it exists
-    if parent.has_meta("damage_numbers_component"):
-      damage_numbers = parent.get_meta("damage_numbers_component")
 
   # One-time display initialisation
   _bar_fill_style = StyleBoxFlat.new()
