@@ -183,10 +183,10 @@ crit_sound = 2
 
 [node name="turret" parent="." index="3" unique_id=612672850 instance=ExtResource("5_ktni2")]
 
-[node name="TurretYaw" parent="turret" index="1" unique_id=83452504]
+[node name="TurretYaw" parent="turret" index="1" unique_id=1174613633]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
 
-[node name="Barrel" parent="turret/TurretYaw/Top" parent_id_path=PackedInt32Array(612672850, 1051738856) index="0" unique_id=367205249]
+[node name="Barrel" parent="turret/TurretYaw/Top" parent_id_path=PackedInt32Array(612672850, 71380555) index="0" unique_id=361675023]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.055645704, 0.12910408, 0.0023679733)
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="turret/TurretYaw/Top/Barrel" index="0" unique_id=1721422763]
