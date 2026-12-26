@@ -17,8 +17,9 @@ buff_amount = 0.3999999999999999
 effect_range = 15.0
 mesh_instances = [NodePath("Overcharger/Overcharger/Base_Overcharger"), NodePath("Overcharger/Overcharger/Cylinder"), NodePath("Overcharger/Overcharger/LanternEnclosure"), NodePath("Overcharger/Overcharger/LanternPost"), NodePath("Overcharger/Overcharger/LanternCap")]
 
-[node name="Health" parent="." index="0" unique_id=1834854437]
+[node name="Health" parent="." index="0" unique_id=1834854437 node_paths=PackedStringArray("damage_model_roots")]
 damage_overlay_material = ExtResource("4_damage")
+damage_model_roots = [NodePath("../Overcharger")]
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="." index="4" unique_id=169911349]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 0.006890841, -0.002698779, 0.053905144)

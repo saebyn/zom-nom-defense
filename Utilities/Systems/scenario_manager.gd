@@ -40,6 +40,7 @@ var scenario_metadata: Dictionary = {
   },
   "scenario_4": {
     "name": "Pool Party",
+    "ends_demo": true,
     "scene_path": "res://Stages/Scenarios/scenario_pool_party.tscn",
     "description": "Defend survivors in an inflatable pool.",
     "prerequisite": "scenario_2",
