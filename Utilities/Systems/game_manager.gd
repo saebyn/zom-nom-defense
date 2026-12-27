@@ -184,18 +184,26 @@ func finish_scenario_attempt(result: GameState) -> void:
 ## Restarts the current scenario from scratch without losing lifetime activity.
 func restart_scenario() -> void:
   MyLogger.info("GameManager", "Restarting current scenario")
-  start_scenario(ScenarioManager.get_current_scenario_id())
+  start_scenario(ScenarioManager.get_current_scenario_id(), false)
 
 ## Loads a fresh gameplay scene while keeping the currently active Save Slot.
-func start_scenario(scenario_id: String) -> void:
+func start_scenario(scenario_id: String, play_intro := true) -> void:
   abandon_scenario_attempt()
   ScenarioManager.clear_current_scenario()
   ScenarioManager.set_current_scenario_id(ScenarioManager.DEFAULT_SCENARIO_ID if scenario_id.is_empty() else scenario_id)
   reset_tutorial_flags()
   resume_game()
   set_game_state(GameState.LOADING_SCENARIO)
-  var error := get_tree().change_scene_to_file(SCENARIO_LOADING_SCREEN)
+  var packed_screen := load(SCENARIO_LOADING_SCREEN) as PackedScene
+  var loading_screen := packed_screen.instantiate() if packed_screen else null
+  if not loading_screen:
+    MyLogger.error("GameManager", "Failed to instantiate Scenario loading screen")
+    return_to_main_menu()
+    return
+  loading_screen.play_intro = play_intro
+  var error := get_tree().change_scene_to_node(loading_screen)
   if error != OK:
+    loading_screen.free()
     MyLogger.error("GameManager", "Failed to open Scenario loading screen: %s" % error_string(error))
     return_to_main_menu()
 

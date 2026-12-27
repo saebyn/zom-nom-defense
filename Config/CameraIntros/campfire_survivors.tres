@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="Resource_ScenarioCameraIntro" format=3]
+
+[ext_resource type="Script" uid="uid://dy16smdvy8g3p" path="res://Config/CameraIntros/scenario_camera_intro.gd" id="1_intro"]
+
+[resource]
+script = ExtResource("1_intro")
+duration = 4.5
+focus = Vector3(0, 0.77, 0)
+yaw_degrees = -11.8
+pitch_degrees = -15.5
+size = 7.8
+pan = Vector2(1.15, 4.25)
+rotation = Vector2(0.05, 3.9)
+zoom = Vector2(0.78, 4.23)
+offset = Vector3(5.4, 0, 0)
+offset_start = 1.35
+offset_peak = 2.8
+offset_end = 4.3

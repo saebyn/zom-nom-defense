@@ -27,6 +27,7 @@ var scenario_best_times: Dictionary = {} # scenario_id -> best time in seconds
 var scenario_metadata: Dictionary = {
   "scenario_1": {
     "name": "Car Defense",
+    "camera_intro": preload("res://Config/CameraIntros/car_defense.tres"),
     "loading_art_path": "res://Assets/Textures/UI/main-menu-background.png",
     "scene_path": "res://Stages/Scenarios/scenario_1.tscn",
     "description": "Defend a person on top of a car.",
@@ -34,6 +35,7 @@ var scenario_metadata: Dictionary = {
   },
   "scenario_2": {
     "name": "Campfire Survivors",
+    "camera_intro": preload("res://Config/CameraIntros/campfire_survivors.tres"),
     "loading_art_path": "res://Assets/Textures/UI/scenario2.png",
     "scene_path": "res://Stages/Scenarios/scenario_2.tscn",
     "description": "Protect two survivors next to a campfire.",
@@ -41,6 +43,7 @@ var scenario_metadata: Dictionary = {
   },
   "scenario_4": {
     "name": "Pool Party",
+    "camera_intro": preload("res://Config/CameraIntros/pool_party.tres"),
     "ends_demo": true,
     "loading_art_path": "res://Assets/Textures/UI/scenario4.png",
     "scene_path": "res://Stages/Scenarios/scenario_pool_party.tscn",
