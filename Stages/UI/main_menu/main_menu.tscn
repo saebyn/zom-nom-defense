@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bor5bken0xt0" path="res://Stages/UI/main_menu/main_menu.gd" id="1_j5t8x"]
 [ext_resource type="Theme" uid="uid://b8k2vgj8hxk5r" path="res://Config/ztd_ui_theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" uid="uid://bw1uyh05f3y07" path="res://Assets/Textures/UI/main-menu-background.png" id="3_npwht"]
 [ext_resource type="Theme" uid="uid://bj3nrufr0b4io" path="res://Config/ztd_menu_theme.tres" id="3_ptjlr"]
 [ext_resource type="VideoStream" uid="uid://cqwx4k3elhs1r" path="res://Assets/Textures/UI/main-menu-background.ogv" id="4_alax6"]
 [ext_resource type="Texture2D" uid="uid://d08dj55tfk5xe" path="res://Assets/Textures/UI/my_logo.png" id="4_xpn44"]
@@ -25,16 +24,6 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_j5t8x")
-
-[node name="BackgroundArt" type="TextureRect" parent="." unique_id=1946421231]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("3_npwht")
-expand_mode = 2
 
 [node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="." unique_id=1411221547]
 layout_mode = 1
