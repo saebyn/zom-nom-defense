@@ -34,6 +34,7 @@ var scenario_metadata: Dictionary = {
   },
   "scenario_2": {
     "name": "Campfire Survivors",
+    "loading_art_path": "res://Assets/Textures/UI/scenario2.png",
     "scene_path": "res://Stages/Scenarios/scenario_2.tscn",
     "description": "Protect two survivors next to a campfire.",
     "prerequisite": "scenario_1" # Must complete scenario_1 to unlock
@@ -41,6 +42,7 @@ var scenario_metadata: Dictionary = {
   "scenario_4": {
     "name": "Pool Party",
     "ends_demo": true,
+    "loading_art_path": "res://Assets/Textures/UI/scenario4.png",
     "scene_path": "res://Stages/Scenarios/scenario_pool_party.tscn",
     "description": "Defend survivors in an inflatable pool.",
     "prerequisite": "scenario_2",
