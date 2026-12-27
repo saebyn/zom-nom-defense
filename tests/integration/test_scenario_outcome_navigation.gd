@@ -13,6 +13,8 @@ var _previous_unlock_all: bool
 
 
 func before_each() -> void:
+  # Dialogic persists between scenes, including timelines from other suites.
+  await Dialogic.clear()
   # Keep GUT alive while the outcome buttons replace the current scene.
   _previous_scene = get_tree().current_scene
   get_tree().current_scene = null
@@ -25,6 +27,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+  await Dialogic.end_timeline(true)
   ProjectSettings.set_setting(UNLOCK_ALL_SCENARIOS, _previous_unlock_all)
   GameManager.abandon_scenario_attempt()
   GameManager.resume_game()
@@ -107,7 +110,6 @@ func test_skipping_car_defense_restores_the_camera_before_the_first_line() -> vo
   assert_true(game.ui.visible)
   assert_string_contains(Dialogic.Text.dialog_text_parsed, "Another day")
   assert_false(GameManager.was_enemy_attacked)
-  await Dialogic.end_timeline(true)
 
 
 func test_campfire_intro_keeps_fire_moving_and_restores_speed_on_controller_skip() -> void:
