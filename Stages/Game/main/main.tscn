@@ -72,7 +72,7 @@ current = true
 fov = 58.3
 size = 65.539
 
-[node name="AudioListener3D" type="AudioListener3D" parent="." unique_id=1017148499 node_paths=PackedStringArray("camera_rig")]
+[node name="AudioListener3D" type="AudioListener3D" parent="." groups=["scenario_intro_effects"] unique_id=1017148499 node_paths=PackedStringArray("camera_rig")]
 script = ExtResource("8_audio_listener")
 camera_rig = NodePath("../CameraRig")
 

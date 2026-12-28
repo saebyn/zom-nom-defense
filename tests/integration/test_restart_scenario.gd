@@ -60,7 +60,9 @@ func test_restart_discards_attempt_changes_but_saves_lifetime_activity() -> void
   await tree.scene_changed
   assert_eq(tree.current_scene.scene_file_path, GameManager.SCENARIO_LOADING_SCREEN)
   assert_eq(tree.current_scene.get_node("%ScenarioTitle").text, "Campfire Survivors")
-  assert_true(tree.current_scene.get_node("%Placeholder").is_visible_in_tree())
+  assert_true(tree.current_scene.get_node("%ScenarioArt").is_visible_in_tree())
+  assert_false(tree.current_scene.get_node("%Placeholder").is_visible_in_tree())
+  assert_false(tree.current_scene.play_intro, "Retry bypasses the opening camera move")
   assert_eq(GameManager.current_state, GameManager.GameState.LOADING_SCENARIO)
   assert_true(await wait_for_signal(ScenarioManager.scenario_started, 20.0))
 

@@ -13,6 +13,8 @@ var _previous_unlock_all: bool
 
 
 func before_each() -> void:
+  # Dialogic persists between scenes, including timelines from other suites.
+  await Dialogic.clear()
   # Keep GUT alive while the outcome buttons replace the current scene.
   _previous_scene = get_tree().current_scene
   get_tree().current_scene = null
@@ -25,6 +27,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+  await Dialogic.end_timeline(true)
   ProjectSettings.set_setting(UNLOCK_ALL_SCENARIOS, _previous_unlock_all)
   GameManager.abandon_scenario_attempt()
   GameManager.resume_game()
@@ -75,6 +78,59 @@ func _show_game_over() -> Control:
   ScenarioManager.last_scenario_stats = {"scenario_id": "scenario_2", "elapsed_time": 30.0}
   GameManager.finish_scenario_attempt(GameManager.GameState.GAME_OVER)
   return menu
+
+
+func test_skipping_car_defense_restores_the_camera_before_the_first_line() -> void:
+  var tree := get_tree()
+  watch_signals(ScenarioManager)
+  GameManager.start_scenario("scenario_1")
+  await tree.scene_changed
+  await tree.scene_changed
+  var game := tree.current_scene
+  var camera: Camera3D = game.camera
+  game.camera_controller.enable_edge_scroll = false
+  var transform := camera.global_transform
+  var size := camera.size
+  var cover := game.get_node("LoadingCover") as CanvasLayer
+  assert_true(await wait_for_signal(cover.visibility_changed, 10.0))
+  assert_false(game.ui.visible)
+  assert_true(tree.paused)
+  assert_null(Dialogic.current_timeline)
+  assert_false(game.current_scenario.timer_started)
+  assert_lt(camera.size, size)
+  var click := InputEventMouseButton.new()
+  click.button_index = MOUSE_BUTTON_LEFT
+  click.pressed = true
+  get_viewport().push_input(click)
+  assert_true(await wait_for_signal(ScenarioManager.scenario_started, 1.0))
+  await wait_process_frames(4)
+  assert_signal_emit_count(ScenarioManager, "scenario_started", 1)
+  assert_eq(camera.global_transform, transform)
+  assert_eq(camera.size, size)
+  assert_true(game.ui.visible)
+  assert_string_contains(Dialogic.Text.dialog_text_parsed, "Another day")
+  assert_false(GameManager.was_enemy_attacked)
+
+
+func test_campfire_intro_keeps_fire_moving_and_restores_speed_on_controller_skip() -> void:
+  var previous_speed := GameManager.get_game_speed()
+  GameManager.set_game_speed(4.0)
+  GameManager.start_scenario("scenario_2")
+  await get_tree().scene_changed
+  await get_tree().scene_changed
+  var game := get_tree().current_scene
+  var cover := game.get_node("LoadingCover") as CanvasLayer
+  assert_true(await wait_for_signal(cover.visibility_changed, 10.0))
+  var fire := game.current_scenario.get_node("campfire/AnimatedSprite3D") as AnimatedSprite3D
+  assert_true(fire.can_process())
+  assert_false(game.current_scenario.can_process())
+  assert_eq(Engine.time_scale, 1.0)
+  _confirm_with_controller()
+  assert_true(await wait_for_signal(ScenarioManager.scenario_started, 1.5))
+  assert_eq(Engine.time_scale, 4.0)
+  GameManager.set_game_speed(previous_speed)
+  assert_eq(fire.get_parent().process_mode, Node.PROCESS_MODE_INHERIT)
+  assert_true(game.ui.visible)
 
 
 func test_restarting_a_scenario_announces_each_wave_clear_once() -> void:
@@ -129,7 +185,18 @@ func test_victory_names_and_opens_the_next_scenario_after_unlocking_it() -> void
   assert_eq(GameManager.current_state, GameManager.GameState.LOADING_SCENARIO)
   assert_false(game.camera_controller.input_enabled)
   assert_false(game.current_scenario.timer_started)
-  assert_true(await wait_for_signal(ScenarioManager.scenario_started, 20.0))
+  game.camera_controller.enable_edge_scroll = false
+  var gameplay_view: Transform3D = game.camera.global_transform
+  var gameplay_size: float = game.camera.size
+  assert_true(await wait_for_signal(cover.visibility_changed, 10.0))
+  assert_false(game.ui.visible)
+  assert_false(game.current_scenario.timer_started)
+  assert_false(game.camera_controller.input_enabled)
+  assert_lt(game.camera.size, gameplay_size)
+  assert_true(await wait_for_signal(ScenarioManager.scenario_started, 10.0))
+  assert_true(game.ui.visible)
+  assert_eq(game.camera.global_transform, gameplay_view, "Pool Party returns to the pool")
+  assert_eq(game.camera.size, gameplay_size)
 
   # Godot warns once when parsing the pool's runtime CSG for navigation.
   for error in get_errors():

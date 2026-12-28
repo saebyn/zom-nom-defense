@@ -97,7 +97,7 @@ collision_mask = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94135636, 0)
 shape = SubResource("CapsuleShape3D_hover")
 
-[node name="AnimationTree" type="AnimationTree" parent="." unique_id=196546355]
+[node name="AnimationTree" type="AnimationTree" parent="." groups=["scenario_intro_effects"] unique_id=196546355]
 root_node = NodePath("../Survivor")
 tree_root = SubResource("AnimationNodeBlendTree_survivor")
 anim_player = NodePath("../Survivor/AnimationPlayer")
