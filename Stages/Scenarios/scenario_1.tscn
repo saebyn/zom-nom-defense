@@ -306,7 +306,7 @@ transform = Transform3D(0.81627744, 0, 0.5776578, 0, 1, 0, -0.5776578, 0, 0.8162
 [node name="MuscleCar" parent="." unique_id=914317349 groups=["buildings"] instance=ExtResource("12_fckyc")]
 transform = Transform3D(0.8335947, 0, -0.5523765, 0, 1, 0, 0.5523765, 0, 0.8335947, -9.960177, 0, -9.729578)
 
-[node name="Trunk" parent="MuscleCar/Car" parent_id_path=PackedInt32Array(914317349, 661237130) index="3" unique_id=349298729]
+[node name="Trunk" parent="MuscleCar/Car" parent_id_path=PackedInt32Array(914317349, 1917218030) index="3" unique_id=145609119]
 transform = Transform3D(1, 0, 0, 0, 0.7199976, -0.6939766, 0, 0.6939766, 0.7199976, 0.0017185211, 1.0308001, -1.4773515)
 
 [node name="Health" parent="MuscleCar" unique_id=1701891090 node_paths=PackedStringArray("damage_model_roots", "audio_player") instance=ExtResource("10_ffud3")]
